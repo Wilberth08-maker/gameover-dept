@@ -43,7 +43,8 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Sonido del viaje | Apagado del CRT y zumbido de neón, solo con el sonido activado | Confirmado, hecho en Fase 3 |
 | Color de la escena | Concreto aparente gris neutro, negros profundos y neón. **Sin azul:** el usuario lo rechazó | Confirmado |
 | Entrada al estudio | No entra sola: se perderían las prendas del cristal. Se entra tocando el espejo | Confirmado |
-| Apertura de la portada | Película de 6.8 s a pantalla completa: neón que intenta encender, cámara que recorre el grafiti mientras se pinta, cae la estrella GO y entran los botones | Confirmado (falta que el usuario juzgue el sonido) |
+| Apertura de la portada | Película de 7.6 s a pantalla completa: lata que se agita a oscuras, neón que intenta encender, cámara que recorre el grafiti mientras se pinta, cae la estrella GO y entran los botones | Confirmado |
+| Sonido de la apertura | Lata que se agita a oscuras (antes del parpadeo) y spray en UN chorro continuo (aprobado), ambos calcados del espectro de grabaciones del usuario. Estrella: fierro agudo y filoso, como navaja, con un rebote (`STEEL` en `metal.ts`), elegido entre tijeras, platillo y yunque. **Rechazado:** ráfagas "pss, pss", spray centrado en 5 kHz ("globo"), lata grave o con mucho cuerpo, golpe de campana y golpe de fierro grave. Se sintetiza en el navegador, sin archivos de audio | Confirmado |
 | `PRESS START` | Un toque enciende la película con sonido (el navegador lo exige). Sin toque arranca sola y muda a los 6 s. Hay `SALTAR` | Confirmado |
 | Precio del corte | No se muestra en la portada, el estudio, WhatsApp ni los metadatos: ya tienen clientela | Confirmado |
 | Espejo en computadora | Más ancho (1.80 m) y más alto: título y botones van en una sola franja (desde 1024 px) para cederle espacio. No pasa por debajo de las letras: taparía tijeras y prendas. Al salir una prenda, el texto se apaga y ella llena el cristal | Confirmado |
@@ -225,6 +226,8 @@ src/
 - `BookButton` es el botón de agendar de la portada y del estudio. El título pintado es `.paint` en `index.css` (brisa, luz verde, desgaste y poros; mate, con medidas en `em`: con más poros parece diamantina y con más brisa parece luz). El tamaño de la prenda en el cristal es `garmentHeight()` en `framing.ts`. `mirrorShot.overlap` indica cuánto espejo tapan los botones en pantallas bajas y oscurece solo esa franja.
 - Cuidado: la película sigue corriendo (`rig.intro`) después de que entran los botones; si se detiene, el cristal queda en una línea blanca.
 - El ancho del espejo sale de `mirrorWidth()` en `framing.ts`; al cambiar de orientación la escena se recrea.
+- `scoreFilm()` en `src/lib/filmSound.ts` programa toda la apertura sobre cualquier contexto: con un `OfflineAudioContext` se puede medir sin escucharla (huecos del spray, saturación).
+- Metal (`src/lib/metal.ts`): ruido que excita decenas de resonancias irregulares. No sumar tonos puros: siempre suena a campana. Para copiar una grabación, medir su espectro y pasarlo en `shape`. Lleva semilla para sonar idéntico en cada visita y se calcula durante `PRESS START`.
 - Sonidos: `src/lib/studioSound.ts`, con el mismo contexto de audio que el obturador.
 - Enlaces de WhatsApp: usar `src/lib/whatsapp.ts`.
 - La consola muestra `THREE.Clock ... deprecated`: viene de @react-three/fiber, no es nuestro.

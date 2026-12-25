@@ -4,7 +4,7 @@ import { frameWall, graffitiColumn, type MirrorShot } from '../hero/framing'
 import { between } from './rig'
 
 /** Momentos de cada encuadre: muro completo, GAME, OVER y espejo. */
-const TIMES = [0, FILM.on, 2.75, 3.6, 4.25, 5, FILM.throw + 0.25]
+const TIMES = [0, FILM.on, FILM.on + 0.6, FILM.on + 1.45, FILM.on + 2.1, FILM.on + 2.85, FILM.throw + 0.25]
 const ROLL = [0, 0, 0.07, 0.03, -0.07, -0.03, 0]
 
 /** Recorrido de la cámara por el grafiti a pantalla completa. */

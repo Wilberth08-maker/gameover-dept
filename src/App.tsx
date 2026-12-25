@@ -7,7 +7,7 @@ import { FilmGate } from './components/hero/FilmGate'
 import { HudDock } from './components/hud/HudDock'
 import { TopBar } from './components/hud/TopBar'
 import { useView, type View } from './hooks/useView'
-import { playFilmSound } from './lib/filmSound'
+import { playFilmSound, warmFilmSound } from './lib/filmSound'
 import { audioContext, playShutter } from './lib/shutter'
 import { hasWebGL } from './lib/webgl'
 import { readStore, writeStore } from './lib/storage'
@@ -78,6 +78,7 @@ export default function App() {
 
   useEffect(() => {
     if (loading || film !== 'gate') return
+    warmFilmSound()
     const timer = setTimeout(() => setFilm('playing'), AUTO_START_MS)
     return () => clearTimeout(timer)
   }, [loading, film])

@@ -1,20 +1,22 @@
 /** Guion de la apertura, en segundos. Lo comparten la cámara, la luz, el spray y el sonido. */
 export const FILM = {
+  /** A oscuras, alguien agita la lata. */
+  shake: 0.15,
   /** Intentos de encender el neón: inicio, duración y brillo. Menos de 3 destellos por segundo. */
   tries: [
-    [0.5, 0.09, 0.5],
-    [1.05, 0.07, 0.35],
-    [1.6, 0.2, 0.75],
+    [1.3, 0.09, 0.5],
+    [1.85, 0.07, 0.35],
+    [2.4, 0.2, 0.75],
   ],
-  on: 2.15,
-  paint: [2.25, 5.3],
+  on: 2.95,
+  paint: [3.05, 6.1],
   /** La estrella sale de la cámara y golpea el marco. */
-  throw: 5.35,
-  slam: 5.85,
-  screen: [6, 6.45],
+  throw: 6.15,
+  slam: 6.65,
+  screen: [6.8, 7.25],
   /** Entran los botones, la barra y el Dock. */
-  ui: 6.25,
-  end: 6.8,
+  ui: 7.05,
+  end: 7.6,
 } as const
 
 export type FilmState = 'gate' | 'playing' | 'done'
