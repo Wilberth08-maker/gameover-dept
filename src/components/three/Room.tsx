@@ -112,7 +112,7 @@ function Rack({ pieces, chrome, reduced }: { pieces: Piece[]; chrome: ReturnType
               </mesh>
               <mesh position-y={-height / 2} rotation-y={0.3} renderOrder={2 + i}>
                 <planeGeometry args={[width, height]} />
-                <meshBasicMaterial map={piece.texture} color="#cfd3d6" transparent depthWrite={false} toneMapped={false} />
+                <meshBasicMaterial map={piece.texture} color="#ffffff" transparent depthWrite={false} toneMapped={false} />
               </mesh>
             </group>
           )

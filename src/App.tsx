@@ -7,16 +7,20 @@ import { TopBar } from './components/hud/TopBar'
 import { useView, type View } from './hooks/useView'
 import { playShutter } from './lib/shutter'
 import { readStore, writeStore } from './lib/storage'
+import { DROPS } from './data/drops'
+import { PiecePreview } from './views/PiecePreview'
 import { PlaceholderView } from './views/PlaceholderView'
 import { StudioView } from './views/StudioView'
 
-function renderView(view: View, go: (view: View) => void, onShutter: () => void) {
+function renderView(view: View, item: string | null, sound: boolean, go: (view: View, code?: string) => void, onShutter: () => void) {
+  const piece = DROPS.find((drop) => drop.code === item)
   switch (view) {
     case 'studio':
-      return <StudioView onDrops={() => go('drops')} onShutter={onShutter} />
+      return <StudioView sound={sound} onDrops={(code) => go('drops', code)} onShutter={onShutter} />
     case 'barber':
       return <PlaceholderView title="Barber" text="Corte de cabello $200 MXN. Muy pronto: agenda con Manuel o Wil." />
     case 'drops':
+      if (piece) return <PiecePreview drop={piece} />
       return <PlaceholderView title="Drops" text="El rack del drop GO-2026-VOL.01 se está montando." />
     case 'saved':
       return <PlaceholderView title="Saved" text="Aún no guardas piezas. Aquí aparecerán las que marques en Drops." />
@@ -24,7 +28,7 @@ function renderView(view: View, go: (view: View) => void, onShutter: () => void)
 }
 
 export default function App() {
-  const { view, go } = useView()
+  const { view, item, go } = useView()
   const [loading, setLoading] = useState(true)
   const [sound, setSound] = useState(() => readStore('sound', false))
   const [savedCount] = useState(() => readStore<string[]>('saved', []).length)
@@ -36,10 +40,10 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [view])
 
-  const select = (next: View) => {
-    if (next === view) return
+  const select = (next: View, code?: string) => {
+    if (next === view && !item) return
     if (sound) playShutter()
-    go(next)
+    go(next, code)
   }
 
   const shutter = () => {
@@ -64,9 +68,9 @@ export default function App() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.35, ease: [0.2, 0.9, 0.2, 1] }}
         >
-          {renderView(view, select, shutter)}
+          {renderView(view, item, sound, select, shutter)}
         </motion.main>
-        <HudDock view={view} savedCount={savedCount} onSelect={select} />
+        <HudDock view={view} savedCount={savedCount} onSelect={(next) => select(next)} />
       </div>
       <ShutterFlash trigger={view} />
       <div className="grain" aria-hidden />

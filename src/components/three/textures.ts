@@ -78,15 +78,15 @@ export function screenTexture() {
   return new CanvasTexture(element)
 }
 
-/** Tira de 0 a 9 para la cuenta regresiva. */
+/** Números 1, 2 y 3 de la cuenta que revela cada prenda. */
 export function digitsTexture() {
-  const [element, ctx] = canvas(2560, 300)
+  const [element, ctx] = canvas(768, 300)
   ctx.fillStyle = '#000'
-  ctx.fillRect(0, 0, 2560, 300)
+  ctx.fillRect(0, 0, 768, 300)
   ctx.textAlign = 'center'
   ctx.fillStyle = '#f4f4f5'
   ctx.font = ANTON(270)
-  for (let i = 0; i < 10; i++) ctx.fillText(String(i), i * 256 + 128, 268)
+  for (let i = 0; i < 3; i++) ctx.fillText(String(i + 1), i * 256 + 128, 268)
   return new CanvasTexture(element)
 }
 
@@ -171,7 +171,7 @@ export async function printTexture(src: string, caption: [string, string], tone:
     const y = Math.floor(i / 4 / box.w) / box.h - 0.42
     let v = (data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11) / 255
     v = v ** tone.gamma
-    v = (v + 0.35 * (v * v * (3 - 2 * v) - v)) * tone.gain
+    v = (v + 0.6 * (v * v * (3 - 2 * v) - v)) * tone.gain
     v *= 1.06 - 0.95 * (x * x + y * y)
     v += (Math.random() - 0.5) * 0.05
     data[i] = data[i + 1] = data[i + 2] = Math.max(0.03, v) * 255
@@ -200,7 +200,7 @@ export interface Piece {
 
 const PIECES = 7
 
-/** Prendas disponibles, enteras y nítidas, repartidas por todo el catálogo. Cambian en cada visita. */
+/** Prendas disponibles, enteras y nítidas, en orden de catálogo: camisas, deportivas y hoodies. Cambian en cada visita. */
 function pickPieces() {
   const pool = DROPS.filter(
     ({ status, category, frontImage }) =>

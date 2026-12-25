@@ -14,9 +14,11 @@ const CENTER = MIRROR.base + MIRROR.height / 2
 const GLASS_R = 0.05
 const NEON_W = GLASS.width + 0.062
 const NEON_H = GLASS.height + 0.062
-/** Segundos por número y números en los que asoma una prenda. */
-const BEAT = 1.15
-const PIECE_BEATS = [6, 2]
+/** Cuenta 3, 2, 1 (BEAT segundos por número) y revela la siguiente prenda durante SHOW segundos. */
+const BEAT = 0.9
+const COUNT = BEAT * 3
+const SHOW = 3.4
+const CYCLE = COUNT + SHOW
 
 /** Muro con el hueco del espejo: al apagarse el cristal se ve el estudio de verdad. */
 function wallGeometry() {
@@ -32,20 +34,22 @@ function wallGeometry() {
   return geometry
 }
 
-export function Mirror({ pieces, reduced }: { pieces: Piece[]; reduced: boolean }) {
+export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced: boolean; onPiece: (code: string | null) => void }) {
   const rig = useRig()
   const group = useRef<Group>(null)
+  const shown = useRef<string | null>(null)
   const glassCy = GLASS.y - CENTER
 
   const r = useResources(() => {
     const glassUniforms = {
       uText: { value: screenTexture() },
-      uDigits: { value: digitsTexture() },
       uPiece: { value: null },
       uCollapse: { value: new Vector2(1, 1) },
       uTime: { value: 0 },
       uSheen: { value: -1 },
-      uDigit: { value: 9 },
+      uDigits: { value: digitsTexture() },
+      uDigit: { value: 3 },
+      uPop: { value: 0 },
       uPieceMix: { value: 0 },
       uPieceAspect: { value: 1 },
       uAlpha: { value: 1 },
@@ -113,22 +117,26 @@ export function Mirror({ pieces, reduced }: { pieces: Piece[]; reduced: boolean 
     u.uSheen.value = rig.sheen.value * 0.62 + 0.5
     r.halo.uniforms.uPower.value = rig.fx.value * (reduced ? 1 : 0.94 + 0.06 * Math.sin(time * 1.7))
 
-    if (reduced) return
-    const beat = time / BEAT
-    const count = Math.floor(beat) % 10
-    const digit = 9 - count
     u.uTime.value = time % 100
-    u.uDigit.value = digit
-    u.uBlink.value = 0.82 + 0.18 * Math.cos(time * 2.6)
-    const show = PIECE_BEATS.indexOf(digit)
-    if (show >= 0 && pieces.length > 0) {
-      const round = Math.floor(beat / 10) * PIECE_BEATS.length + show
-      const piece = pieces[round % pieces.length]
+    if (!reduced) u.uBlink.value = 0.82 + 0.18 * Math.cos(time * 2.6)
+    // Con movimiento reducido queda una sola prenda, fija
+    const f = reduced ? 1 : (time % CYCLE) - COUNT
+    if (f < 0) {
+      const beat = (time % CYCLE) / BEAT
+      u.uDigit.value = 3 - Math.floor(beat)
+      u.uPop.value = (1 - between(beat % 1, 0, 0.28)) ** 3
+    }
+    const piece = pieces.length > 0 && f >= 0 ? pieces[reduced ? 0 : Math.floor(time / CYCLE) % pieces.length] : null
+    u.uPieceMix.value = !piece ? 0 : reduced ? 1 : Math.min(between(f, 0, 0.25), 1 - between(f, SHOW - 0.25, SHOW))
+    if (piece) {
       u.uPiece.value = piece.texture
       u.uPieceAspect.value = piece.aspect
-      const f = beat % 1
-      u.uPieceMix.value = Math.min(between(f, 0, 0.16), 1 - between(f, 0.86, 1))
-    } else u.uPieceMix.value = 0
+    }
+    const code = piece && t === 0 ? piece.code : null
+    if (code !== shown.current) {
+      shown.current = code
+      onPiece(code)
+    }
   })
 
   return (

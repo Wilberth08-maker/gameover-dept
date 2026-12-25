@@ -1,6 +1,17 @@
 /** Clic de obturador sintetizado: dos golpes de ruido, sin descargar archivos de audio. */
 let ctx: AudioContext | null = null
 
+/** Contexto compartido por todos los sonidos; null si el navegador no lo permite. */
+export function audioContext(): AudioContext | null {
+  try {
+    ctx ??= new AudioContext()
+    void ctx.resume()
+  } catch {
+    ctx = null
+  }
+  return ctx
+}
+
 function hit(at: number, freq: number, gain: number) {
   if (!ctx) return
   const length = Math.floor(ctx.sampleRate * 0.035)
@@ -22,8 +33,7 @@ function hit(at: number, freq: number, gain: number) {
 /** Llamar solo desde un toque: los navegadores bloquean el audio sin interacción. */
 export function playShutter() {
   try {
-    ctx ??= new AudioContext()
-    void ctx.resume()
+    if (!audioContext() || !ctx) return
     hit(ctx.currentTime, 2600, 0.5)
     hit(ctx.currentTime + 0.065, 1500, 0.35)
   } catch {

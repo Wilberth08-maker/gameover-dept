@@ -18,6 +18,8 @@ interface StudioCanvasProps {
   pointer: RefObject<{ x: number; at: number }>
   reduced: boolean
   onPlace: (place: Place) => void
+  /** Código de la prenda visible en el cristal. */
+  onPiece: (code: string | null) => void
   onReady: () => void
   onFail: () => void
 }
@@ -26,7 +28,7 @@ interface StudioCanvasProps {
 const IDLE_SWEEP = 6.5
 
 /** Avanza la línea de tiempo, mueve la cámara y la luz. Debe montarse antes que el resto. */
-function Director({ inside, mirrorShot, roomShot, pointer, reduced, onPlace }: Omit<StudioCanvasProps, 'onReady' | 'onFail'>) {
+function Director({ inside, mirrorShot, roomShot, pointer, reduced, onPlace }: Omit<StudioCanvasProps, 'onReady' | 'onFail' | 'onPiece'>) {
   const rig = useRig()
   const place = useRef<Place | null>(null)
 
@@ -103,7 +105,7 @@ function Lifecycle({ onReady, onFail, onSettled }: { onReady: () => void; onFail
   return null
 }
 
-function Scene({ onReady, onFail, onDpr, ...director }: StudioCanvasProps & { onDpr: (dpr: number) => void }) {
+function Scene({ onReady, onFail, onDpr, onPiece, ...director }: StudioCanvasProps & { onDpr: (dpr: number) => void }) {
   const [settled, setSettled] = useState(false)
   const pieces = usePieces(settled || director.inside)
   return (
@@ -111,7 +113,7 @@ function Scene({ onReady, onFail, onDpr, ...director }: StudioCanvasProps & { on
       <color attach="background" args={['#09090b']} />
       <Director {...director} />
       <Reflections />
-      <Mirror pieces={pieces} reduced={director.reduced} />
+      <Mirror pieces={pieces} reduced={director.reduced} onPiece={onPiece} />
       <Room pieces={pieces} reduced={director.reduced} />
       <AutoQuality onDpr={onDpr} />
       <Lifecycle onReady={onReady} onFail={onFail} onSettled={() => setSettled(true)} />

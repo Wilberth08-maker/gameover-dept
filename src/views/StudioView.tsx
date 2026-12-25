@@ -6,10 +6,12 @@ import { ShutterFlash } from '../components/fx/ShutterFlash'
 import { HeroPanel } from '../components/hero/HeroPanel'
 import { RoomPanel } from '../components/hero/RoomPanel'
 import { SceneBoundary } from '../components/hero/SceneBoundary'
-import { frameMirror, frameRoom } from '../components/hero/framing'
+import { frameMirror, frameRoom, glassPiece } from '../components/hero/framing'
 import type { Place } from '../components/three/StudioCanvas'
 import { ADDRESS, MAPS_URL } from '../data/business'
+import { DROPS } from '../data/drops'
 import { useMirrorRoom } from '../hooks/useMirrorRoom'
+import { playCrtOff, startNeonHum } from '../lib/studioSound'
 import { hasWebGL } from '../lib/webgl'
 
 const StudioCanvas = lazy(() => import('../components/three/StudioCanvas'))
@@ -19,18 +21,21 @@ const TAP_SLOP_PX = 10
 const MAX_RETRIES = 2
 
 interface StudioViewProps {
-  onDrops: () => void
+  sound: boolean
+  /** Abre el drop, o una pieza concreta. */
+  onDrops: (code?: string) => void
   onShutter: () => void
 }
 
 /** Portada. Todo lo que se toca es HTML: sin WebGL queda el logo y se puede agendar igual. */
-export function StudioView({ onDrops, onShutter }: StudioViewProps) {
+export function StudioView({ sound, onDrops, onShutter }: StudioViewProps) {
   const reduced = useReducedMotion() ?? false
   const { inside, enter, leave } = useMirrorRoom()
   const [attempt, setAttempt] = useState(0)
   const failed = attempt > MAX_RETRIES || !hasWebGL()
   const [ready, setReady] = useState(false)
   const [place, setPlace] = useState<Place>(inside ? 'room' : 'mirror')
+  const [pieceCode, setPieceCode] = useState<string | null>(null)
   const [size, setSize] = useState({ w: 0, h: 0, top: 0, hero: 0, room: 0 })
 
   const stageRef = useRef<HTMLDivElement>(null)
@@ -86,9 +91,36 @@ export function StudioView({ onDrops, onShutter }: StudioViewProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [inside, leave])
 
+  const piece = atMirror ? DROPS.find((drop) => drop.code === pieceCode) : undefined
+  const pieceBox = glassPiece(mirrorShot.hit, size.hero - 6)
+
+  // Obturador al llegar al estudio, junto con el destello
+  const arrived = useRef(inRoom)
+  useEffect(() => {
+    if (inRoom && !arrived.current) onShutter()
+    arrived.current = inRoom
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inRoom])
+
+  // Neón de fondo: solo dentro, con el sonido activado y la página a la vista
+  useEffect(() => {
+    if (!sound || !inRoom) return
+    let stop = startNeonHum()
+    const onVisibility = () => {
+      stop()
+      stop = document.hidden ? () => undefined : startNeonHum()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      stop()
+    }
+  }, [sound, inRoom])
+
   // Al ir a WhatsApp el teléfono puede retirar WebGL: se reintenta al volver antes de usar el respaldo
   const onFail = useCallback(() => {
     setReady(false)
+    setPieceCode(null)
     const retry = () => setAttempt((n) => n + 1)
     if (!document.hidden) return retry()
     document.addEventListener('visibilitychange', retry, { once: true })
@@ -105,7 +137,7 @@ export function StudioView({ onDrops, onShutter }: StudioViewProps) {
   const tapMirror = (event: React.MouseEvent) => {
     // detail 0: teclado o lector de pantalla, no hubo arrastre
     if (event.detail !== 0 && press.current.moved) return
-    onShutter()
+    if (sound) playCrtOff()
     enter()
   }
 
@@ -131,6 +163,7 @@ export function StudioView({ onDrops, onShutter }: StudioViewProps) {
                     pointer={pointer}
                     reduced={reduced}
                     onPlace={setPlace}
+                    onPiece={setPieceCode}
                     onReady={onReady}
                     onFail={onFail}
                   />
@@ -173,12 +206,25 @@ export function StudioView({ onDrops, onShutter }: StudioViewProps) {
               style={mirrorShot.hit}
             />
           )}
+          {live && piece && (
+            <button
+              type="button"
+              onClick={() => onDrops(piece.code)}
+              aria-label={`Ver ${piece.name}, ${piece.code}, $${piece.price} MXN`}
+              className="absolute flex touch-pan-y items-end justify-center select-none"
+              style={pieceBox}
+            >
+              <span className="flex items-center gap-1 rounded-md border border-line bg-obsidian/90 px-2 py-1 text-[11px] leading-4 font-semibold whitespace-nowrap">
+                {piece.code} · ${piece.price} <ArrowRight size={12} aria-hidden />
+              </span>
+            </button>
+          )}
           {inRoom && (
             <button
               type="button"
               tabIndex={-1}
               aria-hidden
-              onClick={onDrops}
+              onClick={() => onDrops()}
               className="absolute touch-pan-y"
               style={roomShot.hit}
             />
@@ -198,7 +244,7 @@ export function StudioView({ onDrops, onShutter }: StudioViewProps) {
             </button>
             <button
               type="button"
-              onClick={onDrops}
+              onClick={() => onDrops()}
               className="flex h-11 items-center gap-2 rounded-xl border border-line bg-carbon/90 px-3.5 text-xs font-semibold"
             >
               VER DROP 2026 <ArrowRight size={16} aria-hidden />
@@ -210,7 +256,7 @@ export function StudioView({ onDrops, onShutter }: StudioViewProps) {
             inert={!atMirror}
             className={`hero-panel absolute inset-x-0 mx-auto max-w-xl px-5 transition-opacity duration-300 ${atMirror ? 'opacity-100' : 'opacity-0'}`}
           >
-            <HeroPanel onDrops={onDrops} />
+            <HeroPanel onDrops={() => onDrops()} />
           </div>
           <div
             ref={roomRef}

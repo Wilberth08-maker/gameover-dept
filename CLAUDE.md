@@ -39,6 +39,10 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Navegación | Dock deslizable + compacto al bajar | Confirmado, hecho en Fase 2 |
 | Panel del catálogo | Local, sube fotos y recorta solo | Confirmado, hecho en Fase 2 |
 | Mejoras de la Fase 3 | Reflejo que sigue al dedo · prendas reales en el cristal · calidad automática | Confirmado, hecho en Fase 3 |
+| Prenda del cristal | Muestra código y precio; al tocarla abre esa pieza | Confirmado, hecho en Fase 3 |
+| Sonido del viaje | Apagado del CRT y zumbido de neón, solo con el sonido activado | Confirmado, hecho en Fase 3 |
+| Color de la escena | Concreto aparente gris neutro, negros profundos y neón. **Sin azul:** el usuario lo rechazó | Hecho, por validar |
+| Entrada al estudio | Que no dependa de tocar el espejo: entrar sola tras el 3, 2, 1, asomarse y volver, o entrar al tocar AGENDAR | Pendiente de elegir |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
@@ -199,7 +203,10 @@ src/
 - Estar dentro del espejo es una entrada del historial (`useMirrorRoom`): "atrás" en Android regresa al espejo.
 - Si el teléfono retira WebGL (p. ej. al ir a WhatsApp), la escena se recrea hasta 2 veces y luego queda el respaldo.
 - `AutoQuality` baja resolución y luego efectos por debajo de 50 FPS. Si bajar no ayuda, restaura la calidad.
-- Las prendas del cristal y del rack salen de `DROPS`: 7 camisas, deportivas o hoodies disponibles, sin recorte y de 560 px o más. Cambian en cada visita.
+- Las prendas del cristal y del rack salen de `DROPS`: 7 camisas, deportivas o hoodies disponibles, sin recorte y de 560 px o más. Cambian en cada visita. El cristal cuenta 3, 2, 1 y revela una durante 3.4 s, en orden de catálogo; se repite cada 6.1 s (`BEAT` y `SHOW` en `Mirror.tsx`).
+- `#drops/CAM-017` abre esa pieza. `PiecePreview` es temporal: el visor de la Fase 4 lo sustituye.
+- El contraste se ajusta en `grade()` y el relieve del concreto en `cast_()`, en `glsl.ts`. El concreto es liso, con juntas y poros finos; con más relieve parece piedra.
+- Sonidos: `src/lib/studioSound.ts`, con el mismo contexto de audio que el obturador.
 - Enlaces de WhatsApp: usar `src/lib/whatsapp.ts`.
 - La consola muestra `THREE.Clock ... deprecated`: viene de @react-three/fiber, no es nuestro.
 - Medido en la laptop (Intel HD 520, 375x700 a 2x): 60 FPS. **Falta probar en un teléfono real y en el navegador de Instagram.**

@@ -47,6 +47,16 @@ export function frameMirror(w: number, h: number, top: number, bottom: number): 
   }
 }
 
+/** Zona de la prenda en el cristal; `limit` es el borde superior de los botones de la portada. */
+export function glassPiece(mirror: Box, limit: number): Box {
+  const scale = mirror.width / MIRROR.width
+  const bottomOfGlass = mirror.top + (MIRROR.starTop - (GLASS.y - GLASS.height / 2)) * scale
+  const width = GLASS.width * scale * 0.86
+  const top = bottomOfGlass - GLASS.height * scale * 0.525
+  const bottom = Math.min(bottomOfGlass - GLASS.height * scale * 0.04, limit)
+  return { left: mirror.left + (mirror.width - width) / 2, top, width, height: Math.max(bottom - top, 44) }
+}
+
 /** Las dos fotos llenan el ancho y se apoyan justo encima de sus botones. */
 export function frameRoom(w: number, h: number, bottom: number): Shot & { pair: number } {
   const pairWidth = PHOTO.x * 2 + PHOTO.width
