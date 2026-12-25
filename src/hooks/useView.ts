@@ -53,11 +53,20 @@ export function useView() {
     [sync],
   )
 
+  /** Cambia de pieza sin sumar al historial: "atrás" sigue regresando al rack con un solo toque. */
+  const swap = useCallback(
+    (code: string) => {
+      window.history.replaceState(window.history.state, '', `#${fromHash()}/${code}`)
+      sync()
+    },
+    [sync],
+  )
+
   /** Cierra la pieza abierta igual que el botón "atrás". */
   const closeItem = useCallback(() => {
     if (hasListBehind()) window.history.back()
     else window.location.hash = fromHash()
   }, [])
 
-  return { view, item, go, closeItem }
+  return { view, item, go, swap, closeItem }
 }

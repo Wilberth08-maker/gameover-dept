@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Ruler } from 'lucide-react'
 import { fits, NO_SIZE, railOf, RAILS, TOP_SIZES, WAIST_SIZES, type MySize, type RailId } from '../components/drops/catalog'
 import { Rail } from '../components/drops/Rail'
+import { RailArt, Shelf, Warehouse } from '../components/drops/Warehouse'
 import { DROP_CODE } from '../data/business'
 import { DROPS, LIVES } from '../data/drops'
+import { playTick } from '../lib/rackSound'
 import { readStore, writeStore } from '../lib/storage'
 
 /** Primero lo que todavía se puede llevar; dentro de cada grupo, el orden del catálogo. */
 const ORDER = { disponible: 0, apartado: 1, vendido: 2 }
 
 const CHIP = 'h-11 shrink-0 rounded-xl border px-3.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150'
-const chip = (active: boolean) => `${CHIP} ${active ? 'border-bone bg-bone text-obsidian' : 'border-line bg-carbon text-ash'}`
+const chip = (active: boolean) => `${CHIP} ${active ? 'border-bone bg-bone text-obsidian' : 'border-white/20 bg-obsidian/70 text-bone'}`
 
 function SizeRow({ label, sizes, value, onPick }: { label: string; sizes: string[]; value: string | null; onPick: (size: string | null) => void }) {
   return (
@@ -35,10 +37,12 @@ interface DropsViewProps {
   sound: boolean
   away: string | null
   onOpen: (code: string) => void
+  /** Avisa el orden en que están colgadas, con los filtros aplicados. */
+  onOrder: (codes: string[]) => void
 }
 
 /** DROP // ARCHIVE: la bodega, con un tubo por categoría. */
-export function DropsView({ sound, away, onOpen }: DropsViewProps) {
+export function DropsView({ sound, away, onOpen, onOrder }: DropsViewProps) {
   const [only, setOnly] = useState<RailId | null>(null)
   const [hideSold, setHideSold] = useState(() => readStore('hide-sold', false))
   const [mine, setMine] = useState<MySize>(() => ({ ...NO_SIZE, ...readStore<Partial<MySize>>('my-size', NO_SIZE) }))
@@ -51,6 +55,28 @@ export function DropsView({ sound, away, onOpen }: DropsViewProps) {
       .map((rail) => ({ ...rail, drops: pieces.filter((drop) => railOf(drop) === rail.id) }))
       .filter((rail) => rail.drops.length > 0)
   }, [only, hideSold, mine])
+
+  const order = useMemo(() => rails.flatMap((rail) => rail.drops.map((drop) => drop.code)), [rails])
+  useEffect(() => onOrder(order), [order, onOrder])
+
+  // Easter egg: tres toques seguidos a un neón y se va la luz
+  const [dark, setDark] = useState(false)
+  const taps = useRef<number[]>([])
+  const onNeon = () => {
+    const now = performance.now()
+    taps.current = [...taps.current.filter((time) => now - time < 1600), now]
+    if (sound) playTick(1500)
+    if (taps.current.length < 3) return
+    taps.current = []
+    setDark(true)
+  }
+  const lightsOn = useCallback(() => setDark(false), [])
+
+  const openRandom = () => {
+    const alive = DROPS.filter((drop) => drop.status === 'disponible' && order.includes(drop.code))
+    const pool = alive.length ? alive : DROPS.filter((drop) => drop.status === 'disponible')
+    if (pool.length) onOpen(pool[Math.floor(Math.random() * pool.length)].code)
+  }
 
   const pickSize = (next: MySize) => {
     setMine(next)
@@ -82,8 +108,8 @@ export function DropsView({ sound, away, onOpen }: DropsViewProps) {
   const mySize = [mine.top, mine.waist].filter(Boolean).join(' · ')
 
   return (
-    <>
-      <header className="mx-[calc(50%-50vw)] w-screen">
+    <Warehouse dark={dark} onLight={lightsOn} onRandom={openRandom}>
+      <header>
         <div className="mx-auto flex max-w-5xl items-end justify-between gap-4 px-5 pt-3">
         <div className="min-w-0">
           <h1 data-text="Drop // Archive" className="paint font-display text-[clamp(2.1rem,11vw,3.6rem)] leading-none whitespace-nowrap uppercase">
@@ -104,18 +130,18 @@ export function DropsView({ sound, away, onOpen }: DropsViewProps) {
       </header>
       <div ref={start} />
 
-      <div className="sticky top-0 z-[15] ml-[calc(50%-50vw)] w-screen bg-obsidian/95 pt-[env(safe-area-inset-top)]">
+      <div className="smoked sticky top-0 z-[15] pt-[env(safe-area-inset-top)]">
         <div className="relative mx-auto max-w-5xl py-2">
           <div className="flex gap-1.5 pl-5">
             <button
               type="button"
               aria-expanded={panel}
               onClick={() => setPanel(!panel)}
-              className={`${CHIP} flex items-center gap-2 bg-carbon ${mySize || hideSold ? 'border-neon text-neon' : 'border-line text-bone'}`}
+              className={`${CHIP} flex items-center gap-2 bg-obsidian/70 ${mySize || hideSold ? 'border-neon text-neon' : 'border-white/20 text-bone'}`}
             >
               <Ruler size={15} aria-hidden /> {mySize || 'MI TALLA'}
             </button>
-            <div role="group" aria-label="Categoría" className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto border-l border-line pr-5 pl-1.5">
+            <div role="group" aria-label="Categoría" className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto border-l border-white/20 pr-5 pl-1.5">
               <button type="button" aria-pressed={!only} onClick={() => pickRail(null)} className={chip(!only)}>
                 TODOS
               </button>
@@ -127,7 +153,7 @@ export function DropsView({ sound, away, onOpen }: DropsViewProps) {
             </div>
           </div>
           {panel && (
-            <div className="absolute inset-x-0 top-full grid max-w-md gap-1.5 rounded-b-2xl border-b border-line bg-obsidian px-5 pt-1 pb-2 sm:mx-5 sm:border-x sm:pt-3">
+            <div className="absolute inset-x-0 top-full grid max-w-md gap-1.5 rounded-b-2xl border-b border-line bg-obsidian/95 px-5 pt-1 pb-2 sm:mx-5 sm:border-x sm:pt-3">
               <SizeRow label="Arriba" sizes={TOP_SIZES} value={mine.top} onPick={(top) => pickSize({ ...mine, top })} />
               <SizeRow label="Cintura" sizes={WAIST_SIZES} value={mine.waist} onPick={(waist) => pickSize({ ...mine, waist })} />
               <button type="button" role="switch" aria-checked={hideSold} onClick={toggleSold} className="flex h-11 items-center justify-between text-xs font-semibold">
@@ -142,16 +168,30 @@ export function DropsView({ sound, away, onOpen }: DropsViewProps) {
       </div>
 
       {rails.map((rail) => (
-        <Rail key={`${rail.id}-${only}-${hideSold}-${mySize}`} label={rail.label} tag={rail.tag} drops={rail.drops} large={Boolean(only)} sound={sound} away={away} onOpen={onOpen} />
+        <Fragment key={`${rail.id}-${only}-${hideSold}-${mySize}`}>
+          <Rail
+            label={rail.label}
+            level={RAILS.findIndex(({ id }) => id === rail.id)}
+            drops={rail.drops}
+            large={Boolean(only)}
+            sound={sound}
+            away={away}
+            onOpen={onOpen}
+            onNeon={onNeon}
+          >
+            <RailArt id={rail.id} />
+          </Rail>
+          {rail.id === 'hoodies' && !only && <Shelf />}
+        </Fragment>
       ))}
       {rails.length === 0 && (
-        <div className="px-5 pt-10">
+        <div className="mx-auto max-w-5xl px-6 pt-10">
           <p className="font-display text-3xl leading-tight uppercase">Nada en tu talla por aquí</p>
           <button type="button" onClick={() => pickSize(NO_SIZE)} className="mt-4 h-12 rounded-xl bg-bone px-5 text-sm font-bold text-obsidian">
             VER TODAS LAS TALLAS
           </button>
         </div>
       )}
-    </>
+    </Warehouse>
   )
 }

@@ -15,11 +15,28 @@ export function Garment({ image, alt, clipped = false, className = '' }: { image
   )
 }
 
-export function Hook({ className = '' }: { className?: string }) {
+const HOOK_FRONT = 'M14 3C22 3 24.5 9 23.5 15C22.5 24 14 25 14 34V50'
+const HOOK_BACK = 'M14 3C5.5 3 4 10 4 16V23.5C4 27.5 6.5 29 9 27.5'
+
+/**
+ * Gancho de 28 x 50. `part` lo separa para abrazar el tubo: `front` sube por enfrente y pasa por encima;
+ * `back` baja por detrás y asoma la punta. Sin `part` se dibuja completo.
+ */
+export function Hook({ part, className = '' }: { part?: 'front' | 'back'; className?: string }) {
   return (
-    <svg viewBox="0 0 24 44" className={className} fill="none" strokeLinecap="round" aria-hidden>
-      <path d="M4 13a8 8 0 1 1 12.6 6.6C13 22 12 24 12 28v16" stroke="#3a3a3f" strokeWidth="3.6" />
-      <path d="M4 13a8 8 0 1 1 12.6 6.6C13 22 12 24 12 28v16" stroke="#d5d5da" strokeWidth="1.5" />
+    <svg viewBox="0 0 28 50" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {part !== 'front' && (
+        <>
+          <path d={HOOK_BACK} stroke="#1c1c1f" strokeWidth="4" />
+          <path d={HOOK_BACK} stroke={part ? '#8b8b93' : '#d9d9de'} strokeWidth="1.8" />
+        </>
+      )}
+      {part !== 'back' && (
+        <>
+          <path d={HOOK_FRONT} stroke="#2b2b2f" strokeWidth="4" />
+          <path d={HOOK_FRONT} stroke="#dedee3" strokeWidth="1.9" />
+        </>
+      )}
     </svg>
   )
 }

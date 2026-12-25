@@ -10,7 +10,7 @@ import { TopBar } from './components/hud/TopBar'
 import { useSaved } from './hooks/useSaved'
 import { useView, type View } from './hooks/useView'
 import { playFilmSound, warmFilmSound } from './lib/filmSound'
-import { playHang, playUnhook } from './lib/rackSound'
+import { playHang, playTick, playUnhook } from './lib/rackSound'
 import { audioContext, playShutter } from './lib/shutter'
 import { hasWebGL } from './lib/webgl'
 import { readStore, writeStore } from './lib/storage'
@@ -26,7 +26,7 @@ const AUTO_START_MS = 6000
 const GIVE_UP_MS = 7000
 
 export default function App() {
-  const { view, item, go, closeItem } = useView()
+  const { view, item, go, swap, closeItem } = useView()
   const [loading, setLoading] = useState(true)
   const [sound, setSound] = useState(() => readStore('sound', false))
   const { saved, toggle: toggleSaved } = useSaved()
@@ -34,6 +34,12 @@ export default function App() {
   const [away, setAway] = useState<string | null>(null)
   const listing = view === 'drops' || view === 'saved'
   const piece = (listing && DROPS.find((drop) => drop.code === item)) || null
+
+  /** Orden de las prendas colgadas. Se congela con el visor abierto: quitar una de SAVED no corta el recorrido. */
+  const [order, setOrder] = useState<string[]>([])
+  const open = useRef(piece)
+  open.current = piece
+  const onOrder = useCallback((codes: string[]) => setOrder((now) => (open.current && now.includes(open.current.code) ? now : codes)), [])
 
   const [film, setFilm] = useState<FilmState>(() =>
     view === 'studio' && hasWebGL() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'gate' : 'done',
@@ -110,6 +116,11 @@ export default function App() {
     go(view, code)
   }
 
+  const swapPiece = (code: string) => {
+    if (sound) playTick(1200)
+    swap(code)
+  }
+
   // Suena al volver a colgarse, también con el botón "atrás"
   const onAway = useCallback(
     (code: string | null) => {
@@ -147,14 +158,14 @@ export default function App() {
             <StudioView film={film} onFilmStart={onFilmStart} onFilmEnd={endFilm} sound={sound} onDrops={(code) => select('drops', code)} onShutter={shutter} />
           )}
           {view === 'barber' && <PlaceholderView title="Barber" text="Muy pronto: agenda tu corte con Manuel o Wil." />}
-          {view === 'drops' && <DropsView sound={sound} away={away} onOpen={openPiece} />}
-          {view === 'saved' && <SavedView saved={saved} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onDrops={() => select('drops')} />}
+          {view === 'drops' && <DropsView sound={sound} away={away} onOpen={openPiece} onOrder={onOrder} />}
+          {view === 'saved' && <SavedView saved={saved} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onDrops={() => select('drops')} onOrder={onOrder} />}
         </motion.main>
         <div inert={filming} className={`transition-opacity duration-500 ${filming ? 'opacity-0' : 'opacity-100'}`}>
           <HudDock view={view} savedCount={saved.length} onSelect={(next) => select(next)} />
         </div>
       </div>
-      {!loading && <PieceLayer piece={piece} saved={saved} onToggleSaved={toggleSaved} onClose={closeItem} onAway={onAway} />}
+      {!loading && <PieceLayer piece={piece} order={order} onSwap={swapPiece} saved={saved} onToggleSaved={toggleSaved} onClose={closeItem} onAway={onAway} />}
       <AnimatePresence>{!loading && film === 'gate' && <FilmGate key="gate" onStart={playFilm} />}</AnimatePresence>
       {film === 'playing' && (
         <button

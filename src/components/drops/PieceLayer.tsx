@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
+import { DROPS } from '../../data/drops'
 import type { Drop } from '../../lib/mergeDrops'
 import { Viewer } from './Viewer'
 
 interface PieceLayerProps {
   /** Pieza que marca la dirección (`#drops/CAM-017`), o null. */
   piece: Drop | null
+  /** Códigos en el orden del rack, con los filtros aplicados. */
+  order: string[]
+  onSwap: (code: string) => void
   saved: string[]
   onToggleSaved: (code: string) => void
   onClose: () => void
@@ -13,7 +17,7 @@ interface PieceLayerProps {
 }
 
 /** Mantiene el visor en pantalla mientras la prenda regresa a su gancho. */
-export function PieceLayer({ piece, saved, onToggleSaved, onClose, onAway }: PieceLayerProps) {
+export function PieceLayer({ piece, order, onSwap, saved, onToggleSaved, onClose, onAway }: PieceLayerProps) {
   const [open, setOpen] = useState(piece)
   if (piece && piece !== open) setOpen(piece)
 
@@ -21,11 +25,16 @@ export function PieceLayer({ piece, saved, onToggleSaved, onClose, onAway }: Pie
   useEffect(() => onAway(code), [code, onAway])
 
   if (!open) return null
+  const at = order.indexOf(open.code)
+  const find = (i: number) => (at < 0 ? null : (DROPS.find((drop) => drop.code === order[i]) ?? null))
   return (
     <Viewer
-      key={open.code}
       drop={open}
       closing={!piece}
+      previous={find(at - 1)}
+      next={find(at + 1)}
+      place={at < 0 ? '' : `${at + 1} / ${order.length}`}
+      onSwap={onSwap}
       saved={saved.includes(open.code)}
       onToggleSaved={() => onToggleSaved(open.code)}
       onClose={onClose}

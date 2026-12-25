@@ -21,6 +21,8 @@
 
 @layer base {
   :root {
+    /* Desgaste de la pintura: lo usan los títulos y los tatuajes de la bodega */
+    --wear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .07' numOctaves='6' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -11 0 0 0 7.5' result='a'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -3.2 0 0 0 2.95'/%3E%3CfeComposite in2='a' operator='in'/%3E%3C/filter%3E%3Crect width='340' height='340' filter='url(%23w)'/%3E%3C/svg%3E");
     --topbar: calc(3.5rem + env(safe-area-inset-top));
   }
 
@@ -98,7 +100,7 @@
   background: linear-gradient(to bottom, #b9cfae 6%, #dedbd1 36%, #cfcbc0 66%, #9f9b91 96%);
   background-clip: text;
   mask-size: 3.75em 3.75em;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='340'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .07' numOctaves='6' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -11 0 0 0 7.5' result='a'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -3.2 0 0 0 2.95'/%3E%3CfeComposite in2='a' operator='in'/%3E%3C/filter%3E%3Crect width='340' height='340' filter='url(%23w)'/%3E%3C/svg%3E");
+  mask-image: var(--wear);
 }
 
 /* Botones de la portada, justo encima del Dock. */
@@ -174,39 +176,115 @@
   display: none;
 }
 
-/* Riel rápido: un tubo delgado con una abrazadera que se arrastra. */
-.quick-rail {
-  appearance: none;
+/* Riel rápido: el control nativo va invisible sobre el dibujo del cierre. */
+.zip-input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 2.75rem;
-  background: transparent;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  touch-action: pan-y;
   cursor: grab;
 }
-.quick-rail::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, #8b8b92, #2c2c31);
+.zip-input:active {
+  cursor: grabbing;
 }
-.quick-rail::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, #8b8b92, #2c2c31);
+.zip-input::-webkit-slider-runnable-track {
+  height: 100%;
 }
-.quick-rail::-webkit-slider-thumb {
+.zip-input::-webkit-slider-thumb {
   appearance: none;
-  width: 34px;
-  height: 20px;
-  margin-top: -8px;
-  border: 1px solid #09090b;
-  border-radius: 5px;
-  background: linear-gradient(to right, transparent 15px, var(--color-neon) 15px 17px, transparent 17px), linear-gradient(to bottom, #f1f1f4, #85858c 55%, #4a4a50);
+  width: 44px;
+  height: 100%;
 }
-.quick-rail::-moz-range-thumb {
-  width: 34px;
-  height: 20px;
-  border: 1px solid #09090b;
-  border-radius: 5px;
-  background: linear-gradient(to right, transparent 15px, var(--color-neon) 15px 17px, transparent 17px), linear-gradient(to bottom, #f1f1f4, #85858c 55%, #4a4a50);
+.zip-input::-moz-range-thumb {
+  width: 44px;
+  height: 100%;
+  border: 0;
+}
+
+/* Bodega: un solo muro que llega hasta abajo del Dock. */
+.warehouse {
+  overflow-x: clip;
+  margin-bottom: calc(-7rem - env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.post {
+  position: absolute;
+  top: 0;
+  bottom: 8rem;
+  z-index: -10;
+  width: 9px;
+  background: linear-gradient(to right, #050506, #5f5f66 35%, #26262a 60%, #08080a);
+  box-shadow: 5px 0 12px rgba(0, 0, 0, 0.55);
+  mask-image: linear-gradient(to bottom, transparent 5rem, #000 14rem);
+}
+.clamp {
+  position: absolute;
+  width: 17px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #17171a, #b4b4bb 35%, #4a4a50 65%, #111113);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.worn {
+  opacity: 0.86;
+  /* El segundo fondo deja la pintura gastada, no perforada */
+  mask-image: var(--wear), linear-gradient(rgba(0, 0, 0, 0.55) 0 0);
+  mask-size:
+    300px 300px,
+    auto;
+}
+/* Barra de filtros: vidrio ahumado sin desenfoque, que en celular cuesta cuadros */
+.smoked {
+  background: linear-gradient(to bottom, rgba(9, 9, 11, 0.8), rgba(9, 9, 11, 0.5));
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 -1px rgba(255, 255, 255, 0.13);
+}
+
+/* Apagón */
+.secret {
+  color: var(--color-neon);
+  opacity: 0;
+}
+[data-dark] .secret {
+  opacity: 1;
+}
+[data-dark] .neon-tube {
+  background: #3c443a;
+  box-shadow: none;
+}
+[data-dark] .glow {
+  opacity: 0;
+}
+.blackout {
+  animation: blackout 0.7s steps(1) backwards;
+}
+@keyframes blackout {
+  0% { opacity: 0.7; }
+  25% { opacity: 0.1; }
+  60% { opacity: 1; }
+}
+.torch {
+  background: radial-gradient(closest-side, rgba(255, 246, 214, 0.1), rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.97));
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.97);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blackout {
+    animation: none;
+  }
+}
+
+/* Firma del desarrollador: en reposo son huecos del concreto */
+w-mark {
+  --mark-size: 74px;
+  --mark-dot: #0c0c0d;
+  --mark-rim: rgba(255, 255, 255, 0.16);
 }
 
 /* Visor de la prenda: pantalla completa, por encima de todo. */

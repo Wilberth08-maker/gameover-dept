@@ -2,11 +2,11 @@ import { DROPS } from '../../data/drops'
 import type { Drop } from '../../lib/mergeDrops'
 
 export const RAILS = [
-  { id: 'camisas', label: 'Camisas', tag: 'fresh' },
-  { id: 'deportivo', label: 'Deportivo', tag: 'no pain' },
-  { id: 'hoodies', label: 'Hoodies', tag: 'de noche' },
-  { id: 'pantalones', label: 'Pantalones', tag: 'calle' },
-  { id: 'shorts', label: 'Shorts', tag: 'chetumal' },
+  { id: 'camisas', label: 'Camisas' },
+  { id: 'deportivo', label: 'Deportivo' },
+  { id: 'hoodies', label: 'Hoodies' },
+  { id: 'pantalones', label: 'Pantalones' },
+  { id: 'shorts', label: 'Shorts' },
 ] as const
 export type RailId = (typeof RAILS)[number]['id']
 

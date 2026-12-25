@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { ArrowLeft, Bookmark, BookmarkCheck, RotateCw } from 'lucide-react'
+import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react'
 import type { Drop } from '../../lib/mergeDrops'
 import { isClipped, money, stockLabel } from './catalog'
 import { Garment, Hook, Stamp } from './Garment'
@@ -13,6 +13,11 @@ interface ViewerProps {
   drop: Drop
   /** Ya se pidió cerrar: la prenda regresa a su gancho y luego se avisa. */
   closing: boolean
+  /** Vecinas en el rack, con los filtros aplicados. */
+  previous: Drop | null
+  next: Drop | null
+  place: string
+  onSwap: (code: string) => void
   saved: boolean
   onToggleSaved: () => void
   onClose: () => void
@@ -25,11 +30,13 @@ function hungAt(code: string) {
   return box && box.height > 0 && box.bottom > 0 && box.top < window.innerHeight ? box : null
 }
 
-export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed }: ViewerProps) {
+export function Viewer({ drop, closing, previous, next, place, onSwap, saved, onToggleSaved, onClose, onClosed }: ViewerProps) {
   const reduced = useReducedMotion()
   const dialog = useRef<HTMLDialogElement>(null)
   const wall = useRef<HTMLDivElement>(null)
   const flight = useRef<HTMLDivElement>(null)
+  const tube = useRef<HTMLSpanElement>(null)
+  const patch = useRef<HTMLSpanElement>(null)
   const info = useRef<HTMLDivElement>(null)
   const chrome = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -51,12 +58,13 @@ export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed 
     }
   }, [drop.code])
 
+  const opening = useRef(path)
   useLayoutEffect(() => {
     const el = dialog.current!
     if (!el.open) el.showModal()
     document.body.style.overflow = 'hidden'
     if (!reduced) {
-      const { x, y, scale, seen } = path()
+      const { x, y, scale, seen } = opening.current()
       const at = (dy: number, s: number, turn: number) => `translate(${x}px, ${y + dy}px) scale(${scale * s}) rotate(${turn}deg)`
       flight.current!.animate(
         [
@@ -68,7 +76,9 @@ export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed 
         ],
         900,
       )
-      wall.current!.animate([{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1 }], 520)
+      for (const el of [wall.current!, tube.current!]) el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1 }], 520)
+      // El tramo de tubo que cruza el gancho aparece cuando ya se colgó
+      patch.current!.animate([{ opacity: 0 }, { opacity: 0, offset: 0.75 }, { opacity: 1 }], 900)
       for (const el of [info.current!, chrome.current!]) {
         el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 380, fill: 'backwards', easing: 'ease-out' })
       }
@@ -76,7 +86,7 @@ export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed 
     return () => {
       document.body.style.overflow = ''
     }
-  }, [path, reduced])
+  }, [reduced])
 
   // Giro: sigue al dedo y al soltar termina en la cara más cercana
   const spin = useRef({ angle: 0, speed: 0, target: 0, frame: 0, time: 0 })
@@ -123,6 +133,41 @@ export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed 
     return () => cancelAnimationFrame(s.frame)
   }, [])
 
+  // Cambio de prenda: llega de frente, colgada, desde el lado de donde venía
+  const current = useRef(drop.code)
+  const way = useRef(1)
+  useLayoutEffect(() => {
+    if (current.current === drop.code) return
+    current.current = drop.code
+    const s = spin.current
+    cancelAnimationFrame(s.frame)
+    Object.assign(s, { angle: 0, speed: 0, target: 0 })
+    grab.current = null
+    draw()
+    if (reduced) return
+    const from = way.current
+    for (const running of flight.current!.getAnimations()) running.cancel()
+    flight.current!.animate(
+      [
+        { transform: `translateX(${from * 55}%) rotate(${from * -9}deg)`, opacity: 0, easing: 'cubic-bezier(.2,.7,.3,1)' },
+        { transform: `translateX(${from * -2}%) rotate(${from * 3.5}deg)`, opacity: 1, offset: 0.6, easing: 'ease-in-out' },
+        { transform: 'none' },
+      ],
+      460,
+    )
+    patch.current!.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], 460)
+  }, [drop.code, draw, reduced])
+
+  useEffect(() => {
+    for (const near of [previous, next]) if (near) new Image().src = near.frontImage!.src
+  }, [previous, next])
+
+  const turnTo = (target: Drop | null, side: number) => {
+    if (!target || closing) return
+    way.current = side
+    onSwap(target.code)
+  }
+
   const closed = useRef(onClosed)
   closed.current = onClosed
   useEffect(() => {
@@ -144,7 +189,8 @@ export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed 
       ],
       options,
     )
-    for (const el of [wall.current!, info.current!, chrome.current!]) el.animate([{ opacity: 1 }, { opacity: 0 }], { ...options, duration: 300 })
+    patch.current!.animate([{ opacity: 0 }, { opacity: 0 }], options)
+    for (const el of [wall.current!, tube.current!, info.current!, chrome.current!]) el.animate([{ opacity: 1 }, { opacity: 0 }], { ...options, duration: 300 })
     // Un temporizador y no `onfinish`: con la pestaña oculta la animación puede no terminar
     const timer = setTimeout(() => closed.current(), 440)
     return () => {
@@ -194,19 +240,26 @@ export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed 
         event.preventDefault()
         onClose()
       }}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft') turnTo(previous, -1)
+        if (event.key === 'ArrowRight') turnTo(next, 1)
+      }}
     >
       <div ref={wall} className="concrete absolute inset-0" aria-hidden>
         <div className="absolute inset-0 bg-[radial-gradient(75%_48%_at_50%_34%,rgba(57,255,20,.12),transparent_75%),linear-gradient(to_bottom,rgba(9,9,11,.72),rgba(9,9,11,.6)_35%,rgba(9,9,11,.98)_80%)]" />
-        <span className="neon-tube absolute top-[calc(4.4rem+env(safe-area-inset-top))] left-1/2 h-1 w-[min(52%,20rem)] -translate-x-1/2 rounded-full lg:left-[max(29vw,calc(50vw-14.9rem))]" />
+        <span className="neon-tube absolute top-[calc(6.4rem+env(safe-area-inset-top))] left-1/2 h-1 w-[min(52%,20rem)] -translate-x-1/2 rounded-full lg:left-[max(29vw,calc(50vw-14.9rem))]" />
       </div>
 
       <div className="relative mx-auto flex h-full max-w-6xl flex-col pt-[env(safe-area-inset-top)] lg:grid lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-x-10">
-        <div ref={chrome} className="px-5 pt-3 lg:col-span-2">
+        <div ref={chrome} className="flex items-center justify-between px-5 pt-3 lg:col-span-2">
           <button type="button" onClick={onClose} className="flex h-11 items-center gap-2 rounded-xl border border-line bg-carbon/90 px-3.5 text-xs font-semibold">
             <ArrowLeft size={16} aria-hidden /> VOLVER
           </button>
+          <span className="text-xs font-semibold">{place}</span>
         </div>
 
+        <div className="relative flex min-h-0 flex-1 flex-col">
+        <span ref={tube} className="pipe pointer-events-none absolute top-[5px] left-1/2 h-2.5 w-[220vw] -translate-x-1/2" aria-hidden />
         <div
           className="relative min-h-0 flex-1 cursor-grab touch-pan-y px-8 pt-9 pb-2 select-none active:cursor-grabbing lg:pb-10"
           onPointerDown={onPointerDown}
@@ -215,8 +268,11 @@ export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed 
           onPointerCancel={onPointerUp}
         >
           <div ref={flight} className="relative mx-auto h-full max-w-xl origin-top perspective-[1100px]">
-            <div ref={card} className="relative h-full transform-3d">
-              <Hook className="absolute -top-8 left-1/2 h-11 -translate-x-1/2" />
+            {/* El gancho no gira: la prenda da vuelta debajo de él, como en un gancho real */}
+            <Hook part="back" className="absolute -top-9 left-1/2 h-[50px] -translate-x-1/2" />
+            <span ref={patch} className="pipe absolute -top-[31px] left-1/2 h-2.5 w-8 -translate-x-1/2 shadow-none" aria-hidden />
+            <Hook part="front" className="absolute -top-9 left-1/2 h-[50px] -translate-x-1/2" />
+            <div key={drop.code} ref={card} className="relative h-full transform-3d">
               <div className="absolute inset-0 backface-hidden" style={{ transform: `translateZ(${DEPTH / 2}px)` }}>
                 <Garment clipped={clipped} image={front} alt={back ? `${drop.name}, frente` : drop.name} className={layer} />
               </div>
@@ -236,6 +292,21 @@ export function Viewer({ drop, closing, saved, onToggleSaved, onClose, onClosed 
             </div>
             <Stamp status={drop.status} className="text-[clamp(2.6rem,13vw,4.5rem)]" />
           </div>
+        </div>
+          {([[previous, -1, 'Prenda anterior', 'left-2', ChevronLeft], [next, 1, 'Prenda siguiente', 'right-2', ChevronRight]] as const).map(
+            ([target, side, label, spot, Icon]) =>
+              target && (
+                <button
+                  key={side}
+                  type="button"
+                  aria-label={`${label}: ${target.name}`}
+                  onClick={() => turnTo(target, side)}
+                  className={`absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-obsidian/80 active:scale-95 ${spot}`}
+                >
+                  <Icon size={22} aria-hidden />
+                </button>
+              ),
+          )}
         </div>
 
         <div ref={info} className="relative mx-auto w-full max-w-xl shrink-0 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:self-center lg:pb-10">
