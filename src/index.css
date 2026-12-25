@@ -110,3 +110,118 @@
 .dock-clearance {
   padding-bottom: calc(7rem + env(safe-area-inset-bottom));
 }
+
+/* Muro de la bodega: concreto aparente con juntas y huecos de cimbra. Estático, un solo mosaico. */
+.concrete {
+  background-color: #4a4a4b;
+  background-image:
+    radial-gradient(circle at 24px 24px, #0c0c0d 0 3px, rgba(255, 255, 255, 0.06) 3.5px 4.5px, transparent 5px),
+    linear-gradient(to right, rgba(0, 0, 0, 0.55) 0 1px, rgba(255, 255, 255, 0.05) 1px 2px, transparent 2px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0 1px, rgba(255, 255, 255, 0.05) 1px 2px, transparent 2px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011 .02' numOctaves='7' seed='12' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.55 0 0 0 .02 .55 0 0 0 .02 .55 0 0 0 .02 0 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-size:
+    260px 340px,
+    260px 340px,
+    260px 340px,
+    520px 520px;
+}
+
+.pipe {
+  background: linear-gradient(to bottom, #55555b, #f1f1f4 22%, #9b9ba2 42%, #3c3c41 70%, #18181b 88%, #4a4a50);
+  box-shadow: 0 9px 12px rgba(0, 0, 0, 0.55);
+}
+
+.neon-tube {
+  background: #d9ffd2;
+  box-shadow:
+    0 0 6px var(--color-neon),
+    0 0 22px rgba(57, 255, 20, 0.7),
+    0 0 70px rgba(57, 255, 20, 0.35);
+}
+
+/* Pantalones y shorts traen arriba el bloque negro del maniquí; las cortadas por la cámara se pierden abajo */
+.fade-cut {
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 99%);
+}
+.fade-top {
+  mask-image: linear-gradient(to bottom, transparent 3%, rgba(0, 0, 0, 0.25) 9%, #000 14%);
+}
+.fade-top.fade-cut {
+  mask-image: linear-gradient(to bottom, transparent 3%, rgba(0, 0, 0, 0.25) 9%, #000 14%, #000 68%, transparent 99%);
+}
+
+.stamp {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  translate: -50% -50%;
+  rotate: -16deg;
+  padding: 0.02em 0.3em 0.06em;
+  border: 0.09em solid;
+  border-radius: 0.12em;
+  background: rgba(9, 9, 11, 0.72);
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Riel rápido: un tubo delgado con una abrazadera que se arrastra. */
+.quick-rail {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: grab;
+}
+.quick-rail::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #8b8b92, #2c2c31);
+}
+.quick-rail::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #8b8b92, #2c2c31);
+}
+.quick-rail::-webkit-slider-thumb {
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  margin-top: -8px;
+  border: 1px solid #09090b;
+  border-radius: 5px;
+  background: linear-gradient(to right, transparent 15px, var(--color-neon) 15px 17px, transparent 17px), linear-gradient(to bottom, #f1f1f4, #85858c 55%, #4a4a50);
+}
+.quick-rail::-moz-range-thumb {
+  width: 34px;
+  height: 20px;
+  border: 1px solid #09090b;
+  border-radius: 5px;
+  background: linear-gradient(to right, transparent 15px, var(--color-neon) 15px 17px, transparent 17px), linear-gradient(to bottom, #f1f1f4, #85858c 55%, #4a4a50);
+}
+
+/* Visor de la prenda: pantalla completa, por encima de todo. */
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-bone);
+  overflow: hidden;
+}
+.viewer::backdrop {
+  background: transparent;
+}

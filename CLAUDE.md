@@ -16,7 +16,7 @@ Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la int
 - [x] **Fase 1** — Setup, tokens, logo SVG, preloader y HUD Dock
 - [x] **Fase 2** — Extracción del catálogo PDF, Dock deslizable y panel local del catálogo
 - [x] **Fase 3** — Escena 3D del Hero (`STUDIO`)
-- [ ] **Fase 4** — Rack interactivo (`DROP // ARCHIVE`)
+- [x] **Fase 4** — Rack interactivo (`DROP // ARCHIVE`), visor y `SAVED`
 - [ ] **Fase 5** — Barbería, perfumería, guardados y WhatsApp
 - [ ] **Fase 6** — Auditoría móvil, SEO, despliegue y `ADMIN_DROPS.md`
 - [ ] **Fase 7** — Panel en línea para el propietario con Supabase
@@ -50,6 +50,10 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Espejo en computadora | Más ancho (1.80 m) y más alto: título y botones van en una sola franja (desde 1024 px) para cederle espacio. No pasa por debajo de las letras: taparía tijeras y prendas. Al salir una prenda, el texto se apaga y ella llena el cristal | Confirmado |
 | Grafitis | Collage desordenado de tatuajes tipo flash: tamaños muy distintos, encimados, cortados en la orilla o detrás del espejo. **Rechazado por el usuario:** letras en columna y dibujos alineados del mismo tamaño ("puntos de dominó"). `GAME` / `OVER` acostados solo en computadora y en el estudio. El rosa se usa SOLO en grafitis | Confirmado |
 | Parte baja de la portada | El concreto sigue hasta abajo (le gustó). Título en Anton con pintura gastada, botones neón sólidos y cinta negra para el drop. **Rechazado:** stickers `HOLA, SOY` y título a marcador ("caricatura", "emoji genérico") | Confirmado |
+| Rack | "Bodega": muro de concreto con un tubo por categoría, en HTML/CSS (no 3D: las prendas son fotos planas). Al tocar una prenda se descuelga, vuela al frente y se gira con el dedo | Confirmado, hecho en Fase 4 |
+| Pans & Shorts | Sin filtro propio: los `SHORT …` van en `SHORTS` y los demás en `PANTALONES`. Conservan su código `PSD` | Confirmado, hecho en Fase 4 |
+| Mejoras de la Fase 4 | `MI TALLA` (se recuerda en el teléfono) · sonido de ganchos · riel rápido | Confirmado, hecho en Fase 4 |
+| Orden en el rack | Disponibles primero, luego apartadas y al final vendidas; dentro de cada grupo, orden de catálogo | Aplicado en Fase 4 |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
@@ -195,7 +199,7 @@ src/
 - Tailwind v4: los tokens viven en `@theme` dentro de `src/index.css`; no hay `tailwind.config`.
 - `useView`: la vista vive en el hash (`#drops`), así "atrás" en Android navega. `?item=` queda libre para la Fase 5.
 - `ShutterFlash`: máximo un destello cada 900 ms y ninguno con `prefers-reduced-motion`.
-- `PlaceholderView` es temporal.
+- `PlaceholderView` es temporal (solo queda en `BARBER`).
 - Cuidado: `useEffect(() => window.scrollTo(...))` rompe la app en Chrome reciente (devuelve una promesa). Usar llaves.
 
 **Implementado en la Fase 2**
@@ -219,7 +223,6 @@ src/
 - Si el teléfono retira WebGL (p. ej. al ir a WhatsApp), la escena se recrea hasta 2 veces y luego queda el respaldo.
 - `AutoQuality` baja resolución y luego efectos por debajo de 50 FPS. Si bajar no ayuda, restaura la calidad.
 - Las prendas del cristal y del rack salen de `DROPS`: 7 camisas, deportivas o hoodies disponibles, sin recorte y de 560 px o más. Cambian en cada visita. El cristal cuenta 3, 2, 1 y revela una durante 3.4 s, en orden de catálogo; se repite cada 6.1 s (`BEAT` y `SHOW` en `Mirror.tsx`).
-- `#drops/CAM-017` abre esa pieza. `PiecePreview` es temporal: el visor de la Fase 4 lo sustituye.
 - El contraste se ajusta en `grade()` y el concreto en `concrete()` y `seams()`, en `glsl.ts`. Referencia del usuario: concreto aparente liso, juntas finas y huecos de cimbra en cuadrícula pareja.
 - Película: el guion con todos los tiempos está en `src/components/hero/film.ts`; lo comparten luz, spray, cámara (`FilmPath.ts`) y sonido (`filmSound.ts`). Corre una vez por carga, solo en la portada, no con movimiento reducido ni sin WebGL. `App` guarda el estado (`gate`, `playing`, `done`); si la escena no arranca en 7 s se entra directo.
 - Grafitis: `graffiti.ts` (spray, letras, firmas) y `flash.ts` (tatuajes), dibujos propios trazados por código. La fuente Sedgwick Ave Display (OFL, autohospedada) es el token `font-tag`; no usarla en números: el 8 parece `$`. Dos texturas: `ink` (color) y `when` (momento en que se pinta cada píxel). El muro va de y = -2.6 a 3.6 m.
@@ -233,6 +236,18 @@ src/
 - La consola muestra `THREE.Clock ... deprecated`: viene de @react-three/fiber, no es nuestro.
 - Medido en la laptop (Intel HD 520, 375x700 a 2x): 60 FPS. **Falta probar en un teléfono real y en el navegador de Instagram.**
 
+**Implementado en la Fase 4**
+- `src/components/drops/`: `Rail` (un tubo), `Viewer` (visor), `PieceLayer` (lo mantiene mientras la prenda regresa), `Garment` (foto, gancho y sello) y `catalog.ts` (tubos, tallas, precio y stock). `SAVED` usa el mismo `Rail`.
+- El desplazamiento es el nativo del teléfono. `Rail` solo calcula el péndulo de cada prenda y su bucle se apaga cuando todo queda quieto. Solo existen en la página las prendas cercanas al centro.
+- El visor es un `<dialog>`: atrapa el foco y queda sobre todo. Se abre con `#drops/CAM-017` o `#saved/CAM-017`; "atrás", `Escape` y `VOLVER` hacen lo mismo. Quien entra directo a una pieza tiene la lista detrás en el historial (`useView`, marca `over`).
+- Sin foto de espalda la prenda solo se asoma 20° y regresa, con el texto `SIN FOTO DE ESPALDA`. Las capas oscuras entre frente y espalda dan grosor al girar.
+- `.fade-cut` disimula las cortadas por abajo y `.fade-top` el bloque negro del maniquí en pantalones y shorts.
+- `UNITALLA` pasa cualquier filtro de talla; `CONSULTAR` se oculta al filtrar por letra.
+- `localStorage`: `go:saved` (códigos), `go:my-size`, `go:hide-sold`.
+- Sonido de ganchos: `src/lib/rackSound.ts`, con el mismo metal de la apertura.
+- **Cuidado:** una clase de Tailwind con `calc()` y varios `min()` anidados tumba `vite build` sin mensaje (código `C00000FD`). Si el build se corta en `transforming...`, buscar ahí.
+- Medido en la laptop deslizando a 375x700: 59 FPS. **Falta probar en un teléfono real y en el navegador de Instagram.**
+
 ## 9. Alcance de cada fase
 
 **Fase 1.** Inicializar proyecto y dependencias (incluye `@types/three`). Tokens, fuentes, logo SVG, preloader y Dock. Sugerir 2 mejoras de navegación táctil.
@@ -244,12 +259,6 @@ src/
 - Espejo: logo GO en relieve, tijeras de barbero grabadas, CRT sutil y brillo neón. Al entrar, lo primero son las tarjetas B&N `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL`, sin barras de estadísticas; el rack queda al fondo.
 - Mejoras confirmadas: reflejo en el cromo que sigue al dedo; prendas disponibles que aparecen por instantes en el cristal (desde `DROPS`, sin quitar protagonismo a la barbería); calidad que baja sola si caen los FPS.
 - Sugerir 2 mejoras extra al cerrar.
-
-**Antes de escribir la Fase 4, tener en cuenta:**
-- La categoría `pans-shorts` (8 piezas) no tiene filtro en la lista de abajo: preguntar si va en uno propio o repartida.
-- 41 piezas no tienen foto de espalda y 40 salen cortadas por abajo (`cropped`): el visor y el rack deben resolverlo sin simular nada.
-- Sustituye a `PiecePreview` y al `PlaceholderView` de `DROPS` y `SAVED`. Conservar el enlace `#drops/CAM-017`, que ya usa el cristal del espejo.
-- `DROPS` se carga al tocar el Dock: no debe abrir un segundo `<Canvas>` a la vez que la portada, ni repetir la película al volver.
 
 **Fase 4.** Filtros (`TODOS`, `CAMISAS`, `DEPORTIVO`, `HOODIES`, `PANTALONES`, `SHORTS`) + ocultar vendidos. Tubo metálico, péndulo según velocidad del swipe. Visor con giro de 180° (`FRENTE / ESPALDA`), datos, sello y guardar en `localStorage` con contador en el Dock. Sugerir 2 o 3 mejoras.
 

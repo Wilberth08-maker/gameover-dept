@@ -9,25 +9,55 @@ function fromHash(): View {
 }
 
 /** Pieza abierta en `#drops/CAM-017`. */
-const itemFromHash = () => window.location.hash.split('/')[1] ?? null
+const itemFromHash = () => window.location.hash.split('/')[1] || null
+
+/** Una pieza abierta siempre tiene su lista detrás en el historial. */
+const hasListBehind = () => Boolean((window.history.state as { over?: boolean } | null)?.over)
+
+// Quien entra directo a #drops/CAM-017 regresa al rack con "atrás", no sale de la web
+if (itemFromHash() && !hasListBehind()) {
+  const { hash } = window.location
+  window.history.replaceState(null, '', `#${fromHash()}`)
+  window.history.pushState({ over: true }, '', hash)
+}
 
 /** La vista vive en el hash: el botón "atrás" de Android navega en vez de cerrar la web. */
 export function useView() {
   const [view, setView] = useState<View>(fromHash)
   const [item, setItem] = useState(itemFromHash)
 
+  const sync = useCallback(() => {
+    setView(fromHash())
+    setItem(itemFromHash())
+  }, [])
+
   useEffect(() => {
-    const sync = () => {
-      setView(fromHash())
-      setItem(itemFromHash())
-    }
     window.addEventListener('hashchange', sync)
-    return () => window.removeEventListener('hashchange', sync)
+    window.addEventListener('popstate', sync)
+    return () => {
+      window.removeEventListener('hashchange', sync)
+      window.removeEventListener('popstate', sync)
+    }
+  }, [sync])
+
+  const go = useCallback(
+    (next: View, code?: string) => {
+      if (!code) {
+        window.location.hash = next
+        return
+      }
+      if (fromHash() !== next) window.history.pushState(null, '', `#${next}`)
+      window.history.pushState({ over: true }, '', `#${next}/${code}`)
+      sync()
+    },
+    [sync],
+  )
+
+  /** Cierra la pieza abierta igual que el botón "atrás". */
+  const closeItem = useCallback(() => {
+    if (hasListBehind()) window.history.back()
+    else window.location.hash = fromHash()
   }, [])
 
-  const go = useCallback((next: View, code?: string) => {
-    window.location.hash = code ? `${next}/${code}` : next
-  }, [])
-
-  return { view, item, go }
+  return { view, item, go, closeItem }
 }
