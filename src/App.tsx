@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { Preloader } from './components/brand/Preloader'
 import { PieceLayer } from './components/drops/PieceLayer'
 import { Ticket } from './components/order/Ticket'
 import { ShutterFlash } from './components/fx/ShutterFlash'
 import type { FilmState } from './components/hero/film'
 import { FilmGate } from './components/hero/FilmGate'
+import { Slide } from './components/hud/Slide'
 import { HudDock } from './components/hud/HudDock'
 import { TopBar } from './components/hud/TopBar'
 import { useOrder } from './hooks/useOrder'
@@ -34,6 +35,9 @@ export default function App() {
   /** La vista entra desde el lado donde está en el Dock: 1 derecha, -1 izquierda. */
   const [trail, setTrail] = useState({ view, side: 0 })
   if (trail.view !== view) setTrail({ view, side: Math.sign(VIEWS.indexOf(view) - VIEWS.indexOf(trail.view)) })
+  // La portada se queda montada y en pausa: reconstruir su escena 3D congelaba medio segundo cada regreso
+  const [studioSeen, setStudioSeen] = useState(view === 'studio')
+  if (view === 'studio' && !studioSeen) setStudioSeen(true)
   const [sound, setSound] = useState(() => readStore('sound', false))
   const { saved, toggle: toggleSaved } = useSaved()
   /** Prenda descolgada: su gancho queda vacío en el rack. */
@@ -156,25 +160,25 @@ export default function App() {
         <div inert={filming} className={`relative z-10 transition-opacity duration-500 ${filming ? 'opacity-0' : 'opacity-100'}`}>
           <TopBar sound={sound} onToggleSound={toggleSound} wide={view !== 'studio'} />
         </div>
-        <motion.main
-          key={view}
-          className="flex flex-1 flex-col"
-          initial={{ opacity: 0, scale: 1.02, x: trail.side * 56 }}
-          animate={{ opacity: 1, scale: 1, x: 0 }}
-          transition={{ duration: 0.35, ease: [0.2, 0.9, 0.2, 1] }}
-        >
-          {view === 'studio' && (
-            <StudioView film={film} onFilmStart={onFilmStart} onFilmEnd={endFilm} sound={sound} onDrops={(code) => select('drops', code)} onShutter={shutter} />
+        <main className="flex flex-1 flex-col">
+          {studioSeen && (
+            <Slide active={view === 'studio'} side={trail.side}>
+              <StudioView active={view === 'studio'} film={film} onFilmStart={onFilmStart} onFilmEnd={endFilm} sound={sound} onDrops={(code) => select('drops', code)} onShutter={shutter} />
+            </Slide>
           )}
-          {view === 'barber' && <BarberView onOrder={(offer) => openTicket({ offer })} />}
+          {view !== 'studio' && (
+            <Slide key={view} active side={trail.side}>
+          {view === 'barber' && <BarberView saved={saved} onToggleSaved={toggleSaved} onOrder={(offer) => openTicket({ drops: [], offers: [offer] })} />}
           {view === 'drops' && <DropsView sound={sound} away={away} onOpen={openPiece} onOrder={onOrder} />}
-          {view === 'saved' && <SavedView saved={saved} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onAsk={(drops) => openTicket({ drops })} onDrops={() => select('drops')} onOrder={onOrder} />}
-        </motion.main>
+          {view === 'saved' && <SavedView saved={saved} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onAsk={openTicket} onDrops={() => select('drops')} onOrder={onOrder} />}
+            </Slide>
+          )}
+        </main>
         <div inert={filming} className={`transition-opacity duration-500 ${filming ? 'opacity-0' : 'opacity-100'}`}>
           <HudDock view={view} savedCount={saved.length} onSelect={(next) => select(next)} />
         </div>
       </div>
-      {!loading && <PieceLayer piece={piece} order={order} onSwap={swapPiece} saved={saved} onToggleSaved={toggleSaved} onAsk={(drop) => openTicket({ drops: [drop] })} onClose={closeItem} onAway={onAway} />}
+      {!loading && <PieceLayer piece={piece} order={order} onSwap={swapPiece} saved={saved} onToggleSaved={toggleSaved} onAsk={(drop) => openTicket({ drops: [drop], offers: [] })} onClose={closeItem} onAway={onAway} />}
       {ticket && <Ticket order={ticket} onClose={closeTicket} />}
       <AnimatePresence>{!loading && film === 'gate' && <FilmGate key="gate" onStart={playFilm} />}</AnimatePresence>
       {film === 'playing' && (

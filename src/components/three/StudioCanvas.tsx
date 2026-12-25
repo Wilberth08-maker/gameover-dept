@@ -36,8 +36,13 @@ interface StudioCanvasProps {
 /** Cada cuántos segundos recorre sola la luz el cromo si nadie toca. */
 const IDLE_SWEEP = 6.5
 
+type DirectorProps = Omit<StudioCanvasProps, 'onReady' | 'onFail' | 'onPiece'> & {
+  /** Volvió de una pausa: aparece ya en su lugar, sin repetir el viaje. */
+  jump: RefObject<boolean>
+}
+
 /** Avanza la línea de tiempo, mueve la cámara y la luz. Debe montarse antes que el resto. */
-function Director({ inside, started, skip, onFilmStart, onFilmEnd, mirrorShot, roomShot, pointer, reduced, onPlace }: Omit<StudioCanvasProps, 'onReady' | 'onFail' | 'onPiece'>) {
+function Director({ jump, inside, started, skip, onFilmStart, onFilmEnd, mirrorShot, roomShot, pointer, reduced, onPlace }: DirectorProps) {
   const rig = useRig()
   const place = useRef<Place | null>(null)
 
@@ -64,10 +69,12 @@ function Director({ inside, started, skip, onFilmStart, onFilmEnd, mirrorShot, r
     scene.environmentIntensity = 0.05 + 0.95 * Math.min(rig.light.value, 1.3)
 
     const goal = inside ? TRAVEL : 0
-    if (reduced) rig.t = goal
+    if (reduced || jump.current) rig.t = goal
     else if (rig.t < goal) rig.t = Math.min(rig.t + dt, goal)
     // De regreso va más rápido: ya se conoce el camino
     else if (rig.t > goal) rig.t = Math.max(rig.t - dt * 1.45, goal)
+
+    jump.current = false
 
     // Se da por llegado un poco antes de frenar: los botones no hacen esperar
     const now: Place = inside && rig.t > TRAVEL - 0.4 ? 'room' : !inside && rig.t < 0.45 ? 'mirror' : 'travel'
@@ -134,7 +141,7 @@ function Lifecycle({ onReady, onFail, onSettled }: { onReady: () => void; onFail
   return null
 }
 
-function Scene({ onReady, onFail, onDpr, onPiece, ...director }: StudioCanvasProps & { onDpr: (dpr: number) => void }) {
+function Scene({ onReady, onFail, onDpr, onPiece, ...director }: StudioCanvasProps & { jump: RefObject<boolean>; onDpr: (dpr: number) => void }) {
   const [settled, setSettled] = useState(false)
   const pieces = usePieces(settled || director.inside)
   return (
@@ -156,13 +163,17 @@ export const prepare = () => Promise.race([loadTagFont(), new Promise((resolve) 
 export default function StudioCanvas(props: StudioCanvasProps) {
   const host = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(true)
+  const jump = useRef(false)
   const [dpr, setDpr] = useState(maxDpr)
   // Solo importa el valor inicial: después manda la línea de tiempo
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const rig = useMemo(() => createRig(props.inside, !props.skip), [])
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) jump.current = true
+      setVisible(entry.isIntersecting)
+    })
     observer.observe(host.current!)
     return () => observer.disconnect()
   }, [])
@@ -179,7 +190,7 @@ export default function StudioCanvas(props: StudioCanvasProps) {
         onCreated={({ camera }) => (camera as PerspectiveCamera).rotation.set(0, 0, 0)}
       >
         <RigContext.Provider value={rig}>
-          <Scene {...props} onDpr={setDpr} />
+          <Scene {...props} jump={jump} onDpr={setDpr} />
         </RigContext.Provider>
       </Canvas>
     </div>

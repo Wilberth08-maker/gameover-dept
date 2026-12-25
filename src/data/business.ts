@@ -57,3 +57,6 @@ export const HAIR_PRODUCTS: Offer[] = [
   { id: 'polvo', name: 'Polvo texturizador', detail: 'Volumen en seco · 20 g', price: 160, demo: true },
   { id: 'aceite', name: 'Aceite para barba', detail: 'Cedro · 30 ml', price: 190, demo: true },
 ]
+
+/** Lo que se puede guardar y pedir además de la ropa. */
+export const PRODUCTS = [...FRAGRANCES, ...HAIR_PRODUCTS]

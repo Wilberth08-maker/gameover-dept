@@ -32,7 +32,7 @@ function AskButtons({ service, day }: { service: Service; day: Day }) {
 }
 
 /** Carteles de Manuel y Wil, servicios pintados en el muro y repisas. */
-export function BarberView({ onOrder }: { onOrder: (offer: Offer) => void }) {
+export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[]; onToggleSaved: (id: string) => void; onOrder: (offer: Offer) => void }) {
   const [service, setService] = useState(SERVICES[0])
   const [day, setDay] = useState<Day>('cualquiera')
   const [front] = useState(() => (readStore<unknown>('poster', 'wil') === 'manuel' ? 'manuel' : 'wil'))
@@ -110,10 +110,10 @@ export function BarberView({ onOrder }: { onOrder: (offer: Offer) => void }) {
           </section>
 
           <div className="mt-16 grid gap-16 lg:mt-0">
-            <ProductShelf title="Perfumes" offers={FRAGRANCES} onOrder={onOrder}>
+            <ProductShelf title="Perfumes" offers={FRAGRANCES} saved={saved} onToggleSaved={onToggleSaved} onOrder={onOrder}>
               <Tattoo art={ROSE} className="-top-16 -right-10 w-40 rotate-12 lg:-top-20 lg:w-52" />
             </ProductShelf>
-            <ProductShelf title="Para tu pelo" offers={HAIR_PRODUCTS} onOrder={onOrder}>
+            <ProductShelf title="Para tu pelo" offers={HAIR_PRODUCTS} saved={saved} onToggleSaved={onToggleSaved} onOrder={onOrder}>
               <Tattoo art={SWALLOW} className="-top-9 -right-4 w-24 -rotate-12 lg:w-32" />
             </ProductShelf>
           </div>

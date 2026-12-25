@@ -1,6 +1,7 @@
 import type { Offer } from '../../data/business'
 import { money } from '../drops/catalog'
 import { Sample } from './Sample'
+import { SaveButton } from './SaveButton'
 
 /** Envases dibujados, de muestra: se cambian por fotos cuando exista la lista real. */
 type Shape = 'square' | 'low' | 'tall' | 'tin' | 'shaker' | 'dropper'
@@ -22,7 +23,7 @@ const BODY: Record<Shape, { body: [number, number, number, number, number]; cap:
   dropper: { body: [24, 52, 52, 78, 8], cap: [39, 6, 22, 44, 7], label: [78, 24] },
 }
 
-function Bottle({ offer }: { offer: Offer }) {
+export function Bottle({ offer }: { offer: Offer }) {
   const { shape, tone, label: short }: (typeof LOOK)[string] = LOOK[offer.id] ?? { shape: 'square', tone: '#101013' }
   const { body, cap, label } = BODY[shape]
   const [x, y, w, h, r] = body
@@ -57,8 +58,17 @@ function Bottle({ offer }: { offer: Offer }) {
   )
 }
 
+interface ProductShelfProps {
+  title: string
+  offers: Offer[]
+  saved: string[]
+  onToggleSaved: (id: string) => void
+  onOrder: (offer: Offer) => void
+  children?: React.ReactNode
+}
+
 /** Repisa metálica con tres envases. No se desliza: el gesto de lado es para cambiar de sección. */
-export function ProductShelf({ title, offers, onOrder, children }: { title: string; offers: Offer[]; onOrder: (offer: Offer) => void; children?: React.ReactNode }) {
+export function ProductShelf({ title, offers, saved, onToggleSaved, onOrder, children }: ProductShelfProps) {
   return (
     <section className="relative isolate">
       {children}
@@ -67,8 +77,8 @@ export function ProductShelf({ title, offers, onOrder, children }: { title: stri
       </h2>
       <div className="mt-6 grid grid-cols-3">
         {offers.map((offer) => (
-          <button key={offer.id} type="button" onClick={() => onOrder(offer)} aria-label={`Pedir ${offer.name}, ${money(offer.price)}`} className="group row-span-2 grid grid-rows-subgrid text-center">
-            <span className="flex items-end justify-center px-2.5 transition-transform duration-150 group-active:-translate-y-1">
+          <div key={offer.id} className="row-span-2 grid grid-rows-subgrid text-center">
+            <span className="flex items-end justify-center px-2.5">
               <Bottle offer={offer} />
             </span>
             <span className="relative flex flex-col items-center gap-1.5 px-1 pt-6">
@@ -77,9 +87,19 @@ export function ProductShelf({ title, offers, onOrder, children }: { title: stri
               <span className="flex-1 text-[11px] leading-4 text-ash">{offer.detail}</span>
               <span className="font-display text-xl leading-6">{money(offer.price)}</span>
               {offer.demo && <Sample />}
-              <span className="grid h-11 w-[calc(100%-0.5rem)] place-items-center rounded-lg border border-white/30 bg-obsidian/70 text-xs font-bold">PEDIR</span>
+              <span className="flex w-full gap-1 px-0.5 max-[359px]:flex-col">
+                <SaveButton name={offer.name} saved={saved.includes(offer.id)} onToggle={() => onToggleSaved(offer.id)} />
+                <button
+                  type="button"
+                  onClick={() => onOrder(offer)}
+                  aria-label={`Pedir ${offer.name}, ${money(offer.price)}`}
+                  className="h-11 min-w-0 flex-1 rounded-lg border border-white/30 bg-obsidian/70 max-[359px]:flex-none text-xs font-bold active:scale-95"
+                >
+                  PEDIR
+                </button>
+              </span>
             </span>
-          </button>
+          </div>
         ))}
       </div>
     </section>

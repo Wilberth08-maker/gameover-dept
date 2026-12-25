@@ -36,31 +36,33 @@ export function askUrl(barber: Barber, service: Service, day: Day) {
   return whatsappUrl(barber.phone, `Hola ${nameOf(barber)}, ${ask}`)
 }
 
-/** Lo que va en el ticket: prendas del catálogo, o un perfume o producto. */
-export type Order = { drops: Drop[] } | { offer: Offer }
+/** Lo que va en el ticket: prendas del catálogo, perfumes y productos, juntos o por separado. */
+export interface Order {
+  drops: Drop[]
+  offers: Offer[]
+}
+
+export const orderTotal = ({ drops, offers }: Order) => [...drops, ...offers].reduce((sum, { price }) => sum + price, 0)
 
 /** Con más piezas el mensaje sería demasiado largo: quedan los códigos, que bastan para identificarlas. */
 const MAX_LINKS = 10
 
 /** Pedido completo. `cut` agrega la pregunta por un corte el mismo día. */
 export function orderUrl(barber: Barber, order: Order, cut: boolean) {
-  const hello = `Hola ${nameOf(barber)}, me`
-  const parts: string[] = []
-  if ('offer' in order) {
-    const { name, detail, price } = order.offer
-    parts.push(`${hello} interesa esto de GAME OVER DEPT.:`, [name, detail, pesos(price)].filter(Boolean).join('\n'), '¿Lo tienes disponible?')
-  } else {
-    const { drops } = order
-    const many = drops.length > 1
-    parts.push(`${hello} ${many ? 'interesan estas prendas' : 'interesa esta prenda'} de GAME OVER DEPT.:`)
-    drops.forEach((drop, i) => {
-      const lines = [`${many ? `${i + 1}. ` : ''}${drop.code} · ${drop.name}`, `Talla ${drop.size} · ${pesos(drop.price)}`]
+  const { drops, offers } = order
+  const many = drops.length + offers.length > 1
+  const what = offers.length ? 'interesa esto' : many ? 'interesan estas prendas' : 'interesa esta prenda'
+  const items = [
+    ...drops.map((drop) => {
+      const lines = [`${drop.code} · ${drop.name}`, `Talla ${drop.size} · ${pesos(drop.price)}`]
       if (drops.length <= MAX_LINKS) lines.push(window.location.origin + sharePath(drop.code))
-      parts.push(lines.join('\n'))
-    })
-    if (many) parts.push(`Total: ${pesos(drops.reduce((sum, drop) => sum + drop.price, 0))}`)
-    parts.push(many ? '¿Siguen disponibles?' : '¿Sigue disponible?')
-  }
+      return lines.join('\n')
+    }),
+    ...offers.map(({ name, detail, price }) => [name, detail, pesos(price)].filter(Boolean).join('\n')),
+  ]
+  const parts = [`Hola ${nameOf(barber)}, me ${what} de GAME OVER DEPT.:`, ...items.map((item, i) => (many ? `${i + 1}. ${item}` : item))]
+  if (many) parts.push(`Total: ${pesos(orderTotal(order))}`)
+  parts.push(offers.length ? '¿Lo tienes disponible?' : many ? '¿Siguen disponibles?' : '¿Sigue disponible?')
   if (cut) parts.push('También quiero un corte. ¿Qué día tienes espacio? Así recojo todo de una vez.')
   return whatsappUrl(barber.phone, parts.join('\n\n'))
 }

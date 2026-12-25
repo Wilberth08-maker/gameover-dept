@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { BARBERS, DROP_CODE } from '../../data/business'
-import { orderUrl, type Order } from '../../lib/whatsapp'
+import { orderTotal, orderUrl, type Order } from '../../lib/whatsapp'
+import { Bottle } from '../barber/Products'
 import { Sample } from '../barber/Sample'
 import { money } from '../drops/catalog'
 import { BookButton } from '../hero/BookButton'
@@ -10,9 +11,7 @@ import { BookButton } from '../hero/BookButton'
 export function Ticket({ order, onClose }: { order: Order; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [cut, setCut] = useState(false)
-  const drops = 'drops' in order ? order.drops : []
-  const offer = 'offer' in order ? order.offer : null
-  const total = offer ? offer.price : drops.reduce((sum, drop) => sum + drop.price, 0)
+  const { drops, offers } = order
 
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -52,7 +51,7 @@ export function Ticket({ order, onClose }: { order: Order; onClose: () => void }
           <div className="receipt text-obsidian">
             <p className="border-b-2 border-dashed border-obsidian/40 pb-2.5 text-center text-[11px] leading-4">
               <span className="block font-display text-xl leading-6">GAME OVER DEPT.</span>
-              {offer ? 'CHETUMAL, Q. ROO' : `${DROP_CODE} // CHETUMAL`}
+              {drops.length ? `${DROP_CODE} // CHETUMAL` : 'CHETUMAL, Q. ROO'}
             </p>
             <ul>
               {drops.map((drop) => (
@@ -65,20 +64,25 @@ export function Ticket({ order, onClose }: { order: Order; onClose: () => void }
                   <span className="text-sm font-bold">{money(drop.price)}</span>
                 </li>
               ))}
-              {offer && (
-                <li className="flex items-center gap-3 border-b border-obsidian/15 py-3">
+              {offers.map((offer) => (
+                <li key={offer.id} className="flex items-center gap-3 border-b border-obsidian/15 py-2">
+                  <span className="w-11 shrink-0">
+                    <Bottle offer={offer} />
+                  </span>
                   <span className="min-w-0 flex-1 text-[11px] leading-4">
                     <span className="block text-xs font-bold">{offer.name}</span>
                     {offer.detail}
                   </span>
-                  {offer.demo && <Sample dark />}
-                  <span className="text-sm font-bold">{money(offer.price)}</span>
+                  <span className="flex flex-col items-end gap-1 text-sm font-bold">
+                    {money(offer.price)}
+                    {offer.demo && <Sample dark />}
+                  </span>
                 </li>
-              )}
+              ))}
             </ul>
             <p className="flex items-baseline justify-between border-b-2 border-dashed border-obsidian/40 py-2 font-display text-2xl">
               <span>TOTAL</span>
-              <span>{money(total)}</span>
+              <span>{money(orderTotal(order))}</span>
             </p>
             <label className="flex min-h-14 cursor-pointer items-center gap-3 pt-2 text-[11px] leading-4">
               <input type="checkbox" checked={cut} onChange={(event) => setCut(event.target.checked)} className="peer sr-only" />

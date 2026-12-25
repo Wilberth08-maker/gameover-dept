@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Ruler } from 'lucide-react'
 import { fits, NO_SIZE, railOf, RAILS, TOP_SIZES, WAIST_SIZES, type MySize, type RailId } from '../components/drops/catalog'
 import { Rail } from '../components/drops/Rail'
@@ -48,6 +48,12 @@ export function DropsView({ sound, away, onOpen, onOrder }: DropsViewProps) {
   const [mine, setMine] = useState<MySize>(() => ({ ...NO_SIZE, ...readStore<Partial<MySize>>('my-size', NO_SIZE) }))
   const [panel, setPanel] = useState(false)
   const start = useRef<HTMLDivElement>(null)
+  // Entra con los tubos que se ven; los demás se cuelgan cuando termina el movimiento, para que no se trabe
+  const [hung, setHung] = useState(() => (window.innerWidth >= 1024 ? 2 : 1))
+  useEffect(() => {
+    const timer = setTimeout(() => startTransition(() => setHung(RAILS.length)), 360)
+    return () => clearTimeout(timer)
+  }, [])
 
   const rails = useMemo(() => {
     const pieces = DROPS.filter((drop) => (!hideSold || drop.status !== 'vendido') && fits(drop, mine)).sort((a, b) => ORDER[a.status] - ORDER[b.status])
@@ -167,7 +173,7 @@ export function DropsView({ sound, away, onOpen, onOrder }: DropsViewProps) {
         </div>
       </div>
 
-      {rails.map((rail) => (
+      {rails.slice(0, hung).map((rail) => (
         <Fragment key={`${rail.id}-${only}-${hideSold}-${mySize}`}>
           <Rail
             label={rail.label}

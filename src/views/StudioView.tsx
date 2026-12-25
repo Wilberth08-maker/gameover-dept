@@ -26,6 +26,8 @@ const TAP_SLOP_PX = 10
 const MAX_RETRIES = 2
 
 interface StudioViewProps {
+  /** Falso mientras se ve otra sección: la escena queda en pausa. */
+  active: boolean
   film: FilmState
   onFilmStart: () => void
   onFilmEnd: () => void
@@ -36,11 +38,17 @@ interface StudioViewProps {
 }
 
 /** Portada. Todo lo que se toca es HTML: sin WebGL queda el logo y se puede agendar igual. */
-export function StudioView({ film, onFilmStart, onFilmEnd, sound, onDrops, onShutter }: StudioViewProps) {
+export function StudioView({ active, film, onFilmStart, onFilmEnd, sound, onDrops, onShutter }: StudioViewProps) {
   const reduced = useReducedMotion() ?? false
   const { inside, enter, leave } = useMirrorRoom()
   const [attempt, setAttempt] = useState(0)
   const failed = attempt > MAX_RETRIES || !hasWebGL()
+  // Construir la escena ocupa al teléfono: si se llega deslizando, espera a que termine el movimiento
+  const [calm, setCalm] = useState(film !== 'done')
+  useEffect(() => {
+    const timer = setTimeout(() => setCalm(true), 420)
+    return () => clearTimeout(timer)
+  }, [])
   const [ready, setReady] = useState(false)
   const [place, setPlace] = useState<Place>(inside ? 'room' : 'mirror')
   const [pieceCode, setPieceCode] = useState<string | null>(null)
@@ -58,6 +66,8 @@ export function StudioView({ film, onFilmStart, onFilmEnd, sound, onDrops, onShu
   useLayoutEffect(() => {
     const stage = stageRef.current!
     const measure = () => {
+      // Oculta mide cero: se conservan las medidas para no reconstruir la escena
+      if (!stage.clientHeight) return
       const next = {
         w: stage.clientWidth,
         h: stage.clientHeight,
@@ -77,9 +87,9 @@ export function StudioView({ film, onFilmStart, onFilmEnd, sound, onDrops, onShu
   const roomShot = useMemo(() => frameRoom(size.w, size.h, size.room - 10), [size])
 
   const live = !failed && ready
-  const inRoom = live && inside && place === 'room'
+  const inRoom = active && live && inside && place === 'room'
   const filming = film !== 'done' && !failed
-  const atMirror = !filming && (!live || (!inside && place === 'mirror'))
+  const atMirror = active && !filming && (!live || (!inside && place === 'mirror'))
 
   // El foco sigue a la escena: el control que se tocó deja de estar disponible
   const focusedPlace = useRef<Place>(inside ? 'room' : 'mirror')
@@ -92,13 +102,13 @@ export function StudioView({ film, onFilmStart, onFilmEnd, sound, onDrops, onShu
   }, [live, inRoom, atMirror])
 
   useEffect(() => {
-    if (!inside) return
+    if (!inside || !active) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') leave()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [inside, leave])
+  }, [inside, active, leave])
 
   const piece = atMirror ? DROPS.find((drop) => drop.code === pieceCode) : undefined
   const pieceBox = glassPiece(mirrorShot, size.hero - 6)
@@ -159,7 +169,7 @@ export function StudioView({ film, onFilmStart, onFilmEnd, sound, onDrops, onShu
           onPointerMove={track}
           className="absolute -top-(--topbar) bottom-0 left-1/2 w-screen -translate-x-1/2 touch-pan-y overflow-hidden"
         >
-          {!failed && size.h > 0 && (
+          {!failed && calm && size.h > 0 && (
             <SceneBoundary key={attempt} onFail={onFail}>
               <Suspense fallback={null}>
                 <div
