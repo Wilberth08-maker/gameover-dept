@@ -1,9 +1,12 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
 
-const HEIGHT = 86
+/** Grosor del cierre respecto al dibujo original; el jalador se reduce menos para que el número se lea. */
+const SCALE = 0.66
+const PULL = 0.8 / SCALE
+const HEIGHT = 64
 const MID = 25
 const PITCH = 8.4
-/** Ancho del cursor: el del `input` mide lo mismo para que el dedo agarre justo el metal. */
+/** Ancho del cursor en el dibujo. En pantalla mide THUMB * SCALE = 29 px, igual que el del `input` en index.css. */
 const THUMB = 44
 
 type Ctx = CanvasRenderingContext2D
@@ -129,7 +132,7 @@ const gapAt = (d: number) => {
   return 10 * t * t * (3 - 2 * t)
 }
 
-function drawZip(ctx: Ctx, width: number, at: number, label: string, tilt: number) {
+function drawZip(ctx: Ctx, cssWidth: number, at: number, label: string, tilt: number) {
   parts ??= { tooth: makeTooth(), body: makeBody(), pull: makePull() }
   const { tooth, body, pull } = parts
   const put = (s: Sprite, x: number, y: number, turn = 0, flip = 1) => {
@@ -140,8 +143,11 @@ function drawZip(ctx: Ctx, width: number, at: number, label: string, tilt: numbe
     ctx.drawImage(s.canvas, -s.w / 2, -s.h / 2, s.w, s.h)
     ctx.restore()
   }
+  const width = cssWidth / SCALE
   const x = THUMB / 2 + (width - THUMB) * at
-  ctx.clearRect(0, 0, width, HEIGHT)
+  ctx.clearRect(0, 0, cssWidth, HEIGHT)
+  ctx.save()
+  ctx.scale(SCALE, SCALE)
 
   for (const side of [-1, 1]) {
     // Tela negra a cada lado, con su costura
@@ -194,11 +200,13 @@ function drawZip(ctx: Ctx, width: number, at: number, label: string, tilt: numbe
   ctx.save()
   ctx.translate(x, MID)
   ctx.rotate(tilt)
+  ctx.scale(PULL, PULL)
   ctx.drawImage(pull.canvas, -pull.w / 2, -pull.h / 2, pull.w, pull.h)
   ctx.font = `${label.length > 2 ? 11 : 15}px Anton, Impact, sans-serif`
   ctx.textAlign = 'center'
   ctx.fillStyle = '#39ff14'
   ctx.fillText(label, 0, 46)
+  ctx.restore()
   ctx.restore()
 }
 

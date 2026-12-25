@@ -196,11 +196,11 @@
 }
 .zip-input::-webkit-slider-thumb {
   appearance: none;
-  width: 44px;
+  width: 29px;
   height: 100%;
 }
 .zip-input::-moz-range-thumb {
-  width: 44px;
+  width: 29px;
   height: 100%;
   border: 0;
 }

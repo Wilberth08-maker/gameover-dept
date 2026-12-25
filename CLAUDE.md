@@ -56,11 +56,11 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Orden en el rack | Disponibles primero, luego apartadas y al final vendidas; dentro de cada grupo, orden de catálogo | Aplicado en Fase 4 |
 | Bodega como un solo lugar | Muro de concreto continuo, dos postes que unen los tubos, neón distinto en cada piso y piso al final. **Descartado:** carrusel de un solo tubo (esconde categorías) y gradiente de color (compite con la ropa) | Confirmado, hecho en el pulido |
 | Ambiente de bodega | Solo una repisa a media página y cajas en el piso. Nunca cajas en cada piso ni delante de prendas | Confirmado, hecho en el pulido |
-| Riel rápido | Cierre metálico con dientes que encajan y jalador con el número de prenda | Confirmado, hecho en el pulido |
+| Riel rápido | Cierre metálico con dientes que encajan y jalador con el número de prenda. **Delgado:** el primero le pareció muy grueso | Confirmado, hecho en el pulido |
 | Grafitis de la bodega | Tatuajes de la portada más una carita derretida nueva. Uno manda por piso, de tamaños distintos, junto al título o en las orillas. **Rechazado:** palabras rosas sueltas | Confirmado, hecho en el pulido |
 | Distintivo del desarrollador | `<w-mark>`: cinco puntos que al tocarlos forman la W del portafolio, con crédito y enlace. El azul solo aparece ahí | Confirmado, hecho en el pulido |
 | Easter eggs | Apagón (tres toques a un neón) y caja `GAME OVER` (`CONTINUE?`, descuelga una prenda disponible al azar) | Confirmado, hecho en el pulido |
-| Limpieza del maniquí | Prueba hecha en copias de 6 prendas; falta que el usuario apruebe para aplicarla a las demás | Pendiente |
+| Limpieza del maniquí | Prueba hecha en copias de 6 prendas; falta que el usuario apruebe para aplicarla a las demás. Trazos y resultado en `scripts/.cache/maniqui/` (fuera de Git): camisas y hoodies quedaron limpias; al pantalón le queda una mancha junto a la pinza. Cuidado con capuchas en punta como `HOD-010` | Pendiente |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
@@ -258,7 +258,7 @@ src/
 **Pulido de la Bodega (después de la Fase 4)**
 - `Warehouse.tsx`: muro, postes, tatuajes (`ART`), cajas, piso y easter eggs. `Rail` ya no tiene fondo propio: su luz (`.glow`) y sus tatuajes van con z negativo para quedar detrás de toda la ropa.
 - Ganchos en dos partes (`Hook part="front" | "back"`). Orden dentro del desplazamiento: puntas, tubo (`sticky`), prendas. `paint()` aplica el mismo movimiento a las dos capas. En el visor, un tramo de tubo (`patch`) aparece cuando la prenda ya se colgó, y el gancho no gira con ella.
-- `Zipper.tsx`: dibujo en canvas con piezas prerenderizadas; el control real es un `input range` invisible con cursor de 44 px. `Rail` lo dibuja en cada cuadro desde `paint()`, sin pasar por React.
+- `Zipper.tsx`: dibujo en canvas con piezas prerenderizadas; el control real es un `input range` invisible de 64 px de alto. El grosor es `SCALE`; si cambia, ajustar también el ancho del cursor en `.zip-input` (`THUMB * SCALE`). `Rail` lo dibuja en cada cuadro desde `paint()`, sin pasar por React.
 - Cambio de prenda en el visor: flechas y teclas ← →. `swap()` en `useView` usa `replaceState`, así "atrás" regresa al rack con un toque. El orden sale de `onOrder` (filtros aplicados) y se congela con el visor abierto. El rack se acomoda detrás.
 - Filtros: `.smoked`, vidrio sin `backdrop-filter`, que en celular cuesta cuadros.
 - `.warehouse` usa `overflow-x: clip`: con `hidden` dejaría de funcionar la barra fija.
