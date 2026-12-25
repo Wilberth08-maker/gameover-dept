@@ -141,15 +141,9 @@
     0 0 70px rgba(57, 255, 20, 0.35);
 }
 
-/* Pantalones y shorts traen arriba el bloque negro del maniquí; las cortadas por la cámara se pierden abajo */
+/* Las prendas cortadas por la cámara se pierden abajo */
 .fade-cut {
   mask-image: linear-gradient(to bottom, #000 68%, transparent 99%);
-}
-.fade-top {
-  mask-image: linear-gradient(to bottom, transparent 3%, rgba(0, 0, 0, 0.25) 9%, #000 14%);
-}
-.fade-top.fade-cut {
-  mask-image: linear-gradient(to bottom, transparent 3%, rgba(0, 0, 0, 0.25) 9%, #000 14%, #000 68%, transparent 99%);
 }
 
 .stamp {

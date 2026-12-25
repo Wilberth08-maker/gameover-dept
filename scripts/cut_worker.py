@@ -20,7 +20,7 @@ def main() -> None:
     for line in sys.stdin:
         job = json.loads(line)
         try:
-            answer = {"image": export_photo(cutter, Path(job["path"]).read_bytes(), job["name"], job["method"])}
+            answer = {"image": export_photo(cutter, Path(job["path"]).read_bytes(), job["name"], method=job["method"])}
         except UnidentifiedImageError:
             answer = {"error": "No pude abrir la foto. Usa JPG, PNG o WebP (las HEIC de iPhone hay que convertirlas)."}
         except Exception as error:  # el proceso debe seguir vivo para la siguiente foto

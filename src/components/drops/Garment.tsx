@@ -1,7 +1,7 @@
 import type { Drop, DropImage } from '../../lib/mergeDrops'
 
-/** Foto recortada. `clipped`: cuelga de pinzas (pantalones y shorts). Si la cámara cortó la prenda por abajo, el borde se pierde en la sombra. */
-export function Garment({ image, alt, clipped = false, className = '' }: { image: DropImage; alt: string; clipped?: boolean; className?: string }) {
+/** Foto recortada. Si la cámara cortó la prenda por abajo, el borde se pierde en la sombra. */
+export function Garment({ image, alt, className = '' }: { image: DropImage; alt: string; className?: string }) {
   return (
     <img
       src={image.src}
@@ -10,7 +10,7 @@ export function Garment({ image, alt, clipped = false, className = '' }: { image
       alt={alt}
       draggable={false}
       decoding="async"
-      className={`${image.cropped ? 'fade-cut' : ''} ${clipped ? 'fade-top' : ''} ${className}`}
+      className={`${image.cropped ? 'fade-cut' : ''} ${className}`}
     />
   )
 }

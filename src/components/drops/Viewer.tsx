@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { useReducedMotion } from 'framer-motion'
 import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react'
 import type { Drop } from '../../lib/mergeDrops'
-import { isClipped, money, stockLabel } from './catalog'
+import { money, stockLabel } from './catalog'
 import { Garment, Hook, Stamp } from './Garment'
 
 /** Capas oscuras entre frente y espalda: dan grosor de tela al girar de canto. */
@@ -43,7 +43,6 @@ export function Viewer({ drop, closing, previous, next, place, onSwap, saved, on
   const [face, setFace] = useState<'front' | 'back'>('front')
   const front = drop.frontImage!
   const back = drop.backImage
-  const clipped = isClipped(drop)
 
   /** Trayecto del gancho al frente de la cámara. */
   const path = useCallback(() => {
@@ -128,7 +127,8 @@ export function Viewer({ drop, closing, previous, next, place, onSwap, saved, on
     [settle],
   )
 
-  useEffect(() => {
+  // En `useLayoutEffect` para cancelar antes de que la prenda desaparezca: con `useEffect` corría un cuadro de más
+  useLayoutEffect(() => {
     const s = spin.current
     return () => cancelAnimationFrame(s.frame)
   }, [])
@@ -274,18 +274,18 @@ export function Viewer({ drop, closing, previous, next, place, onSwap, saved, on
             <Hook part="front" className="absolute -top-9 left-1/2 h-[50px] -translate-x-1/2" />
             <div key={drop.code} ref={card} className="relative h-full transform-3d">
               <div className="absolute inset-0 backface-hidden" style={{ transform: `translateZ(${DEPTH / 2}px)` }}>
-                <Garment clipped={clipped} image={front} alt={back ? `${drop.name}, frente` : drop.name} className={layer} />
+                <Garment image={front} alt={back ? `${drop.name}, frente` : drop.name} className={layer} />
               </div>
               {back && (
                 <div className="absolute inset-0 backface-hidden" style={{ transform: `rotateY(180deg) translateZ(${DEPTH / 2}px)` }}>
-                  <Garment clipped={clipped} image={back} alt={`${drop.name}, espalda`} className={layer} />
+                  <Garment image={back} alt={`${drop.name}, espalda`} className={layer} />
                 </div>
               )}
               {LAYERS.map((z) => {
                 const behind = face === 'back' && back
                 return (
                   <div key={z} aria-hidden className="absolute inset-0" style={{ transform: `${behind ? 'rotateY(180deg) ' : ''}translateZ(${DEPTH / 2 - z}px)` }}>
-                    <Garment clipped={clipped} image={behind || front} alt="" className={`${layer} brightness-[.28]`} />
+                    <Garment image={behind || front} alt="" className={`${layer} brightness-[.28]`} />
                   </div>
                 )
               })}

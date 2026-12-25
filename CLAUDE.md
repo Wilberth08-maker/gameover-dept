@@ -60,7 +60,11 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Grafitis de la bodega | Tatuajes de la portada más una carita derretida nueva. Uno manda por piso, de tamaños distintos, junto al título o en las orillas. **Rechazado:** palabras rosas sueltas | Confirmado, hecho en el pulido |
 | Distintivo del desarrollador | `<w-mark>`: cinco puntos que al tocarlos forman la W del portafolio, con crédito y enlace. El azul solo aparece ahí | Confirmado, hecho en el pulido |
 | Easter eggs | Apagón (tres toques a un neón) y caja `GAME OVER` (`CONTINUE?`, descuelga una prenda disponible al azar) | Confirmado, hecho en el pulido |
-| Limpieza del maniquí | Prueba hecha en copias de 6 prendas; falta que el usuario apruebe para aplicarla a las demás. Trazos y resultado en `scripts/.cache/maniqui/` (fuera de Git): camisas y hoodies quedaron limpias; al pantalón le queda una mancha junto a la pinza. Cuidado con capuchas en punta como `HOD-010` | Pendiente |
+| Limpieza del maniquí | Aplicada a las 100 piezas: 124 fotos con `neck` (camisas, deportivas y hoodies) y 28 con `neck` + `clips` (pantalones y shorts). Quedaron como estaban, a propósito: `CAM-038` frente (la etiqueta cuelga arriba del cuello) y `HOD-010` | Confirmado, hecho |
+| Pantalones y shorts | Conservan las pinzas, la varilla y el ganchito REALES de la foto; el gancho dibujado se une ahí. Le encantó. **Descartado:** pinzas dibujadas (se verían dobles) y cortar en la cintura. Si la cámara cortó una pinza, no se inventa | Confirmado, hecho |
+| Defectos de recorte por corregir | Recomendado como tanda aparte, con contorno manual como `CAM-021`. Tela translúcida: `CAM-003 004 006 020 029 032 033 034 035 036 038 040 042 046`, `CDP-008`, `HOD-004 005 006`, `PSD-003 004 005 008`, `PAN-009 010`. Restos del fondo o del tripié: `CAM-014 035 044`, `CDP-003 005 007`, `HOD-003 014 016`, `PAN-007` | Pendiente |
+| Marcar el cuello en el panel | Botón para marcar el borde del cuello con unos toques al subir una foto: borra maniquí y gancho con el mismo método `neck` de `scripts/cutout.py`. Mientras no exista, volver a recortar o cambiar una foto desde el panel pierde su limpieza de cuello | Confirmado, falta hacerlo (después de la limpieza del catálogo) |
+| Marcar pinzas en el panel | Extender ese botón a pantalones y shorts: tocar la cintura, las dos pinzas, las puntas de la varilla y el ganchito, con vista previa. Usa el método `clips`. Mientras no exista, un pantalón subido o vuelto a recortar desde el panel sale con el bloque negro a la vista | Propuesto, el usuario preguntó si se puede; falta que confirme |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
@@ -214,6 +218,9 @@ src/
 - `.venv/Scripts/python scripts/extract_catalog.py`: todo. `--solo-datos`: sin imágenes. `--solo CAM-017`: probar un recorte.
 - **No se importa `rembg`:** tardaba minutos en arrancar. `scripts/cutout.py` usa su mismo modelo con `onnxruntime`. La primera extracción tardó 26 min; las siguientes reutilizan `scripts/.cache`.
 - `scripts/cutout_fixes.json`: fotos que necesitan otro método (`margen`, `luz`, `oscuro`) o contorno manual. Falla típica: el modelo solo ve el estampado.
+- Limpieza del maniquí, en ese mismo archivo y con coordenadas de 0 a 1 sobre la foto completa. `neck`: línea de izquierda a derecha; borra lo de arriba y no toca lo de abajo. Fuera de sus extremos sigue recta, así que deben quedar en los puntos más altos de la prenda. `clips`: círculos, contornos y alambres que se devuelven encima; `center` centra la foto en el ganchito para que ahí caiga el gancho de la web.
+- `FIXES` solo se aplica a fotos del PDF, no a las propias. Fotos con la misma imagen (tallas distintas) llevan el mismo trazo repetido.
+- Herramientas de trazado, copias limpias y hojas de antes y después: `scripts/.cache/maniqui/` (fuera de Git).
 - Revisar recortes sobre fondo **verde**: sobre negro no se nota si falta tela.
 - **Panel:** `npm run dev` y abrir `http://localhost:5173/panel/`. `panel/server.ts` guarda los JSON y ejecuta `scripts/cut_worker.py`. Solo acepta peticiones de esta computadora; no exponerlo a internet.
 - Las fotos subidas llevan un hash en el nombre para que ningún celular muestre la versión vieja. Los originales quedan en `fotos-originales/` (fuera de Git).
@@ -248,7 +255,7 @@ src/
 - El desplazamiento es el nativo del teléfono. `Rail` solo calcula el péndulo de cada prenda y su bucle se apaga cuando todo queda quieto. Solo existen en la página las prendas cercanas al centro.
 - El visor es un `<dialog>`: atrapa el foco y queda sobre todo. Se abre con `#drops/CAM-017` o `#saved/CAM-017`; "atrás", `Escape` y `VOLVER` hacen lo mismo. Quien entra directo a una pieza tiene la lista detrás en el historial (`useView`, marca `over`).
 - Sin foto de espalda la prenda solo se asoma 20° y regresa, con el texto `SIN FOTO DE ESPALDA`. Las capas oscuras entre frente y espalda dan grosor al girar.
-- `.fade-cut` disimula las cortadas por abajo y `.fade-top` el bloque negro del maniquí en pantalones y shorts.
+- `.fade-cut` disimula las cortadas por abajo. La sombra de arriba (`.fade-top`) se quitó: ya no hay bloque negro que tapar.
 - `UNITALLA` pasa cualquier filtro de talla; `CONSULTAR` se oculta al filtrar por letra.
 - `localStorage`: `go:saved` (códigos), `go:my-size`, `go:hide-sold`.
 - Sonido de ganchos: `src/lib/rackSound.ts`, con el mismo metal de la apertura.

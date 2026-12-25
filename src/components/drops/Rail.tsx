@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEve
 import { useReducedMotion } from 'framer-motion'
 import type { Drop } from '../../lib/mergeDrops'
 import { playTick } from '../../lib/rackSound'
-import { isClipped, money } from './catalog'
+import { money } from './catalog'
 import { Garment, Hook, Stamp } from './Garment'
 import { Zipper, type ZipHandle } from './Zipper'
 
@@ -326,7 +326,7 @@ export function Rail({ label, level, drops, large, sound, away, onOpen, onNeon, 
                       } ${!middle ? 'brightness-[.42]' : drop.status === 'disponible' ? '' : 'brightness-[.62]'}`}
                       style={{ height }}
                     >
-                      <Garment image={drop.frontImage!} alt="" clipped={isClipped(drop)} className="h-full w-full object-contain object-top" />
+                      <Garment image={drop.frontImage!} alt="" className="h-full w-full object-contain object-top" />
                     </button>
                     {away !== drop.code && <Stamp status={drop.status} className={large ? 'text-4xl' : 'text-[1.7rem]'} />}
                   </li>

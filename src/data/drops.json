@@ -11,13 +11,13 @@
     "frontImage": {
       "src": "/drops/CAM-001-frente.webp",
       "width": 359,
-      "height": 649,
+      "height": 558,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CAM-001-espalda.webp",
       "width": 358,
-      "height": 649,
+      "height": 560,
       "cropped": true
     }
   },
@@ -33,13 +33,13 @@
     "frontImage": {
       "src": "/drops/CAM-002-frente.webp",
       "width": 399,
-      "height": 649,
+      "height": 565,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-002-espalda.webp",
       "width": 399,
-      "height": 649,
+      "height": 577,
       "cropped": false
     }
   },
@@ -55,13 +55,13 @@
     "frontImage": {
       "src": "/drops/CAM-003-frente.webp",
       "width": 446,
-      "height": 649,
+      "height": 570,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-003-espalda.webp",
       "width": 394,
-      "height": 643,
+      "height": 558,
       "cropped": true
     }
   },
@@ -77,7 +77,7 @@
     "frontImage": {
       "src": "/drops/CAM-004-frente.webp",
       "width": 300,
-      "height": 517,
+      "height": 446,
       "cropped": false
     },
     "backImage": null
@@ -94,13 +94,13 @@
     "frontImage": {
       "src": "/drops/CAM-005-frente.webp",
       "width": 353,
-      "height": 561,
+      "height": 485,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-005-espalda.webp",
       "width": 300,
-      "height": 576,
+      "height": 511,
       "cropped": false
     }
   },
@@ -116,13 +116,13 @@
     "frontImage": {
       "src": "/drops/CAM-006-frente.webp",
       "width": 424,
-      "height": 562,
+      "height": 507,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-006-espalda.webp",
       "width": 471,
-      "height": 649,
+      "height": 608,
       "cropped": false
     }
   },
@@ -138,13 +138,13 @@
     "frontImage": {
       "src": "/drops/CAM-007-frente.webp",
       "width": 416,
-      "height": 634,
+      "height": 579,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-007-espalda.webp",
       "width": 439,
-      "height": 649,
+      "height": 580,
       "cropped": true
     }
   },
@@ -160,7 +160,7 @@
     "frontImage": {
       "src": "/drops/CAM-008-frente.webp",
       "width": 476,
-      "height": 649,
+      "height": 574,
       "cropped": false
     },
     "backImage": null
@@ -177,13 +177,13 @@
     "frontImage": {
       "src": "/drops/CAM-009-frente.webp",
       "width": 337,
-      "height": 372,
+      "height": 297,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-009-espalda.webp",
       "width": 484,
-      "height": 649,
+      "height": 484,
       "cropped": true
     }
   },
@@ -199,13 +199,13 @@
     "frontImage": {
       "src": "/drops/CAM-010-frente.webp",
       "width": 403,
-      "height": 649,
+      "height": 608,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-010-espalda.webp",
       "width": 422,
-      "height": 649,
+      "height": 610,
       "cropped": false
     }
   },
@@ -221,13 +221,13 @@
     "frontImage": {
       "src": "/drops/CAM-011-frente.webp",
       "width": 337,
-      "height": 480,
+      "height": 466,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-011-espalda.webp",
       "width": 417,
-      "height": 649,
+      "height": 595,
       "cropped": true
     }
   },
@@ -243,13 +243,13 @@
     "frontImage": {
       "src": "/drops/CAM-012-frente.webp",
       "width": 449,
-      "height": 649,
+      "height": 586,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CAM-012-espalda.webp",
       "width": 452,
-      "height": 649,
+      "height": 609,
       "cropped": true
     }
   },
@@ -265,13 +265,13 @@
     "frontImage": {
       "src": "/drops/CAM-013-frente.webp",
       "width": 449,
-      "height": 649,
+      "height": 586,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CAM-013-espalda.webp",
       "width": 452,
-      "height": 649,
+      "height": 609,
       "cropped": true
     }
   },
@@ -287,13 +287,13 @@
     "frontImage": {
       "src": "/drops/CAM-014-frente.webp",
       "width": 304,
-      "height": 542,
+      "height": 437,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-014-espalda.webp",
       "width": 227,
-      "height": 432,
+      "height": 346,
       "cropped": false
     }
   },
@@ -309,7 +309,7 @@
     "frontImage": {
       "src": "/drops/CAM-015-frente.webp",
       "width": 370,
-      "height": 649,
+      "height": 563,
       "cropped": true
     },
     "backImage": null
@@ -326,7 +326,7 @@
     "frontImage": {
       "src": "/drops/CAM-016-frente.webp",
       "width": 216,
-      "height": 363,
+      "height": 313,
       "cropped": false
     },
     "backImage": null
@@ -343,13 +343,13 @@
     "frontImage": {
       "src": "/drops/CAM-017-frente.webp",
       "width": 408,
-      "height": 649,
+      "height": 596,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-017-espalda.webp",
       "width": 419,
-      "height": 629,
+      "height": 543,
       "cropped": true
     }
   },
@@ -365,7 +365,7 @@
     "frontImage": {
       "src": "/drops/CAM-018-frente.webp",
       "width": 381,
-      "height": 645,
+      "height": 559,
       "cropped": false
     },
     "backImage": null
@@ -382,13 +382,13 @@
     "frontImage": {
       "src": "/drops/CAM-019-frente.webp",
       "width": 254,
-      "height": 480,
+      "height": 398,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-019-espalda.webp",
       "width": 394,
-      "height": 649,
+      "height": 585,
       "cropped": true
     }
   },
@@ -404,13 +404,13 @@
     "frontImage": {
       "src": "/drops/CAM-020-frente.webp",
       "width": 419,
-      "height": 648,
+      "height": 574,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-020-espalda.webp",
       "width": 347,
-      "height": 649,
+      "height": 580,
       "cropped": false
     }
   },
@@ -426,7 +426,7 @@
     "frontImage": {
       "src": "/drops/CAM-021-frente.webp",
       "width": 403,
-      "height": 649,
+      "height": 597,
       "cropped": false
     },
     "backImage": {
@@ -448,7 +448,7 @@
     "frontImage": {
       "src": "/drops/CAM-022-frente.webp",
       "width": 415,
-      "height": 649,
+      "height": 563,
       "cropped": false
     },
     "backImage": null
@@ -465,13 +465,13 @@
     "frontImage": {
       "src": "/drops/CAM-023-frente.webp",
       "width": 404,
-      "height": 649,
+      "height": 567,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-023-espalda.webp",
       "width": 412,
-      "height": 601,
+      "height": 566,
       "cropped": false
     }
   },
@@ -487,13 +487,13 @@
     "frontImage": {
       "src": "/drops/CAM-024-frente.webp",
       "width": 482,
-      "height": 649,
+      "height": 621,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-024-espalda.webp",
       "width": 476,
-      "height": 649,
+      "height": 644,
       "cropped": true
     }
   },
@@ -509,7 +509,7 @@
     "frontImage": {
       "src": "/drops/CAM-025-frente.webp",
       "width": 372,
-      "height": 649,
+      "height": 588,
       "cropped": false
     },
     "backImage": null
@@ -526,7 +526,7 @@
     "frontImage": {
       "src": "/drops/CAM-026-frente.webp",
       "width": 407,
-      "height": 625,
+      "height": 574,
       "cropped": false
     },
     "backImage": null
@@ -543,7 +543,7 @@
     "frontImage": {
       "src": "/drops/CAM-027-frente.webp",
       "width": 479,
-      "height": 649,
+      "height": 615,
       "cropped": true
     },
     "backImage": null
@@ -560,7 +560,7 @@
     "frontImage": {
       "src": "/drops/CAM-028-frente.webp",
       "width": 367,
-      "height": 649,
+      "height": 538,
       "cropped": false
     },
     "backImage": null
@@ -577,13 +577,13 @@
     "frontImage": {
       "src": "/drops/CAM-029-frente.webp",
       "width": 344,
-      "height": 649,
+      "height": 579,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-029-espalda.webp",
       "width": 336,
-      "height": 619,
+      "height": 530,
       "cropped": false
     }
   },
@@ -599,7 +599,7 @@
     "frontImage": {
       "src": "/drops/CAM-030-frente.webp",
       "width": 404,
-      "height": 649,
+      "height": 567,
       "cropped": true
     },
     "backImage": null
@@ -616,13 +616,13 @@
     "frontImage": {
       "src": "/drops/CAM-031-frente.webp",
       "width": 288,
-      "height": 467,
+      "height": 405,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-031-espalda.webp",
       "width": 307,
-      "height": 616,
+      "height": 528,
       "cropped": false
     }
   },
@@ -638,13 +638,13 @@
     "frontImage": {
       "src": "/drops/CAM-032-frente.webp",
       "width": 333,
-      "height": 608,
+      "height": 502,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-032-espalda.webp",
       "width": 245,
-      "height": 480,
+      "height": 368,
       "cropped": false
     }
   },
@@ -660,13 +660,13 @@
     "frontImage": {
       "src": "/drops/CAM-033-frente.webp",
       "width": 333,
-      "height": 608,
+      "height": 502,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-033-espalda.webp",
       "width": 245,
-      "height": 480,
+      "height": 368,
       "cropped": false
     }
   },
@@ -682,7 +682,7 @@
     "frontImage": {
       "src": "/drops/CAM-034-frente.webp",
       "width": 356,
-      "height": 615,
+      "height": 535,
       "cropped": false
     },
     "backImage": null
@@ -699,13 +699,13 @@
     "frontImage": {
       "src": "/drops/CAM-035-frente.webp",
       "width": 527,
-      "height": 580,
+      "height": 455,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CAM-035-espalda.webp",
       "width": 250,
-      "height": 468,
+      "height": 404,
       "cropped": true
     }
   },
@@ -721,13 +721,13 @@
     "frontImage": {
       "src": "/drops/CAM-036-frente.webp",
       "width": 401,
-      "height": 649,
+      "height": 575,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CAM-036-espalda.webp",
       "width": 340,
-      "height": 618,
+      "height": 536,
       "cropped": true
     }
   },
@@ -743,13 +743,13 @@
     "frontImage": {
       "src": "/drops/CAM-037-frente.webp",
       "width": 351,
-      "height": 632,
+      "height": 514,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CAM-037-espalda.webp",
       "width": 324,
-      "height": 580,
+      "height": 508,
       "cropped": true
     }
   },
@@ -771,7 +771,7 @@
     "backImage": {
       "src": "/drops/CAM-038-espalda.webp",
       "width": 408,
-      "height": 649,
+      "height": 617,
       "cropped": true
     }
   },
@@ -787,13 +787,13 @@
     "frontImage": {
       "src": "/drops/CAM-039-frente.webp",
       "width": 296,
-      "height": 554,
+      "height": 479,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-039-espalda.webp",
       "width": 256,
-      "height": 496,
+      "height": 429,
       "cropped": false
     }
   },
@@ -809,13 +809,13 @@
     "frontImage": {
       "src": "/drops/CAM-040-frente.webp",
       "width": 455,
-      "height": 635,
+      "height": 531,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CAM-040-espalda.webp",
       "width": 453,
-      "height": 649,
+      "height": 627,
       "cropped": true
     }
   },
@@ -831,13 +831,13 @@
     "frontImage": {
       "src": "/drops/CAM-041-frente.webp",
       "width": 291,
-      "height": 516,
+      "height": 446,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-041-espalda.webp",
       "width": 254,
-      "height": 419,
+      "height": 364,
       "cropped": false
     }
   },
@@ -853,13 +853,13 @@
     "frontImage": {
       "src": "/drops/CAM-042-frente.webp",
       "width": 312,
-      "height": 535,
+      "height": 468,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-042-espalda.webp",
       "width": 283,
-      "height": 544,
+      "height": 482,
       "cropped": true
     }
   },
@@ -875,7 +875,7 @@
     "frontImage": {
       "src": "/drops/CAM-044-frente.webp",
       "width": 324,
-      "height": 605,
+      "height": 542,
       "cropped": false
     },
     "backImage": null
@@ -892,13 +892,13 @@
     "frontImage": {
       "src": "/drops/CAM-045-frente.webp",
       "width": 249,
-      "height": 467,
+      "height": 405,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-045-espalda.webp",
       "width": 262,
-      "height": 454,
+      "height": 395,
       "cropped": false
     }
   },
@@ -914,13 +914,13 @@
     "frontImage": {
       "src": "/drops/CAM-046-frente.webp",
       "width": 246,
-      "height": 405,
+      "height": 337,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CAM-046-espalda.webp",
       "width": 263,
-      "height": 503,
+      "height": 427,
       "cropped": false
     }
   },
@@ -936,13 +936,13 @@
     "frontImage": {
       "src": "/drops/CAM-047-frente.webp",
       "width": 355,
-      "height": 517,
+      "height": 515,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-047-espalda.webp",
       "width": 348,
-      "height": 572,
+      "height": 478,
       "cropped": true
     }
   },
@@ -958,13 +958,13 @@
     "frontImage": {
       "src": "/drops/CAM-048-frente.webp",
       "width": 384,
-      "height": 648,
+      "height": 577,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-048-espalda.webp",
       "width": 351,
-      "height": 608,
+      "height": 534,
       "cropped": false
     }
   },
@@ -980,13 +980,13 @@
     "frontImage": {
       "src": "/drops/CAM-049-frente.webp",
       "width": 384,
-      "height": 648,
+      "height": 577,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-049-espalda.webp",
       "width": 351,
-      "height": 608,
+      "height": 534,
       "cropped": false
     }
   },
@@ -1002,13 +1002,13 @@
     "frontImage": {
       "src": "/drops/CAM-050-frente.webp",
       "width": 475,
-      "height": 613,
+      "height": 612,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CAM-050-espalda.webp",
       "width": 484,
-      "height": 649,
+      "height": 484,
       "cropped": true
     }
   },
@@ -1024,13 +1024,13 @@
     "frontImage": {
       "src": "/drops/CDP-001-frente.webp",
       "width": 358,
-      "height": 620,
+      "height": 534,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CDP-001-espalda.webp",
       "width": 336,
-      "height": 649,
+      "height": 561,
       "cropped": false
     }
   },
@@ -1046,13 +1046,13 @@
     "frontImage": {
       "src": "/drops/CDP-002-frente.webp",
       "width": 408,
-      "height": 649,
+      "height": 625,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CDP-002-espalda.webp",
       "width": 387,
-      "height": 649,
+      "height": 613,
       "cropped": false
     }
   },
@@ -1068,13 +1068,13 @@
     "frontImage": {
       "src": "/drops/CDP-003-frente.webp",
       "width": 305,
-      "height": 649,
+      "height": 509,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CDP-003-espalda.webp",
       "width": 333,
-      "height": 602,
+      "height": 529,
       "cropped": false
     }
   },
@@ -1090,13 +1090,13 @@
     "frontImage": {
       "src": "/drops/CDP-004-frente.webp",
       "width": 325,
-      "height": 649,
+      "height": 553,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CDP-004-espalda.webp",
       "width": 353,
-      "height": 600,
+      "height": 519,
       "cropped": true
     }
   },
@@ -1112,13 +1112,13 @@
     "frontImage": {
       "src": "/drops/CDP-005-frente.webp",
       "width": 265,
-      "height": 504,
+      "height": 435,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CDP-005-espalda.webp",
       "width": 220,
-      "height": 387,
+      "height": 348,
       "cropped": false
     }
   },
@@ -1134,7 +1134,7 @@
     "frontImage": {
       "src": "/drops/CDP-006-frente.webp",
       "width": 387,
-      "height": 649,
+      "height": 554,
       "cropped": true
     },
     "backImage": {
@@ -1156,13 +1156,13 @@
     "frontImage": {
       "src": "/drops/CDP-007-frente.webp",
       "width": 371,
-      "height": 649,
+      "height": 585,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/CDP-007-espalda.webp",
       "width": 375,
-      "height": 649,
+      "height": 561,
       "cropped": false
     }
   },
@@ -1178,13 +1178,13 @@
     "frontImage": {
       "src": "/drops/CDP-008-frente.webp",
       "width": 359,
-      "height": 644,
+      "height": 533,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/CDP-008-espalda.webp",
       "width": 375,
-      "height": 649,
+      "height": 595,
       "cropped": true
     }
   },
@@ -1200,13 +1200,13 @@
     "frontImage": {
       "src": "/drops/HOD-001-frente.webp",
       "width": 455,
-      "height": 640,
+      "height": 611,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/HOD-001-espalda.webp",
       "width": 407,
-      "height": 649,
+      "height": 609,
       "cropped": true
     }
   },
@@ -1222,13 +1222,13 @@
     "frontImage": {
       "src": "/drops/HOD-002-frente.webp",
       "width": 298,
-      "height": 496,
+      "height": 425,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/HOD-002-espalda.webp",
       "width": 341,
-      "height": 649,
+      "height": 553,
       "cropped": false
     }
   },
@@ -1244,7 +1244,7 @@
     "frontImage": {
       "src": "/drops/HOD-003-frente.webp",
       "width": 430,
-      "height": 649,
+      "height": 561,
       "cropped": true
     },
     "backImage": null
@@ -1261,13 +1261,13 @@
     "frontImage": {
       "src": "/drops/HOD-004-frente.webp",
       "width": 376,
-      "height": 649,
+      "height": 581,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/HOD-004-espalda.webp",
       "width": 406,
-      "height": 649,
+      "height": 614,
       "cropped": false
     }
   },
@@ -1283,7 +1283,7 @@
     "frontImage": {
       "src": "/drops/HOD-005-frente.webp",
       "width": 399,
-      "height": 649,
+      "height": 631,
       "cropped": false
     },
     "backImage": null
@@ -1300,7 +1300,7 @@
     "frontImage": {
       "src": "/drops/HOD-006-frente.webp",
       "width": 487,
-      "height": 585,
+      "height": 569,
       "cropped": false
     },
     "backImage": null
@@ -1317,7 +1317,7 @@
     "frontImage": {
       "src": "/drops/HOD-007-frente.webp",
       "width": 375,
-      "height": 649,
+      "height": 576,
       "cropped": false
     },
     "backImage": null
@@ -1334,13 +1334,13 @@
     "frontImage": {
       "src": "/drops/HOD-008-frente.webp",
       "width": 364,
-      "height": 649,
+      "height": 601,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/HOD-008-espalda.webp",
       "width": 335,
-      "height": 587,
+      "height": 516,
       "cropped": false
     }
   },
@@ -1356,13 +1356,13 @@
     "frontImage": {
       "src": "/drops/HOD-009-frente.webp",
       "width": 334,
-      "height": 567,
+      "height": 517,
       "cropped": true
     },
     "backImage": {
       "src": "/drops/HOD-009-espalda.webp",
       "width": 338,
-      "height": 649,
+      "height": 516,
       "cropped": true
     }
   },
@@ -1400,13 +1400,13 @@
     "frontImage": {
       "src": "/drops/HOD-011-frente.webp",
       "width": 257,
-      "height": 352,
+      "height": 351,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/HOD-011-espalda.webp",
       "width": 354,
-      "height": 560,
+      "height": 504,
       "cropped": false
     }
   },
@@ -1422,13 +1422,13 @@
     "frontImage": {
       "src": "/drops/HOD-012-frente.webp",
       "width": 361,
-      "height": 649,
+      "height": 536,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/HOD-012-espalda.webp",
       "width": 362,
-      "height": 571,
+      "height": 513,
       "cropped": false
     }
   },
@@ -1444,7 +1444,7 @@
     "frontImage": {
       "src": "/drops/HOD-013-frente.webp",
       "width": 297,
-      "height": 476,
+      "height": 413,
       "cropped": false
     },
     "backImage": {
@@ -1466,7 +1466,7 @@
     "frontImage": {
       "src": "/drops/HOD-014-frente.webp",
       "width": 364,
-      "height": 618,
+      "height": 557,
       "cropped": false
     },
     "backImage": {
@@ -1488,13 +1488,13 @@
     "frontImage": {
       "src": "/drops/HOD-015-frente.webp",
       "width": 323,
-      "height": 611,
+      "height": 489,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/HOD-015-espalda.webp",
       "width": 336,
-      "height": 649,
+      "height": 544,
       "cropped": false
     }
   },
@@ -1510,13 +1510,13 @@
     "frontImage": {
       "src": "/drops/HOD-016-frente.webp",
       "width": 399,
-      "height": 595,
+      "height": 587,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/HOD-016-espalda.webp",
       "width": 406,
-      "height": 649,
+      "height": 566,
       "cropped": false
     }
   },
@@ -1532,7 +1532,7 @@
     "frontImage": {
       "src": "/drops/HOD-017-frente.webp",
       "width": 405,
-      "height": 638,
+      "height": 571,
       "cropped": true
     },
     "backImage": {
@@ -1553,8 +1553,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-001-frente.webp",
-      "width": 300,
-      "height": 649,
+      "width": 314,
+      "height": 572,
       "cropped": true
     },
     "backImage": null
@@ -1570,8 +1570,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-002-frente.webp",
-      "width": 300,
-      "height": 649,
+      "width": 314,
+      "height": 572,
       "cropped": true
     },
     "backImage": null
@@ -1587,8 +1587,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-003-frente.webp",
-      "width": 300,
-      "height": 649,
+      "width": 314,
+      "height": 572,
       "cropped": true
     },
     "backImage": null
@@ -1604,8 +1604,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-004-frente.webp",
-      "width": 251,
-      "height": 649,
+      "width": 270,
+      "height": 559,
       "cropped": true
     },
     "backImage": null
@@ -1621,8 +1621,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-005-frente.webp",
-      "width": 251,
-      "height": 649,
+      "width": 270,
+      "height": 559,
       "cropped": true
     },
     "backImage": null
@@ -1638,8 +1638,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-006-frente.webp",
-      "width": 251,
-      "height": 649,
+      "width": 270,
+      "height": 559,
       "cropped": true
     },
     "backImage": null
@@ -1655,8 +1655,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-007-frente.webp",
-      "width": 195,
-      "height": 649,
+      "width": 196,
+      "height": 624,
       "cropped": false
     },
     "backImage": null
@@ -1672,8 +1672,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-008-frente.webp",
-      "width": 197,
-      "height": 649,
+      "width": 206,
+      "height": 569,
       "cropped": true
     },
     "backImage": null
@@ -1689,8 +1689,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-009-frente.webp",
-      "width": 277,
-      "height": 649,
+      "width": 320,
+      "height": 645,
       "cropped": true
     },
     "backImage": null
@@ -1706,8 +1706,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-010-frente.webp",
-      "width": 277,
-      "height": 649,
+      "width": 320,
+      "height": 645,
       "cropped": true
     },
     "backImage": null
@@ -1723,8 +1723,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-011-frente.webp",
-      "width": 277,
-      "height": 649,
+      "width": 292,
+      "height": 638,
       "cropped": true
     },
     "backImage": null
@@ -1740,8 +1740,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PAN-012-frente.webp",
-      "width": 277,
-      "height": 649,
+      "width": 292,
+      "height": 638,
       "cropped": true
     },
     "backImage": null
@@ -1757,8 +1757,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/SHO-001-frente.webp",
-      "width": 304,
-      "height": 634,
+      "width": 308,
+      "height": 618,
       "cropped": false
     },
     "backImage": null
@@ -1774,8 +1774,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/SHO-002-frente.webp",
-      "width": 304,
-      "height": 634,
+      "width": 308,
+      "height": 618,
       "cropped": false
     },
     "backImage": null
@@ -1791,14 +1791,14 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/SHO-003-frente.webp",
-      "width": 430,
-      "height": 649,
+      "width": 454,
+      "height": 553,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/SHO-003-espalda.webp",
-      "width": 336,
-      "height": 450,
+      "width": 366,
+      "height": 430,
       "cropped": false
     }
   },
@@ -1813,14 +1813,14 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/SHO-004-frente.webp",
-      "width": 430,
-      "height": 649,
+      "width": 454,
+      "height": 553,
       "cropped": false
     },
     "backImage": {
       "src": "/drops/SHO-004-espalda.webp",
-      "width": 336,
-      "height": 450,
+      "width": 366,
+      "height": 430,
       "cropped": false
     }
   },
@@ -1835,7 +1835,7 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/SHO-005-frente.webp",
-      "width": 345,
+      "width": 362,
       "height": 649,
       "cropped": true
     },
@@ -1852,7 +1852,7 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/SHO-006-frente.webp",
-      "width": 345,
+      "width": 362,
       "height": 649,
       "cropped": true
     },
@@ -1869,8 +1869,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PSD-001-frente.webp",
-      "width": 320,
-      "height": 649,
+      "width": 332,
+      "height": 638,
       "cropped": true
     },
     "backImage": null
@@ -1886,8 +1886,8 @@
     "status": "vendido",
     "frontImage": {
       "src": "/drops/PSD-002-frente.webp",
-      "width": 235,
-      "height": 649,
+      "width": 234,
+      "height": 608,
       "cropped": true
     },
     "backImage": null
@@ -1903,7 +1903,7 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PSD-003-frente.webp",
-      "width": 383,
+      "width": 390,
       "height": 649,
       "cropped": true
     },
@@ -1920,8 +1920,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PSD-004-frente.webp",
-      "width": 331,
-      "height": 649,
+      "width": 362,
+      "height": 638,
       "cropped": true
     },
     "backImage": null
@@ -1937,8 +1937,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PSD-005-frente.webp",
-      "width": 222,
-      "height": 649,
+      "width": 238,
+      "height": 619,
       "cropped": true
     },
     "backImage": null
@@ -1954,8 +1954,8 @@
     "status": "vendido",
     "frontImage": {
       "src": "/drops/PSD-006-frente.webp",
-      "width": 484,
-      "height": 649,
+      "width": 500,
+      "height": 549,
       "cropped": false
     },
     "backImage": null
@@ -1971,8 +1971,8 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PSD-007-frente.webp",
-      "width": 483,
-      "height": 628,
+      "width": 486,
+      "height": 568,
       "cropped": false
     },
     "backImage": null
@@ -1988,7 +1988,7 @@
     "status": "disponible",
     "frontImage": {
       "src": "/drops/PSD-008-frente.webp",
-      "width": 487,
+      "width": 536,
       "height": 649,
       "cropped": false
     },

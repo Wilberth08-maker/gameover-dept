@@ -16,9 +16,6 @@ export function railOf(drop: Drop): RailId {
   return drop.name.toUpperCase().startsWith('SHORT') ? 'shorts' : 'pantalones'
 }
 
-/** Cuelga de pinzas y no de los hombros. */
-export const isClipped = (drop: Drop) => ['pantalones', 'shorts'].includes(railOf(drop))
-
 const LETTERS = ['S', 'M', 'L', 'XL', 'XXL']
 const isWaist = (size: string) => /^\d+$/.test(size)
 const inCatalog = new Set(DROPS.map((drop) => drop.size))

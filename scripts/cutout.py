@@ -30,7 +30,11 @@ WEBP_QUALITY = 84
 
 # Formas de ayudar al modelo cuando solo ve el estampado o deja la tela translúcida
 METHODS = ("normal", "margen", "luz", "oscuro")
-# Recortes del PDF que necesitan otro método o un contorno trazado a mano (0 a 1)
+# Recortes del PDF que necesitan ayuda. Coordenadas de 0 a 1 sobre la foto completa:
+#   method   otro método de recorte
+#   outline  contorno de toda la prenda, trazado a mano
+#   neck     borde del cuello, de izquierda a derecha: lo que queda arriba (maniquí y gancho) se borra
+#   clips    pinzas, varilla y ganchito reales que se conservan arriba de la cintura (pantalones y shorts)
 FIXES = json.loads((ROOT / "scripts" / "cutout_fixes.json").read_text(encoding="utf-8"))
 
 
@@ -91,7 +95,14 @@ class Cutter:
             photo = gamma(photo, 1.8)
         return self._predict(photo)
 
-    def cut(self, data: bytes, method: str = "normal", outline: list | None = None) -> Image.Image:
+    def cut(
+        self,
+        data: bytes,
+        method: str = "normal",
+        outline: list | None = None,
+        neck: list | None = None,
+        clips: dict | None = None,
+    ) -> Image.Image:
         if method not in METHODS:
             raise ValueError("método de recorte desconocido")
         photo = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
@@ -104,7 +115,13 @@ class Cutter:
         else:
             mask = self._predict_with(photo, method)
             mask.save(cached)
-        photo.putalpha(apply_outline(mask, outline) if outline else mask)
+        if outline:
+            mask = apply_outline(mask, outline)
+        if neck:
+            mask = apply_neck(mask, neck)
+        if clips:
+            mask = apply_clips(mask, clips)
+        photo.putalpha(mask)
         return photo
 
 
@@ -127,18 +144,60 @@ def apply_outline(mask: Image.Image, outline: list) -> Image.Image:
     return Image.fromarray(np.maximum(shape, hanger))
 
 
-def trim(image: Image.Image) -> tuple[Image.Image, bool]:
-    """Quita el aire transparente. Indica si la foto original cortaba la prenda por abajo."""
+def apply_neck(mask: Image.Image, neck: list) -> Image.Image:
+    """Borra lo que está arriba del cuello. Debajo de la línea no toca nada.
+
+    A los lados la línea sigue recta a la altura de sus extremos, por eso deben quedar
+    en los puntos más altos de la prenda: los hombros siempre van más abajo.
+    """
+    w, h = mask.size
+    xs, ys = zip(*neck)
+    line = np.interp(np.arange(w) + 0.5, np.array(xs) * w, np.array(ys) * h)
+    keep = np.clip(np.arange(h)[:, None] + 1 - line[None], 0, 1)
+    return Image.fromarray((np.asarray(mask) * keep).astype(np.uint8))
+
+
+def apply_clips(mask: Image.Image, clips: dict) -> Image.Image:
+    """Devuelve a la vista las pinzas, la varilla y el ganchito que `neck` borró.
+
+    `dots` son círculos [x, y, radio], `polys` contornos y `wires` alambres [grosor, puntos].
+    Radio y grosor se miden sobre el ancho de la foto.
+    """
+    w, h = mask.size
+    k = 8
+    big = Image.new("L", (w * k, h * k))
+    draw = ImageDraw.Draw(big)
+    scale = lambda points: [(x * w * k, y * h * k) for x, y in points]
+    for x, y, radius in clips["dots"]:
+        cx, cy, r = x * w * k, y * h * k, radius * w * k
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+    for points in clips["polys"]:
+        draw.polygon(scale(points), fill=255)
+    for width, points in clips["wires"]:
+        draw.line(scale(points), fill=255, width=round(width * w * k), joint="curve")
+    shape = big.resize((w, h), Image.Resampling.BOX)
+    return Image.fromarray(np.maximum(np.asarray(mask), np.asarray(shape)))
+
+
+def trim(image: Image.Image, center: float | None = None) -> tuple[Image.Image, bool]:
+    """Quita el aire transparente. Indica si la foto original cortaba la prenda por abajo.
+
+    `center` (0 a 1) deja ese punto a la mitad del ancho: ahí cae el gancho que dibuja la web.
+    """
     solid = np.asarray(image.getchannel("A")) > 24
     if not solid.any():
         raise ValueError("el recorte quedó vacío")
     rows, cols = np.flatnonzero(solid.any(axis=1)), np.flatnonzero(solid.any(axis=0))
     left, right = int(cols[0]), int(cols[-1]) + 1
     cropped = solid[-3:].any(axis=0).sum() > (right - left) * 0.25
+    if center is not None:
+        middle = round(center * image.width)
+        half = max(middle - left, right - middle)
+        left, right = middle - half, middle + half
     return image.crop((left, int(rows[0]), right, int(rows[-1]) + 1)), bool(cropped)
 
 
-def export_photo(cutter: Cutter, data: bytes, name: str, method: str = "normal", outline: list | None = None) -> dict:
+def export_photo(cutter: Cutter, data: bytes, name: str, **fix) -> dict:
     """Recorta y publica una foto. Devuelve lo que se guarda en drops.json."""
     originals = CACHE / "originales"
     originals.mkdir(parents=True, exist_ok=True)
@@ -146,6 +205,6 @@ def export_photo(cutter: Cutter, data: bytes, name: str, method: str = "normal",
     source = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
     source.thumbnail((1400, 1400))
     source.save(originals / f"{name}.jpg", quality=88)
-    image, cropped = trim(cutter.cut(data, method, outline))
+    image, cropped = trim(cutter.cut(data, **fix), (fix.get("clips") or {}).get("center"))
     image.save(OUT_IMAGES / f"{name}.webp", quality=WEBP_QUALITY, method=4)
     return {"src": f"/drops/{name}.webp", "width": image.width, "height": image.height, "cropped": cropped}
