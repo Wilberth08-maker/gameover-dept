@@ -47,7 +47,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Apertura de la portada | Película de 7.6 s a pantalla completa: lata que se agita a oscuras, neón que intenta encender, cámara que recorre el grafiti mientras se pinta, cae la estrella GO y entran los botones | Confirmado |
 | Sonido de la apertura | Lata que se agita a oscuras (antes del parpadeo) y spray en UN chorro continuo (aprobado), ambos calcados del espectro de grabaciones del usuario. Estrella: fierro agudo y filoso, como navaja, con un rebote (`STEEL` en `metal.ts`), elegido entre tijeras, platillo y yunque. **Rechazado:** ráfagas "pss, pss", spray centrado en 5 kHz ("globo"), lata grave o con mucho cuerpo, golpe de campana y golpe de fierro grave. Se sintetiza en el navegador, sin archivos de audio | Confirmado |
 | `PRESS START` | Un toque enciende la película con sonido (el navegador lo exige). Sin toque arranca sola y muda a los 6 s. Hay `SALTAR` | Confirmado |
-| Precio del corte | No se muestra en la portada, el estudio, WhatsApp ni los metadatos: ya tienen clientela | Confirmado |
+| Precio del corte | No se muestra en la portada, el estudio, WhatsApp ni los metadatos: ya tienen clientela. **Excepción pedida después:** sí se muestra `$200` en `¿Qué te hacemos?` de `BARBER` | Confirmado, falta mostrarlo |
 | Espejo en computadora | Más ancho (1.80 m) y más alto: título y botones van en una sola franja (desde 1024 px) para cederle espacio. No pasa por debajo de las letras: taparía tijeras y prendas. Al salir una prenda, el texto se apaga y ella llena el cristal | Confirmado |
 | Grafitis | Collage desordenado de tatuajes tipo flash: tamaños muy distintos, encimados, cortados en la orilla o detrás del espejo. **Rechazado por el usuario:** letras en columna y dibujos alineados del mismo tamaño ("puntos de dominó"). `GAME` / `OVER` acostados solo en computadora y en el estudio. El rosa se usa SOLO en grafitis | Confirmado |
 | Parte baja de la portada | El concreto sigue hasta abajo (le gustó). Título en Anton con pintura gastada, botones neón sólidos y cinta negra para el drop. **Rechazado:** stickers `HOLA, SOY` y título a marcador ("caricatura", "emoji genérico") | Confirmado |
@@ -70,7 +70,9 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Pedido | Ticket impreso para una prenda, un producto o todo `SAVED`. Perfumes y productos se guardan junto con la ropa y se piden en un solo mensaje. Vendidas y apartadas no entran | Confirmado, hecho en Fase 5 |
 | Citas | La web **pregunta** si hay espacio (servicio + `HOY` / `MAÑANA` / `CUANDO HAYA`), nunca da la cita por hecha: tienen muchas y no es seguro. No mostrar horarios libres ni decir "cita agendada" | Confirmado, hecho en Fase 5 |
 | Corte junto con el pedido | Casilla del ticket que agrega al mensaje la pregunta por un corte | Confirmado, hecho en Fase 5 |
-| Silla de barbero 3D | El usuario quiere una silla que gire. Recomendado: en `BARBER`, donde se elige el servicio. Alternativa: dentro del espejo. Bocetos en `scripts/.cache/fase5/bocetos-silla.png` | Pendiente de elegir |
+| Silla de barbero 3D | En `BARBER`, sección `¿Qué te hacemos?`. Se gira con el dedo 360° y reacciona al servicio: corte = gira y queda de frente; barba = reclina respaldo y sube descansapiés; ceja = reclina poco. Modelo propio con la foto del usuario como referencia, mostrado con imágenes ya dibujadas y no con otra escena 3D en vivo. Se conserva la elección de barbero. Boceto: `scripts/.cache/fase5/bocetos-silla.png` | Confirmado, falta hacerla |
+| Combinar servicios | Poder elegir varios a la vez, p. ej. corte + ceja / detalle | Confirmado, falta hacerlo |
+| Elegir qué pedir | En `SAVED`, seleccionar cuáles de las guardadas entran al pedido | Confirmado, falta hacerlo |
 | Enlace corto | `/p/CAM-017`, con vista previa en WhatsApp. `?item=CAM-017` también abre la prenda | Confirmado, hecho en Fase 5 |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
@@ -124,7 +126,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 - WIL: `9831913905`
 
 **Barbería:**
-- Corte de cabello: **$200 MXN** (dato interno: no se muestra, ver §2)
+- Corte de cabello: **$200 MXN** (solo se muestra en `¿Qué te hacemos?`, ver §2)
 - Lo demás (Corte + Barba, Barba, Ceja, perfumes, productos capilares) es **INVENTADO** y lleva `demo: true` en `src/data/business.ts`.
 - La interfaz debe rotular cada dato `demo` como muestra. **No publicar (Fase 6) mientras quede algún `demo: true`.**
 - Perfumes y productos llevan botón para pedir o apartar por WhatsApp.
