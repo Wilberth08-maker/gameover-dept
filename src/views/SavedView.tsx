@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { MessageCircle, X } from 'lucide-react'
+import { Check, MessageCircle, X } from 'lucide-react'
 import { Bottle } from '../components/barber/Products'
 import { Sample } from '../components/barber/Sample'
 import { money, stockLabel } from '../components/drops/catalog'
@@ -11,8 +11,22 @@ import { PRODUCTS } from '../data/business'
 import { DROPS } from '../data/drops'
 import { orderTotal, type Order } from '../lib/whatsapp'
 
+/** Casilla de cada renglón: con 44 px se toca sin atinarle. */
+function Pick({ name, on, onToggle }: { name: string; on: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={on} aria-label={`Pedir ${name}`} onClick={onToggle} className="-ml-2.5 grid size-11 shrink-0 place-items-center">
+      <span className={`grid size-6 place-items-center rounded-[5px] ${on ? 'bg-neon text-obsidian' : 'border-2 border-white/50'}`} aria-hidden>
+        {on && <Check size={18} strokeWidth={3.5} />}
+      </span>
+    </button>
+  )
+}
+
 interface SavedViewProps {
   saved: string[]
+  /** Guardadas que no entran al pedido. */
+  skipped: string[]
+  onSkip: (codes: string[]) => void
   sound: boolean
   away: string | null
   onOpen: (code: string) => void
@@ -24,7 +38,7 @@ interface SavedViewProps {
 }
 
 /** Lo guardado en este teléfono: su propio tubo y la lista. */
-export function SavedView({ saved, sound, away, onOpen, onRemove, onAsk, onDrops, onOrder }: SavedViewProps) {
+export function SavedView({ saved, skipped, onSkip, sound, away, onOpen, onRemove, onAsk, onDrops, onOrder }: SavedViewProps) {
   const drops = saved.flatMap((code) => DROPS.find((drop) => drop.code === code) ?? [])
   const offers = saved.flatMap((id) => PRODUCTS.find((offer) => offer.id === id) ?? [])
   const codes = drops.map((drop) => drop.code).join()
@@ -48,8 +62,12 @@ export function SavedView({ saved, sound, away, onOpen, onRemove, onAsk, onDrops
   }
 
   const alive = drops.filter((drop) => drop.status === 'disponible')
-  const all: Order = { drops: alive, offers }
-  const count = alive.length + offers.length
+  const available = [...alive.map((drop) => drop.code), ...offers.map((offer) => offer.id)]
+  const goes = (id: string) => !skipped.includes(id)
+  const order: Order = { drops: alive.filter((drop) => goes(drop.code)), offers: offers.filter((offer) => goes(offer.id)) }
+  const total = available.length
+  const count = order.drops.length + order.offers.length
+  const pick = (id: string) => onSkip(goes(id) ? [...skipped, id] : skipped.filter((other) => other !== id))
   return (
     <Warehouse>
       {drops.length > 0 ? (
@@ -70,10 +88,19 @@ export function SavedView({ saved, sound, away, onOpen, onRemove, onAsk, onDrops
         </div>
       )}
       <div className="mx-3 mt-2 mb-32 max-w-xl rounded-2xl bg-obsidian/70 px-4 pb-4 sm:mx-auto">
+      {total > 1 && (
+        <div className="flex min-h-12 items-center justify-between border-b border-white/15 text-xs font-semibold">
+          <span>¿Qué vas a pedir?</span>
+          <button type="button" onClick={() => onSkip(count === total ? available : [])} className="-mr-2 h-11 px-2 text-ash underline decoration-white/30 underline-offset-4">
+            {count === total ? 'Quitar selección' : 'Seleccionar todo'}
+          </button>
+        </div>
+      )}
       <ul>
         {drops.map((drop) => (
-          <li key={drop.code} className="flex items-center gap-3 border-b border-white/15">
-            <button type="button" onClick={() => onOpen(drop.code)} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
+          <li key={drop.code} className="flex items-center gap-1.5 border-b border-white/15">
+            {drop.status === 'disponible' ? <Pick name={drop.name} on={goes(drop.code)} onToggle={() => pick(drop.code)} /> : <span className="-ml-2.5 w-11 shrink-0" aria-hidden />}
+            <button type="button" onClick={() => onOpen(drop.code)} className={`${goes(drop.code) && drop.status === 'disponible' ? '' : 'opacity-60'} flex min-w-0 flex-1 items-center gap-3 py-2 text-left`}>
               <img src={drop.frontImage!.src} width={drop.frontImage!.width} height={drop.frontImage!.height} alt="" loading="lazy" className="h-16 w-12 shrink-0 object-contain" />
               <span className="min-w-0">
                 <span className="line-clamp-2 text-sm leading-5 font-semibold">{drop.name}</span>
@@ -82,19 +109,15 @@ export function SavedView({ saved, sound, away, onOpen, onRemove, onAsk, onDrops
                 </span>
               </span>
             </button>
-            {drop.status === 'disponible' && (
-              <button type="button" onClick={() => onAsk({ drops: [drop], offers: [] })} aria-label={`Pedir ${drop.name}`} className="h-11 shrink-0 rounded-lg border border-white/30 px-2.5 text-xs font-bold">
-                PEDIR
-              </button>
-            )}
             <button type="button" onClick={() => onRemove(drop.code)} aria-label={`Quitar ${drop.name}`} className="-mr-3 -ml-2 grid size-11 shrink-0 place-items-center text-ash">
               <X size={18} aria-hidden />
             </button>
           </li>
         ))}
         {offers.map((offer) => (
-          <li key={offer.id} className="flex items-center gap-3 border-b border-white/15 py-2">
-            <span className="w-12 shrink-0">
+          <li key={offer.id} className="flex items-center gap-1.5 border-b border-white/15 py-2">
+            <Pick name={offer.name} on={goes(offer.id)} onToggle={() => pick(offer.id)} />
+            <span className={`mr-1.5 w-12 shrink-0 ${goes(offer.id) ? '' : 'opacity-60'}`}>
               <Bottle offer={offer} />
             </span>
             <span className="min-w-0 flex-1">
@@ -103,24 +126,24 @@ export function SavedView({ saved, sound, away, onOpen, onRemove, onAsk, onDrops
                 {money(offer.price)} {offer.demo && <Sample />}
               </span>
             </span>
-            <button type="button" onClick={() => onAsk({ drops: [], offers: [offer] })} aria-label={`Pedir ${offer.name}`} className="h-11 shrink-0 rounded-lg border border-white/30 px-2.5 text-xs font-bold">
-              PEDIR
-            </button>
             <button type="button" onClick={() => onRemove(offer.id)} aria-label={`Quitar ${offer.name}`} className="-mr-3 -ml-2 grid size-11 shrink-0 place-items-center text-ash">
               <X size={18} aria-hidden />
             </button>
           </li>
         ))}
       </ul>
-      <p className="flex justify-between pt-4 text-sm font-semibold">
-        <span>
-          {count} {count === 1 ? 'pieza para pedir' : 'piezas para pedir'}
-        </span>
-        <span>{money(orderTotal(all))} MXN</span>
+      <p aria-live="polite" className="flex justify-between pt-4 text-sm font-semibold">
+        <span>{count < total ? `${count} de ${total} para pedir` : `${count} ${count === 1 ? 'pieza' : 'piezas'} para pedir`}</span>
+        <span>{money(orderTotal(order))} MXN</span>
       </p>
-      {count > 0 && (
-        <button type="button" onClick={() => onAsk(all)} className="mt-4 flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-neon text-sm font-bold text-obsidian active:scale-[0.98]">
-          <MessageCircle size={18} aria-hidden /> {count === 1 ? 'PEDIR POR WHATSAPP' : `PEDIR TODO JUNTO (${count})`}
+      {total > 0 && (
+        <button
+          type="button"
+          disabled={count === 0}
+          onClick={() => onAsk(order)}
+          className="mt-4 flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-neon text-sm font-bold text-obsidian active:scale-[0.98] disabled:border disabled:border-white/25 disabled:bg-transparent disabled:text-ash"
+        >
+          <MessageCircle size={18} aria-hidden /> {count === 0 ? 'ELIGE QUÉ PEDIR' : count < total ? `PEDIR ${count} DE ${total}` : count === 1 ? 'PEDIR POR WHATSAPP' : `PEDIR TODO JUNTO (${count})`}
         </button>
       )}
       {alive.length < drops.length && <p className="mt-3 text-[11px] leading-4 text-ash">Las vendidas y apartadas no entran en el pedido.</p>}

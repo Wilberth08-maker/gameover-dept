@@ -41,7 +41,7 @@ export default function App() {
   const [studioSeen, setStudioSeen] = useState(view === 'studio')
   if (view === 'studio' && !studioSeen) setStudioSeen(true)
   const [sound, setSound] = useState(() => readStore('sound', false))
-  const { saved, toggle: toggleSaved } = useSaved()
+  const { saved, toggle: toggleSaved, skipped, skip } = useSaved()
   /** Prenda descolgada: su gancho queda vacío en el rack. */
   const [away, setAway] = useState<string | null>(null)
   const { order: ticket, open: openTicket, close: closeTicket } = useOrder()
@@ -202,7 +202,7 @@ export default function App() {
             <Slide key={view} active side={trail.side}>
           {view === 'barber' && <BarberView saved={saved} onToggleSaved={toggleSaved} onOrder={(offer) => openTicket({ drops: [], offers: [offer] })} />}
           {view === 'drops' && <DropsView sound={sound} away={away} onOpen={openPiece} onOrder={onOrder} />}
-          {view === 'saved' && <SavedView saved={saved} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onAsk={openTicket} onDrops={() => select('drops')} onOrder={onOrder} />}
+          {view === 'saved' && <SavedView saved={saved} skipped={skipped} onSkip={skip} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onAsk={openTicket} onDrops={() => select('drops')} onOrder={onOrder} />}
             </Slide>
           )}
         </main>

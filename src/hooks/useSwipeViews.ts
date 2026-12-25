@@ -9,7 +9,7 @@ const SLOPE = 1.8
 /** Las orillas de la pantalla son del gesto "atrás" del teléfono. */
 const EDGE_PX = 24
 /** Zonas con su propio gesto. */
-const OWN_GESTURE = 'dialog, nav, input'
+const OWN_GESTURE = 'dialog, nav, input, [data-own-gesture]'
 
 /** Lista que se desliza de lado bajo el dedo (un tubo del rack o los filtros), si la hay. */
 function sideScroller(target: Element) {

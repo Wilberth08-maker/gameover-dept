@@ -12,13 +12,29 @@ export function useSaved() {
     return Array.isArray(stored) ? stored.filter((code): code is string => exists.has(code as string)) : []
   })
 
+  /** Guardadas que se dejaron fuera del pedido. Se anotan las que no van: lo recién guardado entra seleccionado. */
+  const [skipped, setSkipped] = useState<string[]>(() => {
+    const stored = readStore<unknown>('skipped', [])
+    return Array.isArray(stored) ? stored.filter((code): code is string => saved.includes(code as string)) : []
+  })
+  const skip = useCallback((codes: string[]) => {
+    setSkipped(codes)
+    writeStore('skipped', codes)
+  }, [])
+
   const toggle = useCallback((code: string) => {
     setSaved((current) => {
       const next = current.includes(code) ? current.filter((c) => c !== code) : [code, ...current]
       writeStore('saved', next)
       return next
     })
+    // Al quitarla y volverla a guardar empieza de nuevo seleccionada
+    setSkipped((current) => {
+      const next = current.filter((c) => c !== code)
+      writeStore('skipped', next)
+      return next
+    })
   }, [])
 
-  return { saved, toggle }
+  return { saved, toggle, skipped, skip }
 }

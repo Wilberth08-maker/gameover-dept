@@ -420,3 +420,16 @@ w-mark {
     opacity: 0;
   }
 }
+
+/* Silla: el neón pinta el muro y el piso, no la silla */
+.chair-glow {
+  mask-image: linear-gradient(transparent, #000 26%);
+  background:
+    radial-gradient(50% 34% at 50% 15%, rgba(57, 255, 20, 0.34), transparent 100%),
+    radial-gradient(50% 58% at 50% 46%, rgba(57, 255, 20, 0.2), transparent 100%);
+}
+.chair-floor {
+  background:
+    radial-gradient(38% 42% at 50% 46%, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.6) 55%, transparent 100%),
+    radial-gradient(50% 50% at 50% 50%, rgba(57, 255, 20, 0.22), transparent 100%);
+}

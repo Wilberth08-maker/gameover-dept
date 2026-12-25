@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { Check, MapPin } from 'lucide-react'
+import { Chair } from '../components/barber/Chair'
+import { poseOf } from '../components/barber/chairSheets'
 import { Poster } from '../components/barber/Poster'
 import { ProductShelf } from '../components/barber/Products'
 import { Sample } from '../components/barber/Sample'
@@ -7,9 +9,9 @@ import { money } from '../components/drops/catalog'
 import { Tattoo } from '../components/drops/Warehouse'
 import { BookButton } from '../components/hero/BookButton'
 import { DAGGER, RAZOR, ROSE, SWALLOW } from '../components/three/flash'
-import { ADDRESS, BARBERS, FRAGRANCES, HAIR_PRODUCTS, MAPS_URL, SERVICES, type Offer, type Service } from '../data/business'
+import { ADDRESS, BARBERS, FRAGRANCES, HAIR_PRODUCTS, MAPS_URL, nameServices, quote, SERVICES, type Offer, type Service } from '../data/business'
 import { readStore, writeStore } from '../lib/storage'
-import { askUrl, type Day } from '../lib/whatsapp'
+import { askUrl, listServices, type Day } from '../lib/whatsapp'
 
 const DAYS: [Day, string][] = [
   ['hoy', 'HOY'],
@@ -27,11 +29,11 @@ const SIDE = {
   },
 }
 
-function AskButtons({ service, day }: { service: Service; day: Day }) {
+function AskButtons({ services, day }: { services: Service[]; day: Day }) {
   return (
     <div className="grid grid-cols-2 gap-2">
       {BARBERS.map((barber) => (
-        <BookButton key={barber.id} barber={barber} href={askUrl(barber, service, day)} action={`preguntar por ${service.ask}`} />
+        <BookButton key={barber.id} barber={barber} href={askUrl(barber, services, day)} action={`preguntar por ${listServices(services)}`} />
       ))}
     </div>
   )
@@ -39,7 +41,11 @@ function AskButtons({ service, day }: { service: Service; day: Day }) {
 
 /** Carteles de Manuel y Wil, servicios pintados en el muro y repisas. */
 export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[]; onToggleSaved: (id: string) => void; onOrder: (offer: Offer) => void }) {
-  const [service, setService] = useState(SERVICES[0])
+  const [picked, setPicked] = useState([SERVICES[0].id])
+  const services = SERVICES.filter((service) => picked.includes(service.id))
+  const total = quote(services)
+  // Siempre queda al menos uno: sin servicio no hay qué preguntar
+  const pick = (id: string) => setPicked((ids) => (!ids.includes(id) ? [...ids, id] : ids.length > 1 ? ids.filter((other) => other !== id) : ids))
   const [day, setDay] = useState<Day>('cualquiera')
   const [front] = useState(() => (readStore<unknown>('poster', 'wil') === 'manuel' ? 'manuel' : 'wil'))
   useEffect(() => writeStore('poster', front === 'wil' ? 'manuel' : 'wil'), [front])
@@ -71,16 +77,16 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
           </h1>
           <div className="posters relative mx-auto mt-3 w-full min-[580px]:col-start-1 min-[580px]:row-span-2 min-[580px]:row-start-1 min-[580px]:mt-0">
             {BARBERS.map((barber) => (
-              <Poster key={barber.id} barber={barber} href={askUrl(barber, service, day)} className={SIDE[barber.id][barber.id === front ? 'big' : 'small']} />
+              <Poster key={barber.id} barber={barber} href={askUrl(barber, services, day)} className={SIDE[barber.id][barber.id === front ? 'big' : 'small']} />
             ))}
           </div>
           <div className="relative z-20 mt-4 min-[580px]:col-start-2 min-[580px]:self-start">
             <p className="mb-2 text-xs font-semibold">
-              {service.name}. ¿Qué día te queda?
+              {nameServices(services)}. ¿Qué día te queda?
             </p>
             {dayPicker}
             <div className="mt-2">
-              <AskButtons service={service} day={day} />
+              <AskButtons services={services} day={day} />
             </div>
             <p className="mt-2 text-[11px] leading-4 text-ash">Le preguntas si tiene espacio. La cita queda cuando te confirme.</p>
           </div>
@@ -92,18 +98,26 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
             <h2 data-text="¿Qué te hacemos?" className="paint font-display text-[clamp(1.9rem,10vw,2.9rem)] leading-none whitespace-nowrap uppercase">
               <span>¿Qué te hacemos?</span>
             </h2>
-            <div role="group" aria-label="Servicio" className="mt-4">
+            {/* En pantallas medianas van lado a lado: se elige viendo la silla */}
+            <div className="mt-6 min-[580px]:max-lg:grid min-[580px]:max-lg:grid-cols-2 min-[580px]:max-lg:items-center min-[580px]:max-lg:gap-x-7">
+            <div>
+              <Chair pose={poseOf(services.map((service) => service.id))} label={nameServices(services).toLowerCase()} />
+            </div>
+            <div>
+            <div role="group" aria-label="Servicios, puedes elegir varios" className="mt-2">
               {SERVICES.map((item) => {
-                const on = item.id === service.id
+                const on = picked.includes(item.id)
                 return (
                   <button
                     key={item.id}
                     type="button"
                     aria-pressed={on}
-                    onClick={() => setService(item)}
-                    className={`flex min-h-14 w-full items-center gap-3 border-b border-white/20 text-left font-display text-[1.35rem] leading-6 ${on ? 'text-neon' : 'text-[#dedbd1]'}`}
+                    onClick={() => pick(item.id)}
+                    className={`flex min-h-13 w-full items-center gap-3 border-b border-white/20 text-left font-display text-[1.35rem] leading-6 ${on ? 'text-neon' : 'text-[#dedbd1]'}`}
                   >
-                    <span className={`size-2.5 shrink-0 rounded-full ${on ? 'bg-neon' : 'border border-white/40'}`} aria-hidden />
+                    <span className={`grid size-5 shrink-0 place-items-center rounded-[4px] ${on ? 'bg-neon text-obsidian' : 'border border-white/50'}`} aria-hidden>
+                      {on && <Check size={15} strokeWidth={3.5} />}
+                    </span>
                     <span className="min-w-0 flex-1">{item.name}</span>
                     {item.demo && <Sample />}
                     <span>{money(item.price)}</span>
@@ -111,8 +125,24 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
                 )
               })}
             </div>
-            <p className="mt-5 mb-2 text-xs font-semibold">Pregúntale a quien te corta:</p>
-            <AskButtons service={service} day={day} />
+            <p aria-live="polite" className="flex min-h-12 items-center gap-3 text-xs leading-4 text-ash">
+              {services.length === 1 ? (
+                'Puedes elegir más de uno.'
+              ) : (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-bone">{nameServices(services)}</span>
+                    {total.combo && 'Corte y barba van en combo'}
+                  </span>
+                  {total.demo && <Sample />}
+                  <span className="font-display text-2xl leading-none text-bone">{money(total.price)}</span>
+                </>
+              )}
+            </p>
+            <p className="mt-3 mb-2 text-xs font-semibold">Pregúntale a quien te corta:</p>
+            <AskButtons services={services} day={day} />
+            </div>
+            </div>
           </section>
 
           <div className="mt-16 grid gap-16 lg:mt-0">

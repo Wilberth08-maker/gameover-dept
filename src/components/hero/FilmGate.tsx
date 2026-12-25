@@ -4,7 +4,8 @@ import { Volume2 } from 'lucide-react'
 /** El navegador solo permite sonido tras un toque: este toque enciende la película. */
 export function FilmGate({ onStart }: { onStart: (withSound: boolean) => void }) {
   return (
-    <motion.div className="fixed inset-0 z-30" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+    // Fondo sólido: con la escena detrás, el espejo y su línea del CRT se encimaban con el texto
+    <motion.div className="fixed inset-0 z-30 bg-obsidian" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
       <button type="button" onClick={() => onStart(true)} className="absolute inset-0 flex flex-col items-center justify-center gap-4">
         <motion.span
           className="font-display text-[clamp(3.25rem,17vw,6rem)] leading-none"

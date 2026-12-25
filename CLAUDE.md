@@ -73,9 +73,10 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Pedido | Ticket impreso para una prenda, un producto o todo `SAVED`. Perfumes y productos se guardan junto con la ropa y se piden en un solo mensaje. Vendidas y apartadas no entran | Confirmado, hecho en Fase 5 |
 | Citas | La web **pregunta** si hay espacio (servicio + `HOY` / `MAÑANA` / `CUANDO HAYA`), nunca da la cita por hecha: tienen muchas y no es seguro. No mostrar horarios libres ni decir "cita agendada" | Confirmado, hecho en Fase 5 |
 | Corte junto con el pedido | Casilla del ticket que agrega al mensaje la pregunta por un corte | Confirmado, hecho en Fase 5 |
-| Silla de barbero 3D | En `BARBER`, sección `¿Qué te hacemos?`. Se gira con el dedo 360° y reacciona al servicio: corte = gira y queda de frente; barba = reclina respaldo y sube descansapiés; ceja = reclina poco. Modelo propio con la foto del usuario como referencia, mostrado con imágenes ya dibujadas y no con otra escena 3D en vivo. Se conserva la elección de barbero. Boceto: `scripts/.cache/fase5/bocetos-silla.png`. Modelo en `scripts/.cache/fase5/silla3d/` (fuera de Git) e imagen en `scripts/.cache/fase5/silla-modelo.png` | Modelo hecho, espera visto bueno para animarla |
-| Combinar servicios | Poder elegir varios a la vez, p. ej. corte + ceja / detalle | Confirmado, falta hacerlo |
-| Elegir qué pedir | En `SAVED`, seleccionar cuáles de las guardadas entran al pedido | Confirmado, falta hacerlo |
+| Silla de barbero 3D | En `BARBER`, sección `¿Qué te hacemos?`. Se gira con el dedo 360° y reacciona al servicio: corte = gira y queda de frente; barba = reclina respaldo y sube descansapiés; ceja = reclina poco. Modelo propio con la foto del usuario como referencia, mostrado con imágenes ya dibujadas y no con otra escena 3D en vivo. Se conserva la elección de barbero. Boceto: `scripts/.cache/fase5/bocetos-silla.png`. Modelo en `scripts/.cache/fase5/silla3d/` (fuera de Git) e imagen en `scripts/.cache/fase5/silla-modelo.png` | Confirmado, hecho. Le encantó el modelo |
+| Neón de la silla | El verde va en el tubo, el muro y el piso; en la silla solo un filo en las orillas del cuero. **Rechazado:** el reposapiés pintado de verde (la silla es negra con cromo) | Confirmado, hecho |
+| Combinar servicios | Poder elegir varios a la vez, p. ej. corte + ceja / detalle. "Corte + Barba" ya no es botón: al elegir los dos se aplica el combo (`COMBO`, $300 de muestra). Siempre queda al menos uno | Confirmado, hecho |
+| Elegir qué pedir | En `SAVED`, seleccionar cuáles de las guardadas entran al pedido. Todo empieza seleccionado; se recuerda lo que se desmarca. Sustituye al `PEDIR` de cada renglón | Confirmado, hecho |
 | Enlace corto | `/p/CAM-017`, con vista previa en WhatsApp. `?item=CAM-017` también abre la prenda | Confirmado, hecho en Fase 5 |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
@@ -130,7 +131,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 
 **Barbería:**
 - Corte de cabello: **$200 MXN** (solo se muestra en `¿Qué te hacemos?`, ver §2)
-- Lo demás (Corte + Barba, Barba, Ceja, perfumes, productos capilares) es **INVENTADO** y lleva `demo: true` en `src/data/business.ts`.
+- Lo demás (combo Corte + Barba, Barba, Ceja, perfumes, productos capilares) es **INVENTADO** y lleva `demo: true` en `src/data/business.ts`.
 - La interfaz debe rotular cada dato `demo` como muestra. **No publicar (Fase 6) mientras quede algún `demo: true`.**
 - Perfumes y productos llevan botón para pedir o apartar por WhatsApp.
 
@@ -187,7 +188,7 @@ src/
   components/hud/     HUD Dock
   components/three/   escena, materiales, luces
   components/drops/   rack, prenda, visor
-  components/barber/  carteles, repisas y rótulo MUESTRA
+  components/barber/  carteles, silla, repisas y rótulo MUESTRA
   components/order/   ticket del pedido
   views/              Studio, Barber, Drops, Saved
   data/               drops.json, services, barbers
@@ -293,6 +294,14 @@ src/
 - Enlace corto: `scripts/share_pages.ts` crea al compilar una página por prenda (`dist/p/CAM-017.html`; `cleanUrls` en `vercel.json` quita el `.html`) con sus `og:` y una imagen JPG con precio, talla y sello. Se hizo con páginas estáticas y no con una función en `api/`: cumple lo mismo, no puede fallar en vivo y se prueba en local. En la Fase 7, cuando el estado cambie sin commits, sí hará falta servidor para que la vista previa no quede atrasada.
 - La imagen necesita el dominio completo: lo toma de `SITE_URL` o de `VERCEL_PROJECT_PRODUCTION_URL`. Las imágenes se guardan en `node_modules/.cache/share`; al cambiar su diseño hay que subir `DESIGN`. No poner `feTurbulence` por imagen: tardaba 1.5 s en cada una.
 - **Falta probar:** vista previa real en WhatsApp (requiere publicar), teléfono real y navegador de Instagram.
+
+**Silla, servicios y selección (después de la Fase 5)**
+- `node scripts/chair/render.mjs [postura…]` dibuja las hojas de `src/assets/chair/` con el Chrome instalado (1 min). El modelo es `scripts/chair/model.js`. Cada hoja son 36 cuadros (10° cada uno) de 512x439; `strip` son 24 cuadros del reclinado vistos a 40°. Si cambian los pasos, ajustar `POSES` en `render.mjs` **y** en `chairSheets.ts`.
+- Peso: ~290 KB por postura, y `strip` 190 KB. Se descargan al asomarse la silla, y cada postura solo si se elige. Se conservan dos posturas en memoria (30 MB cada una).
+- `Chair.tsx`: al cambiar de servicio gira a 40°, recorre la tira y sigue girando en la postura nueva. Tocarla interrumpe todo. `data-own-gesture` la excluye del deslizón entre secciones.
+- `quote()`, `nameServices()` y `COMBO` en `business.ts`; el texto del mensaje en `listServices()`.
+- `go:skipped`: guardadas que no entran al pedido. Se anotan las que NO van, para que lo recién guardado entre seleccionado.
+- `PRESS START` lleva fondo sólido: con la escena detrás, el espejo se encimaba con los textos.
 
 ## 9. Alcance de cada fase
 

@@ -27,12 +27,16 @@ function dated(day: Day) {
   return ` ${day} (${date.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')})`
 }
 
+/** "un corte de cabello, un arreglo de barba y un detalle de ceja". */
+export const listServices = (services: Service[]) => new Intl.ListFormat('es-MX', { type: 'conjunction' }).format(services.map((service) => service.ask))
+
 /** Pregunta por un espacio. Nunca da la cita por hecha: la confirma el barbero. */
-export function askUrl(barber: Barber, service: Service, day: Day) {
+export function askUrl(barber: Barber, services: Service[], day: Day) {
+  const what = listServices(services)
   const ask =
     day === 'cualquiera'
-      ? `¿qué día y a qué hora tienes espacio para ${service.ask}?`
-      : `¿tienes espacio${dated(day)} para ${service.ask}? Si no, ¿qué día puedes?`
+      ? `¿qué día y a qué hora tienes espacio para ${what}?`
+      : `¿tienes espacio${dated(day)} para ${what}? Si no, ¿qué día puedes?`
   return whatsappUrl(barber.phone, `Hola ${nameOf(barber)}, ${ask}`)
 }
 
