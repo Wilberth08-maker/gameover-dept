@@ -58,17 +58,17 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
     <div className="warehouse concrete relative isolate ml-[calc(50%-50vw)] w-screen flex-1">
       <div className="barber-light absolute inset-0 -z-30" aria-hidden />
       <div className="mx-auto max-w-5xl px-5 pb-40">
-        <section className="relative isolate pt-2 lg:grid lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-x-14 lg:pt-6">
+        <section className="relative isolate pt-2 min-[580px]:grid min-[580px]:grid-cols-[1.15fr_1fr] min-[580px]:items-center min-[580px]:gap-x-7 lg:gap-x-14 lg:pt-6">
           <Tattoo art={DAGGER} className="-top-3 -right-9 w-36 rotate-[28deg] lg:top-0 lg:right-2 lg:w-52" />
-          <h1 data-text="Barber" className="paint font-display text-[clamp(2.6rem,15vw,3.8rem)] leading-none uppercase lg:col-start-2 lg:self-end lg:text-8xl">
+          <h1 data-text="Barber" className="paint font-display text-[clamp(2.6rem,15vw,3.8rem)] leading-none uppercase min-[580px]:col-start-2 min-[580px]:self-end lg:text-8xl">
             <span>Barber</span>
           </h1>
-          <div className="posters relative mt-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0">
+          <div className="posters relative mx-auto mt-3 w-full min-[580px]:col-start-1 min-[580px]:row-span-2 min-[580px]:row-start-1 min-[580px]:mt-0">
             {BARBERS.map((barber) => (
               <Poster key={barber.id} barber={barber} href={askUrl(barber, service, day)} className={barber.id === front ? BIG : SMALL} />
             ))}
           </div>
-          <div className="relative z-20 mt-4 lg:col-start-2 lg:self-start">
+          <div className="relative z-20 mt-4 min-[580px]:col-start-2 min-[580px]:self-start">
             <p className="mb-2 text-xs font-semibold">
               {service.name}. ¿Qué día te queda?
             </p>

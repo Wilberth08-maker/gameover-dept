@@ -2,7 +2,7 @@ import type { Barber } from '../../data/business'
 import manuel from '../../assets/barbers/manuel.webp'
 import wil from '../../assets/barbers/wil.webp'
 
-const PHOTO = { manuel: { src: manuel, at: '46% 0' }, wil: { src: wil, at: '42% 0' } }
+const PHOTO = { manuel: { src: manuel, at: '46% 0', tone: 'contrast-[1.35]' }, wil: { src: wil, at: '42% 0', tone: 'brightness-[1.75] contrast-[1.12]' } }
 
 /** Orilla rota a mano. Con semilla: cada cartel se rompe distinto, pero igual en cada visita. */
 function torn(seed: number) {
@@ -20,7 +20,7 @@ const EDGE = { manuel: torn(7), wil: torn(1913) }
 
 /** Cartel pegado al muro con engrudo. Tocarlo es lo mismo que tocar su botón. */
 export function Poster({ barber, href, className }: { barber: Barber; href: string; className: string }) {
-  const { src, at } = PHOTO[barber.id]
+  const { src, at, tone } = PHOTO[barber.id]
   return (
     <a
       href={href}
@@ -31,11 +31,11 @@ export function Poster({ barber, href, className }: { barber: Barber; href: stri
     >
       <span className="poster-sheet flex h-full flex-col p-[4%] pb-0" style={{ clipPath: EDGE[barber.id] }}>
         <span className="halftone relative min-h-0 flex-1 overflow-hidden">
-          <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover contrast-[1.35] grayscale" style={{ objectPosition: at }} />
+          <img src={src} alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover grayscale ${tone}`} style={{ objectPosition: at }} />
         </span>
-        <span className="block px-1 pt-1.5 pb-2 text-obsidian">
-          <span className="block text-[10px] leading-3 font-bold">{barber.player}</span>
-          <span className="block font-display text-[clamp(1.7rem,9vw,2.6rem)] leading-[1.08]">{barber.name}</span>
+        <span className="block px-1 pt-1 pb-2 text-obsidian">
+          <span className="block text-[10px] leading-[10px] font-bold">{barber.player}</span>
+          <span className="block font-display text-[clamp(1.5rem,7.4vw,2.2rem)] leading-[1.05]">{barber.name}</span>
         </span>
       </span>
     </a>

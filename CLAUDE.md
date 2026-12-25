@@ -282,7 +282,7 @@ src/
 - Medido en la laptop a 375x700 y 1x: 59 a 60 FPS en el tubo y en la página. **Falta probar en un teléfono real y en el navegador de Instagram.**
 
 **Implementado en la Fase 5**
-- `BarberView` + `components/barber/`. El alto de los carteles (`.posters` en `index.css`) se ajusta para que día y botones quepan sobre el Dock. La trama de impresión disimula que las fotos son chicas. Los envases son dibujos de muestra (`LOOK` en `Products.tsx`).
+- `BarberView` + `components/barber/`. El alto de los carteles (`.posters` en `index.css`) se ajusta para que día y botones quepan sobre el Dock, y su ancho se limita según ese alto. Desde 580 px van al lado de los botones. Tiene un alto mínimo: con menos, solo se veían las caras y el usuario lo rechazó. Probar también 375x600 (Instagram), 600x585 y 805x585. La foto de Wil es muy oscura: se aclara en `Poster.tsx`. La trama de impresión disimula que las fotos son chicas. Los envases son dibujos de muestra (`LOOK` en `Products.tsx`).
 - Mensajes: todos en `src/lib/whatsapp.ts` (`haircutUrl` portada, `askUrl` cita, `orderUrl` pedido). "Hoy" y "mañana" llevan la fecha escrita. Con más de 10 prendas se omiten los enlaces para no alargar el mensaje.
 - `Ticket` es un `<dialog>` que también se abre encima del visor; `useOrder` le da su entrada en el historial: "atrás" cierra primero el ticket.
 - `go:saved` mezcla códigos de prenda e `id` de productos (`PRODUCTS` en `business.ts`).

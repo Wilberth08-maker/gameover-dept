@@ -309,13 +309,23 @@ w-mark {
     radial-gradient(38rem 30rem at 60% 15rem, rgba(57, 255, 20, 0.13), transparent 75%),
     linear-gradient(#09090b 1rem, rgba(9, 9, 11, 0.6) 13rem, rgba(9, 9, 11, 0.62) 60%, rgba(9, 9, 11, 0.88));
 }
-/* Alto a la medida: título, día y botones caben en el primer pantallazo, arriba del Dock */
+/* Alto a la medida: título, día y botones caben en el primer pantallazo, arriba del Dock.
+   El mínimo manda: con menos alto solo se verían las caras */
 .posters {
-  height: clamp(9.5rem, calc(100dvh - 27.4rem), 24rem);
+  --tall: clamp(14.5rem, calc(100dvh - 27.4rem), 24rem);
+  height: var(--tall);
+  /* En ventanas anchas no se estiran: la foto quedaría cortada en una tira */
+  max-width: calc(var(--tall) * 1.5);
 }
-@media (min-width: 1024px) {
+@media (max-height: 560px) {
   .posters {
-    height: clamp(22rem, calc(100dvh - 15rem), 36rem);
+    --tall: 11.75rem;
+  }
+}
+@media (min-width: 580px) {
+  .posters {
+    --tall: clamp(16rem, calc(100dvh - 13rem), min(36rem, 62vw));
+    max-width: calc(var(--tall) * 1.25);
   }
 }
 .poster {
