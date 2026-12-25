@@ -1,0 +1,167 @@
+# GAME OVER DEPT. — Archivo maestro
+
+Web oficial de **GAME OVER DEPT.** (`@gameover.dept`), barbería y tienda de streetwear en Chetumal, Quintana Roo.
+Lema: **NO RESPAWN. NO RESTOCK.** · Drop actual: `GO-2026-VOL.01`
+
+Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la interfaz: español (México).
+
+---
+
+## 1. Checklist de fases
+
+- [x] **Fase 0** — `CLAUDE.md`, dirección creativa y recomendaciones (entregada; elecciones pendientes, ver §2)
+- [ ] **Fase 1** — Setup, tokens, logo SVG, preloader y HUD Dock
+- [ ] **Fase 2** — Extracción del catálogo PDF
+- [ ] **Fase 3** — Escena 3D del Hero (`STUDIO`)
+- [ ] **Fase 4** — Rack interactivo (`DROP // ARCHIVE`)
+- [ ] **Fase 5** — Barbería, perfumería, guardados y WhatsApp
+- [ ] **Fase 6** — Auditoría móvil, SEO, despliegue y `ADMIN_DROPS.md`
+
+## 2. Decisiones
+
+Una recomendación NO es una decisión: no implementar nada "pendiente" sin confirmación del usuario.
+
+| Tema | Recomendación | Estado |
+|---|---|---|
+| Pieza 3D del Hero | D: espejo de estación `CONTINUE?` | Pendiente |
+| Tipografía | Anton + JetBrains Mono | Pendiente |
+| Extra 1: grano editorial | Activar | Pendiente |
+| Extra 2: flash de obturador + sonido opcional | Activar | Pendiente |
+| Extra 3: contador `LIVES` con stock real | Activar | Pendiente |
+| Color del sello `APARTADO` | Ámbar, como en el PDF (el brief pide rojo) | Pendiente; por defecto rojo |
+| Lenguaje | TypeScript | Pendiente (Fase 1) |
+
+## 3. Reglas de trabajo (obligatorias)
+
+1. **Una sola fase a la vez.** Al terminar: detenerse, explicar lo hecho, decir cómo probarlo en local, dar el comando de commit y esperar confirmación.
+2. **Consultor proactivo en cada fase.** Comparar opciones, decir cuál se recomienda y por qué, y proponer 2 o 3 mejoras de alto impacto. El usuario elige cuáles activar antes de escribir ese código.
+3. **Git es manual.** NUNCA ejecutar `git add`, `git commit` ni `git push`. El usuario lo hace desde Git Bash.
+   - Entregar el comando exacto: Conventional Commits + emoji (`📝 docs:`, `✨ feat:`, `🎨 style:`, `🐍 chore:`, `🕹️ feat:`, `👕 feat:`, `🚀 deploy:`).
+   - **Sin** `Co-Authored-By` ni ninguna otra firma de IA.
+4. **Actualizar este archivo al cerrar cada fase:** checklist, decisiones y hallazgos.
+5. **No inventar datos del negocio** (precios, horarios, dirección, stock). Lo que falte se pregunta y se anota en §9.
+
+## 4. Marca
+
+`BARBER / FASHION / PHOTO / CULTURE // CHETUMAL`
+
+**Concepto:** Streetwear Editorial / Dark Minimal / Y2K Chrome. Sobrio, clásico y con actitud. Nada infantil, caricaturesco ni saturado.
+
+| Token | Hex | Uso |
+|---|---|---|
+| `obsidian` | `#09090B` | Fondo principal |
+| `carbon` | `#121215` | Superficies y tarjetas |
+| `line` | `#27272A` | Bordes sutiles |
+| `bone` | `#F4F4F5` | Texto principal |
+| `ash` | `#A1A1AA` | Texto secundario |
+| `neon` | `#39FF14` | SOLO tallas, indicadores activos, luz 3D y CTAs clave |
+| `stamp` | `#EF4444` | SOLO sellos diagonales `VENDIDO` y `APARTADO` |
+
+**Logo:** monograma "GO" dentro de una estrella afilada de 4 puntas, más ancha que alta, estilo cromado. Un único componente SVG vectorial, reutilizado como relieve o textura en 3D. Referencia: historia destacada "Citas" de Instagram.
+
+**Referencia fotográfica:** noche, flash directo, negros profundos, concreto y grafiti.
+
+## 5. Datos del negocio
+
+**WhatsApp** (México, `https://wa.me/52XXXXXXXXXX`):
+- MANUEL: `9831040409`
+- WIL: `9831913905`
+
+**Barbería:**
+- Corte de cabello: **$200 MXN**
+- Corte + Barba, Arreglo de Barba, Ceja/Detalle: precio pendiente
+- Perfumes / fragancias y productos capilares: catálogo pendiente, con botón para pedir o apartar por WhatsApp
+
+## 6. Catálogo: hechos verificados del PDF (25-dic-2026)
+
+Fuente: `Catalogo_Game_Over_ropa_VENTA ACTUALIZADO.pdf` (53 páginas; portada = 1, kit de sellos = 53).
+Debe estar en la raíz del proyecto; al cerrar la Fase 0 seguía solo en Descargas.
+
+| Categoría | Prefijo | Piezas | Vendidas | Precio MXN |
+|---|---|---|---|---|
+| Camisas | `CAM` | 49 | 6 | 400–950 |
+| Camisas deportivas | `CDP` | 8 | 1 | 350–500 |
+| Hoodies | `HOD` | 17 | 5 | 600–2,000 |
+| Pantalones | `PAN` | 12 | 0 | 800–2,000 |
+| Shorts | `SHO` | 6 | 0 | 800–950 |
+| Pans & Shorts | `PSD` | 8 | 2 | 450–900 |
+| **Total** | | **100** | **14** | **86 disponibles, 98 unidades** |
+
+Trampas para `extract_catalog.py`:
+
+- **El texto no basta para saber si algo se vendió.** `CAM-001`, `CAM-003`, `CAM-035` y `HOD-008` tienen sello VENDIDO con la casilla `☐` vacía. Regla: vendido = casilla `☒` **o** sello encima.
+- Vendidas (14): `CAM-001 003 004 013 014 035`, `CDP-008`, `HOD-003 005 007 008 013`, `PSD-002 006`. Ninguna pieza tiene sello APARTADO.
+- Los sellos son objetos de imagen separados (966×588 y 748×455 px): las fotos se extraen limpias, sin sello.
+- `CAM-043` no existe. El código (`CAM-044`) es el identificador, no el número visible (`#43`).
+- **41 piezas tienen una sola foto**, incluidos todos los `PAN` y `PSD`. `backImage` puede ser `null`; nunca simular una espalda.
+- **Resolución nativa: casi todas 487×649 px** (algunas 360×480). No ampliar a 800–900 px: agrega peso sin detalle. Usar la nativa u originales de la cámara.
+- Ignorar las imágenes de 1700×2200 (fondo) y 1500×190 (encabezado).
+- Tallas: S–XXL, 30–36, `UNITALLA` y `CONSULTAR`. Stock: `QUEDAN N`; si falta, 1.
+- Varias fotos recortan la prenda por abajo (sobre todo pantalones): disimular el corte en el rack.
+
+Esquema de `src/data/drops.json`:
+`id, code, category, name, size, price, stock, status (disponible | vendido | apartado), frontImage, backImage | null`
+
+## 7. Arquitectura
+
+**Stack:** React + Vite + Tailwind CSS · three, @react-three/fiber, @react-three/drei · framer-motion · lucide-react · Vercel.
+
+```
+api/                  función serverless para vista previa (Fase 5)
+public/drops/         prendas en WebP
+scripts/              extract_catalog.py + requirements.txt
+src/
+  components/brand/   logo GO, sellos, preloader
+  components/hud/     HUD Dock
+  components/three/   escena, materiales, luces
+  components/drops/   rack, prenda, visor
+  components/barber/  tarifas, tarjetas de Manuel y Wil
+  views/              Studio, Barber, Drops, Saved
+  data/               drops.json, services, barbers
+  lib/                whatsapp, storage
+  hooks/
+```
+
+**Navegación:** HUD Dock flotante inferior con 4 vistas (`STUDIO`, `BARBER`, `DROPS`, `SAVED`), para uso con el pulgar. **Prohibido el menú de hamburguesa.**
+
+## 8. Reglas técnicas
+
+**WebView de Instagram (95% del tráfico) — CRÍTICO**
+- `100dvh`, nunca `100vh`. Dock con `pb-[calc(0.75rem+env(safe-area-inset-bottom))]` y `viewport-fit=cover`.
+- `localStorage` puede fallar o no compartirse con el navegador normal: envolver en `try/catch`.
+- Audio solo tras un toque y apagado por defecto. No depender de vibración ni giroscopio.
+- Los enlaces `wa.me` deben ser `<a>` reales, no `window.open` diferido.
+
+**3D**
+- Meta: 60 FPS en móvil. `dpr={[1, 2]}` como máximo, bajando si caen los FPS.
+- Calidad de estudio: bordes biselados (`RoundedBox`), PBR calibrado y reflejos. Prohibido `BoxGeometry` sin biselar.
+- `<Environment>` con `Lightformer` propios; no usar `preset`, que descarga HDR de un servidor externo.
+- Geometría procedural o `.glb` con Draco < 2 MB. `Suspense` con fallback elegante.
+- Cargar three.js en diferido, un solo `<Canvas>`, pausado cuando no se ve. Liberar geometrías, materiales y texturas al desmontar.
+- Si WebGL falla, los CTAs deben seguir funcionando: van en HTML, no dentro del canvas.
+
+**General**
+- Laptop de desarrollo: Windows, 8 GB de RAM. En `rembg` usar `isnet-general-use`; `birefnet-general` consume mucha más memoria. Procesar imágenes de una en una.
+- Respetar `prefers-reduced-motion`. Áreas táctiles ≥ 44 px. Imágenes con `loading="lazy"` y dimensiones fijas.
+
+## 9. Alcance de cada fase
+
+**Fase 1.** Inicializar proyecto y dependencias (incluye `@types/three`). Tokens, fuentes, logo SVG, preloader y Dock. Sugerir 2 mejoras de navegación táctil.
+
+**Fase 2.** `scripts/extract_catalog.py` (`pymupdf`, `Pillow`, `rembg` con `isnet-general-use`), conservando el gancho metálico. WebP en `public/drops/`, `drops.json` y reporte por categoría que debe cuadrar con §6. Recomendaciones para futuras sesiones de fotos.
+
+**Fase 3.** Escena elegida en §2, control con un dedo y transición de entrada. Primer pantallazo sin scroll: badge `● LIVE DROP // GO-2026-VOL.01`, **AGENDAR CORTE ($200 MXN)** con Manuel y Wil, y **VER DROP 2026**. Logo GO, tijeras grabadas, CRT sutil y brillo neón. Tarjetas B&N `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL`, sin barras de estadísticas. Sugerir 2 mejoras.
+
+**Fase 4.** Filtros (`TODOS`, `CAMISAS`, `DEPORTIVO`, `HOODIES`, `PANTALONES`, `SHORTS`) + ocultar vendidos. Tubo metálico, péndulo según velocidad del swipe. Visor con giro de 180° (`FRENTE / ESPALDA`), datos, sello y guardar en `localStorage` con contador en el Dock. Sugerir 2 o 3 mejoras.
+
+**Fase 5.** Vista `BARBER`. Modal Manuel/Wil con mensaje prellenado (código, prenda, talla, precio y link `?item=CAM-017`), individual o desde `SAVED`. Vista previa al compartir: WhatsApp no ejecuta JavaScript, así que las etiquetas `og:` deben venir en el HTML del servidor, no solo la imagen. Sugerir 2 mejoras de conversión.
+
+**Fase 6.** Auditoría en el WebView de Instagram, estados vacíos, metadatos, `vercel.json` y `ADMIN_DROPS.md` (precios, vendidos/apartados, nuevo PDF). Mejoras post-lanzamiento.
+
+**Pendiente de recibir del usuario:**
+- [ ] PDF en la raíz del proyecto
+- [ ] Fotos originales de las prendas y espaldas faltantes
+- [ ] Una foto de Manuel y una de Wil para las tarjetas B&N
+- [ ] Precios de los servicios adicionales
+- [ ] Lista de perfumes y productos con precio
+- [ ] Dirección y horario
