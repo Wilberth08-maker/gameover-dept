@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vercel/
+.env*
+*.local
+*.log
+.DS_Store
+.claude/settings.local.json
+
+# Python (Fase 2)
+.venv/
+__pycache__/
+
+# Catalogo fuente: pesado, se queda solo en local
+*.pdf

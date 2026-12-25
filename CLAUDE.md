@@ -9,8 +9,8 @@ Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la int
 
 ## 1. Checklist de fases
 
-- [x] **Fase 0** — `CLAUDE.md`, dirección creativa y recomendaciones (entregada; elecciones pendientes, ver §2)
-- [ ] **Fase 1** — Setup, tokens, logo SVG, preloader y HUD Dock
+- [x] **Fase 0** — `CLAUDE.md`, dirección creativa y recomendaciones (elecciones confirmadas, ver §2)
+- [x] **Fase 1** — Setup, tokens, logo SVG, preloader y HUD Dock
 - [ ] **Fase 2** — Extracción del catálogo PDF
 - [ ] **Fase 3** — Escena 3D del Hero (`STUDIO`)
 - [ ] **Fase 4** — Rack interactivo (`DROP // ARCHIVE`)
@@ -21,15 +21,19 @@ Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la int
 
 Una recomendación NO es una decisión: no implementar nada "pendiente" sin confirmación del usuario.
 
-| Tema | Recomendación | Estado |
+| Tema | Decisión | Estado |
 |---|---|---|
-| Pieza 3D del Hero | D: espejo de estación `CONTINUE?` | Pendiente |
-| Tipografía | Anton + JetBrains Mono | Pendiente |
-| Extra 1: grano editorial | Activar | Pendiente |
-| Extra 2: flash de obturador + sonido opcional | Activar | Pendiente |
-| Extra 3: contador `LIVES` con stock real | Activar | Pendiente |
-| Color del sello `APARTADO` | Ámbar, como en el PDF (el brief pide rojo) | Pendiente; por defecto rojo |
-| Lenguaje | TypeScript | Pendiente (Fase 1) |
+| Pieza 3D del Hero | Espejo de estación `CONTINUE?` | Confirmado |
+| Tipografía | Anton + JetBrains Mono (autohospedadas con Fontsource) | Confirmado |
+| Extra 1 | Grano editorial | Confirmado, hecho en Fase 1 |
+| Extra 2 | Flash de obturador + sonido opcional | Confirmado, hecho en Fase 1 |
+| Extra 3 | Contador `LIVES` con stock real de `drops.json` | Confirmado, va en Fase 3 |
+| Sello `APARTADO` | Ámbar `#F5B301` | Confirmado |
+| Marcas en el catálogo | Se publican: el usuario confirma que las prendas son originales | Confirmado |
+| Datos que faltan | El usuario autorizó inventar nombres y precios de muestra (§5) | Confirmado |
+| Lenguaje | TypeScript | Aplicado en Fase 1 |
+
+**El espejo por dentro (Fase 3):** al tocarlo, el CRT se apaga en una línea, la cámara atraviesa el cristal y aparece el estudio de noche: concreto oscuro, flash directo y tubo de luz neón. Al frente, `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL` como fotos B&N colgadas, cada una con AGENDAR; al fondo, el rack con prendas del drop, que lleva a `DROPS`.
 
 ## 3. Reglas de trabajo (obligatorias)
 
@@ -39,7 +43,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
    - Entregar el comando exacto: Conventional Commits + emoji (`📝 docs:`, `✨ feat:`, `🎨 style:`, `🐍 chore:`, `🕹️ feat:`, `👕 feat:`, `🚀 deploy:`).
    - **Sin** `Co-Authored-By` ni ninguna otra firma de IA.
 4. **Actualizar este archivo al cerrar cada fase:** checklist, decisiones y hallazgos.
-5. **No inventar datos del negocio** (precios, horarios, dirección, stock). Lo que falte se pregunta y se anota en §9.
+5. **No presentar datos inventados como reales.** Los de muestra van con `demo: true`. Nunca inventar stock ni estado de las prendas.
 
 ## 4. Marca
 
@@ -55,9 +59,10 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | `bone` | `#F4F4F5` | Texto principal |
 | `ash` | `#A1A1AA` | Texto secundario |
 | `neon` | `#39FF14` | SOLO tallas, indicadores activos, luz 3D y CTAs clave |
-| `stamp` | `#EF4444` | SOLO sellos diagonales `VENDIDO` y `APARTADO` |
+| `stamp` | `#EF4444` | SOLO sello diagonal `VENDIDO` |
+| `hold` | `#F5B301` | SOLO sello diagonal `APARTADO` |
 
-**Logo:** monograma "GO" dentro de una estrella afilada de 4 puntas, más ancha que alta, estilo cromado. Un único componente SVG vectorial, reutilizado como relieve o textura en 3D. Referencia: historia destacada "Citas" de Instagram.
+**Logo:** trazado en `src/components/brand/logoPath.ts` a partir del original, componente `GoLogo` (`flat` / `chrome`). Monograma "GO" dentro de una estrella afilada de 4 puntas, más ancha que alta, estilo cromado. Un único componente SVG vectorial, reutilizado como relieve o textura en 3D. Referencia: historia destacada "Citas" de Instagram.
 
 **Referencia fotográfica:** noche, flash directo, negros profundos, concreto y grafiti.
 
@@ -69,13 +74,16 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 
 **Barbería:**
 - Corte de cabello: **$200 MXN**
-- Corte + Barba, Arreglo de Barba, Ceja/Detalle: precio pendiente
-- Perfumes / fragancias y productos capilares: catálogo pendiente, con botón para pedir o apartar por WhatsApp
+- Lo demás (Corte + Barba, Barba, Ceja, perfumes, productos capilares) es **INVENTADO** y lleva `demo: true` en `src/data/business.ts`.
+- La interfaz debe rotular cada dato `demo` como muestra. **No publicar (Fase 6) mientras quede algún `demo: true`.**
+- Perfumes y productos llevan botón para pedir o apartar por WhatsApp.
+
+**Dirección:** Av. San Salvador esq. Sicilia, Col. Italia, 77035 Chetumal, Q. Roo
 
 ## 6. Catálogo: hechos verificados del PDF (25-dic-2026)
 
 Fuente: `Catalogo_Game_Over_ropa_VENTA ACTUALIZADO.pdf` (53 páginas; portada = 1, kit de sellos = 53).
-Debe estar en la raíz del proyecto; al cerrar la Fase 0 seguía solo en Descargas.
+Está en la raíz del proyecto, excluido de Git (`*.pdf` en `.gitignore`).
 
 | Categoría | Prefijo | Piezas | Vendidas | Precio MXN |
 |---|---|---|---|---|
@@ -144,6 +152,15 @@ src/
 - Laptop de desarrollo: Windows, 8 GB de RAM. En `rembg` usar `isnet-general-use`; `birefnet-general` consume mucha más memoria. Procesar imágenes de una en una.
 - Respetar `prefers-reduced-motion`. Áreas táctiles ≥ 44 px. Imágenes con `loading="lazy"` y dimensiones fijas.
 
+**Implementado en la Fase 1**
+- `npm run dev` (puerto 5173, visible en la red Wi-Fi para probar en el celular) y `npm run build` (revisa tipos y compila).
+- Tailwind v4: los tokens viven en `@theme` dentro de `src/index.css`; no hay `tailwind.config`.
+- `useView`: la vista vive en el hash (`#drops`), así "atrás" en Android navega. `?item=` queda libre para la Fase 5.
+- `ShutterFlash`: máximo un destello cada 900 ms y ninguno con `prefers-reduced-motion`.
+- `PlaceholderView` es temporal; `StudioView` quedará como respaldo sin WebGL.
+- Cuidado: `useEffect(() => window.scrollTo(...))` rompe la app en Chrome reciente (devuelve una promesa). Usar llaves.
+- three.js está instalado pero aún no se importa; cargarlo en diferido en la Fase 3.
+
 ## 9. Alcance de cada fase
 
 **Fase 1.** Inicializar proyecto y dependencias (incluye `@types/three`). Tokens, fuentes, logo SVG, preloader y Dock. Sugerir 2 mejoras de navegación táctil.
@@ -159,9 +176,10 @@ src/
 **Fase 6.** Auditoría en el WebView de Instagram, estados vacíos, metadatos, `vercel.json` y `ADMIN_DROPS.md` (precios, vendidos/apartados, nuevo PDF). Mejoras post-lanzamiento.
 
 **Pendiente de recibir del usuario:**
-- [ ] PDF en la raíz del proyecto
+- [x] PDF en la raíz del proyecto
 - [ ] Fotos originales de las prendas y espaldas faltantes
-- [ ] Una foto de Manuel y una de Wil para las tarjetas B&N
-- [ ] Precios de los servicios adicionales
-- [ ] Lista de perfumes y productos con precio
-- [ ] Dirección y horario
+- [x] Foto de Manuel y de Wil: `src/assets/barbers/` (recortes de capturas, ~370 px de ancho)
+- [ ] Originales de esas dos fotos, para mayor nitidez
+- [ ] Precios reales de los servicios adicionales
+- [ ] Lista real de perfumes y productos con precio
+- [ ] Horario
