@@ -1,7 +1,10 @@
 # GAME OVER DEPT. — Archivo maestro
 
 Web oficial de **GAME OVER DEPT.** (`@gameover.dept`), barbería y tienda de streetwear en Chetumal, Quintana Roo.
-Lema: **NO RESPAWN. NO RESTOCK.** · Drop actual: `GO-2026-VOL.01`
+Drop actual: `GO-2026-VOL.01`
+
+**Jerarquía del negocio: primero la BARBERÍA, después la ropa.** La portada, el CTA principal y los metadatos hablan de la barbería (`AGENDAR CORTE`). La tienda es el segundo acceso.
+**`NO RESPAWN. NO RESTOCK.` es el lema del DROP de ropa, no de la barbería ni de la marca.** Usarlo solo junto al drop (`DROPS`, visor de prendas, acceso `VER DROP 2026`).
 
 Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la interfaz: español (México).
 
@@ -16,7 +19,7 @@ Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la int
 - [ ] **Fase 4** — Rack interactivo (`DROP // ARCHIVE`)
 - [ ] **Fase 5** — Barbería, perfumería, guardados y WhatsApp
 - [ ] **Fase 6** — Auditoría móvil, SEO, despliegue y `ADMIN_DROPS.md`
-- [ ] **Fase 7** (propuesta, sin confirmar) — Panel en línea para el propietario
+- [ ] **Fase 7** — Panel en línea para el propietario con Supabase
 
 ## 2. Decisiones
 
@@ -35,7 +38,10 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Lenguaje | TypeScript | Aplicado en Fase 1 |
 | Navegación | Dock deslizable + compacto al bajar | Confirmado, hecho en Fase 2 |
 | Panel del catálogo | Local, sube fotos y recorta solo | Confirmado, hecho en Fase 2 |
-| Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Pendiente |
+| Mejoras de la Fase 3 | Reflejo que sigue al dedo · prendas reales en el cristal · calidad automática | Confirmado |
+| Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
+| Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
+| Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
 
 **El espejo por dentro (Fase 3):** al tocarlo, el CRT se apaga en una línea, la cámara atraviesa el cristal y aparece el estudio de noche: concreto oscuro, flash directo y tubo de luz neón. Al frente, `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL` como fotos B&N colgadas, cada una con AGENDAR; al fondo, el rack con prendas del drop, que lleva a `DROPS`.
 
@@ -191,7 +197,12 @@ src/
 
 **Fase 2.** `scripts/extract_catalog.py` (`pymupdf`, `Pillow`, modelo `isnet-general-use`), conservando el gancho metálico. WebP en `public/drops/`, `drops.json` y reporte por categoría que debe cuadrar con §6. Recomendaciones para futuras sesiones de fotos.
 
-**Fase 3.** Escena elegida en §2, control con un dedo y transición de entrada. Primer pantallazo sin scroll: badge `● LIVE DROP // GO-2026-VOL.01`, **AGENDAR CORTE ($200 MXN)** con Manuel y Wil, y **VER DROP 2026**. Logo GO, tijeras grabadas, CRT sutil y brillo neón. Tarjetas B&N `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL`, sin barras de estadísticas. Sugerir 2 mejoras.
+**Fase 3.** Escena del espejo (§2), control con un dedo y transición de entrada.
+- Primer pantallazo sin scroll, en este orden: **AGENDAR CORTE ($200 MXN)** con botones directos a Manuel y Wil como acción principal; **VER DROP 2026** como acceso secundario, con el badge `● LIVE DROP // GO-2026-VOL.01`, el contador `LIVES` y el lema del drop.
+- Espejo: logo GO en relieve, tijeras de barbero grabadas, CRT sutil y brillo neón. Al entrar, lo primero son las tarjetas B&N `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL`, sin barras de estadísticas; el rack queda al fondo.
+- Mejoras confirmadas: reflejo en el cromo que sigue al dedo; prendas disponibles que aparecen por instantes en el cristal (desde `DROPS`, sin quitar protagonismo a la barbería); calidad que baja sola si caen los FPS.
+- Corregir lo heredado de la Fase 1: `StudioView` y la descripción de `index.html` usan el lema del drop como si fuera el de la marca.
+- Sugerir 2 mejoras extra al cerrar.
 
 **Fase 4.** Filtros (`TODOS`, `CAMISAS`, `DEPORTIVO`, `HOODIES`, `PANTALONES`, `SHORTS`) + ocultar vendidos. Tubo metálico, péndulo según velocidad del swipe. Visor con giro de 180° (`FRENTE / ESPALDA`), datos, sello y guardar en `localStorage` con contador en el Dock. Sugerir 2 o 3 mejoras.
 
@@ -199,7 +210,7 @@ src/
 
 **Fase 6.** Auditoría en el WebView de Instagram, estados vacíos, metadatos, `vercel.json` y `ADMIN_DROPS.md` (precios, vendidos/apartados, nuevo PDF). Mejoras post-lanzamiento.
 
-**Fase 7 (propuesta).** Página privada con cuenta para Manuel y Wil: marcar vendido o apartado desde el celular y que la web cambie sin commits. Reutilizar los componentes de `panel/`. La venta se cierra en WhatsApp, así que siempre la marca una persona.
+**Fase 7.** Página privada con cuenta para Manuel y Wil: marcar vendido o apartado desde el celular y que la web cambie sin commits. Reutilizar los componentes de `panel/`. La venta se cierra en WhatsApp, así que siempre la marca una persona.
 
 **Pendiente de recibir del usuario:**
 - [x] PDF en la raíz del proyecto
