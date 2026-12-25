@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { DROPS } from '../data/drops'
+import { sharedCode } from '../lib/shareLink'
 
 export const VIEWS = ['studio', 'barber', 'drops', 'saved'] as const
 export type View = (typeof VIEWS)[number]
@@ -13,6 +15,10 @@ const itemFromHash = () => window.location.hash.split('/')[1] || null
 
 /** Una pieza abierta siempre tiene su lista detrás en el historial. */
 const hasListBehind = () => Boolean((window.history.state as { over?: boolean } | null)?.over)
+
+// Enlace compartido: /p/CAM-017 o /?item=CAM-017 abren esa prenda. Si ya no está en el catálogo, se ve el rack
+const shared = sharedCode(window.location)
+if (shared) window.history.replaceState(null, '', DROPS.some((drop) => drop.code === shared) ? `/#drops/${shared}` : '/#drops')
 
 // Quien entra directo a #drops/CAM-017 regresa al rack con "atrás", no sale de la web
 if (itemFromHash() && !hasListBehind()) {

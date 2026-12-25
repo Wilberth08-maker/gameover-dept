@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react'
+import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, MessageCircle, RotateCw } from 'lucide-react'
 import type { Drop } from '../../lib/mergeDrops'
 import { money, stockLabel } from './catalog'
 import { Garment, Hook, Stamp } from './Garment'
@@ -20,6 +20,8 @@ interface ViewerProps {
   onSwap: (code: string) => void
   saved: boolean
   onToggleSaved: () => void
+  /** Abre el ticket para pedirla por WhatsApp. */
+  onAsk: () => void
   onClose: () => void
   onClosed: () => void
 }
@@ -30,7 +32,7 @@ function hungAt(code: string) {
   return box && box.height > 0 && box.bottom > 0 && box.top < window.innerHeight ? box : null
 }
 
-export function Viewer({ drop, closing, previous, next, place, onSwap, saved, onToggleSaved, onClose, onClosed }: ViewerProps) {
+export function Viewer({ drop, closing, previous, next, place, onSwap, saved, onToggleSaved, onAsk, onClose, onClosed }: ViewerProps) {
   const reduced = useReducedMotion()
   const dialog = useRef<HTMLDialogElement>(null)
   const wall = useRef<HTMLDivElement>(null)
@@ -342,17 +344,24 @@ export function Viewer({ drop, closing, previous, next, place, onSwap, saved, on
               </div>
             ))}
           </dl>
+          <div className="mt-3 flex gap-2">
           <button
             type="button"
             onClick={onToggleSaved}
             aria-pressed={saved}
-            className={`mt-3 flex h-13 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold transition-transform duration-150 active:scale-[0.98] ${
-              saved ? 'border border-neon bg-carbon text-neon' : drop.status === 'disponible' ? 'bg-neon text-obsidian' : 'border border-line bg-carbon text-bone'
+            className={`flex h-13 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-bold transition-transform duration-150 active:scale-[0.98] ${
+              saved ? 'border border-neon bg-carbon text-neon' : 'border border-line bg-carbon text-bone'
             }`}
           >
             {saved ? <BookmarkCheck size={18} aria-hidden /> : <Bookmark size={18} aria-hidden />}
             {saved ? 'GUARDADA' : 'GUARDAR'}
           </button>
+          {drop.status === 'disponible' && (
+            <button type="button" onClick={onAsk} className="flex h-13 flex-1 items-center justify-center gap-2 rounded-xl bg-neon text-sm font-bold text-obsidian transition-transform duration-150 active:scale-[0.98]">
+              <MessageCircle size={18} aria-hidden /> LA QUIERO
+            </button>
+          )}
+          </div>
         </div>
       </div>
     </dialog>

@@ -11,13 +11,14 @@ interface PieceLayerProps {
   onSwap: (code: string) => void
   saved: string[]
   onToggleSaved: (code: string) => void
+  onAsk: (drop: Drop) => void
   onClose: () => void
   /** Avisa qué pieza está fuera del tubo. */
   onAway: (code: string | null) => void
 }
 
 /** Mantiene el visor en pantalla mientras la prenda regresa a su gancho. */
-export function PieceLayer({ piece, order, onSwap, saved, onToggleSaved, onClose, onAway }: PieceLayerProps) {
+export function PieceLayer({ piece, order, onSwap, saved, onToggleSaved, onAsk, onClose, onAway }: PieceLayerProps) {
   const [open, setOpen] = useState(piece)
   if (piece && piece !== open) setOpen(piece)
 
@@ -37,6 +38,7 @@ export function PieceLayer({ piece, order, onSwap, saved, onToggleSaved, onClose
       onSwap={onSwap}
       saved={saved.includes(open.code)}
       onToggleSaved={() => onToggleSaved(open.code)}
+      onAsk={() => onAsk(open)}
       onClose={onClose}
       onClosed={() => setOpen(null)}
     />

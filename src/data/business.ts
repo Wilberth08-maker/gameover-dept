@@ -12,7 +12,14 @@ export interface Offer {
   name: string
   detail?: string
   price: number
+  /** El precio es dato interno: la interfaz no lo muestra. */
+  hidePrice?: boolean
   demo?: boolean
+}
+
+export interface Service extends Offer {
+  /** Cómo se pide en el mensaje: "¿tienes espacio para…?" */
+  ask: string
 }
 
 export const DROP_CODE = 'GO-2026-VOL.01'
@@ -32,11 +39,11 @@ export const BARBERS: Barber[] = [
   { id: 'wil', name: 'WIL', player: 'PLAYER 02', phone: '9831913905' },
 ]
 
-export const SERVICES: Offer[] = [
-  { id: 'corte', name: 'Corte de cabello', price: 200 },
-  { id: 'corte-barba', name: 'Corte + Barba', price: 300, demo: true },
-  { id: 'barba', name: 'Arreglo de barba', price: 130, demo: true },
-  { id: 'ceja', name: 'Ceja / Detalle', price: 60, demo: true },
+export const SERVICES: Service[] = [
+  { id: 'corte', name: 'Corte de cabello', ask: 'un corte de cabello', price: 200, hidePrice: true },
+  { id: 'corte-barba', name: 'Corte + Barba', ask: 'corte y barba', price: 300, demo: true },
+  { id: 'barba', name: 'Arreglo de barba', ask: 'un arreglo de barba', price: 130, demo: true },
+  { id: 'ceja', name: 'Ceja / Detalle', ask: 'un detalle de ceja', price: 60, demo: true },
 ]
 
 export const FRAGRANCES: Offer[] = [

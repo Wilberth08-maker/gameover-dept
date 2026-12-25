@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
-import { X } from 'lucide-react'
+import { MessageCircle, X } from 'lucide-react'
 import { money, stockLabel } from '../components/drops/catalog'
 import { Hook } from '../components/drops/Garment'
 import { Rail } from '../components/drops/Rail'
 import { Tattoo, Warehouse } from '../components/drops/Warehouse'
 import { SMILEY } from '../components/three/flash'
 import { DROPS } from '../data/drops'
+import type { Drop } from '../lib/mergeDrops'
 
 interface SavedViewProps {
   saved: string[]
@@ -13,12 +14,14 @@ interface SavedViewProps {
   away: string | null
   onOpen: (code: string) => void
   onRemove: (code: string) => void
+  /** Abre el ticket con estas piezas. */
+  onAsk: (drops: Drop[]) => void
   onDrops: () => void
   onOrder: (codes: string[]) => void
 }
 
 /** Lo guardado en este teléfono: su propio tubo y la lista. */
-export function SavedView({ saved, sound, away, onOpen, onRemove, onDrops, onOrder }: SavedViewProps) {
+export function SavedView({ saved, sound, away, onOpen, onRemove, onAsk, onDrops, onOrder }: SavedViewProps) {
   const drops = saved.flatMap((code) => DROPS.find((drop) => drop.code === code) ?? [])
   const codes = drops.map((drop) => drop.code).join()
   useEffect(() => onOrder(codes ? codes.split(',') : []), [codes, onOrder])
@@ -56,13 +59,18 @@ export function SavedView({ saved, sound, away, onOpen, onRemove, onDrops, onOrd
             <button type="button" onClick={() => onOpen(drop.code)} className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left">
               <img src={drop.frontImage!.src} width={drop.frontImage!.width} height={drop.frontImage!.height} alt="" loading="lazy" className="h-16 w-12 shrink-0 object-contain" />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{drop.name}</span>
+                <span className="line-clamp-2 text-sm leading-5 font-semibold">{drop.name}</span>
                 <span className="block text-xs leading-5 text-ash">
                   <span className="text-neon">{drop.size}</span> · {money(drop.price)} · {stockLabel(drop)}
                 </span>
               </span>
             </button>
-            <button type="button" onClick={() => onRemove(drop.code)} aria-label={`Quitar ${drop.name}`} className="-mr-3 grid size-11 shrink-0 place-items-center text-ash">
+            {drop.status === 'disponible' && (
+              <button type="button" onClick={() => onAsk([drop])} aria-label={`Pedir ${drop.name}`} className="h-11 shrink-0 rounded-lg border border-white/30 px-2.5 text-xs font-bold">
+                PEDIR
+              </button>
+            )}
+            <button type="button" onClick={() => onRemove(drop.code)} aria-label={`Quitar ${drop.name}`} className="-mr-3 -ml-2 grid size-11 shrink-0 place-items-center text-ash">
               <X size={18} aria-hidden />
             </button>
           </li>
@@ -74,6 +82,12 @@ export function SavedView({ saved, sound, away, onOpen, onRemove, onDrops, onOrd
         </span>
         <span>{money(alive.reduce((sum, drop) => sum + drop.price, 0))} MXN</span>
       </p>
+      {alive.length > 0 && (
+        <button type="button" onClick={() => onAsk(alive)} className="mt-4 flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-neon text-sm font-bold text-obsidian active:scale-[0.98]">
+          <MessageCircle size={18} aria-hidden /> {alive.length === 1 ? 'PEDIR POR WHATSAPP' : `PEDIR LAS ${alive.length} JUNTAS`}
+        </button>
+      )}
+      {alive.length < drops.length && <p className="mt-3 text-[11px] leading-4 text-ash">Las vendidas y apartadas no entran en el pedido.</p>}
       </div>
     </Warehouse>
   )

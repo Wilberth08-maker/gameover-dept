@@ -302,3 +302,89 @@ w-mark {
 .viewer::backdrop {
   background: transparent;
 }
+
+/* BARBER: carteles pegados al muro */
+.barber-light {
+  background:
+    radial-gradient(38rem 30rem at 60% 15rem, rgba(57, 255, 20, 0.13), transparent 75%),
+    linear-gradient(#09090b 1rem, rgba(9, 9, 11, 0.6) 13rem, rgba(9, 9, 11, 0.62) 60%, rgba(9, 9, 11, 0.88));
+}
+/* Alto a la medida: título, día y botones caben en el primer pantallazo, arriba del Dock */
+.posters {
+  height: clamp(9.5rem, calc(100dvh - 27.4rem), 24rem);
+}
+@media (min-width: 1024px) {
+  .posters {
+    height: clamp(22rem, calc(100dvh - 15rem), 36rem);
+  }
+}
+.poster {
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.75));
+}
+.poster-sheet {
+  position: relative;
+  background: linear-gradient(#d9d5ca, #c4c0b4);
+}
+/* Trama de impresión: además disimula que las fotos son chicas */
+.halftone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #000 28%, transparent 33%) 0 0 / 3.4px 3.4px;
+  opacity: 0.24;
+}
+/* Dobleces del papel y engrudo */
+.poster-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(97deg, transparent 30%, rgba(0, 0, 0, 0.2) 30.5%, rgba(255, 255, 255, 0.17) 31.4%, transparent 34%),
+    linear-gradient(4deg, transparent 57%, rgba(0, 0, 0, 0.2) 57.4%, rgba(255, 255, 255, 0.2) 58%, transparent 60%),
+    linear-gradient(168deg, transparent 78%, rgba(0, 0, 0, 0.14) 78.5%, rgba(255, 255, 255, 0.13) 79%, transparent 82%),
+    linear-gradient(transparent 65%, rgba(0, 0, 0, 0.28));
+}
+
+/* Ticket del pedido */
+.ticket-layer {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(9, 9, 11, 0.97);
+  color: var(--color-bone);
+  overflow: hidden;
+  animation: fade-in 0.2s;
+}
+.ticket-layer::backdrop {
+  background: transparent;
+}
+.receipt {
+  padding: 1.1rem 1rem 1.5rem;
+  background: linear-gradient(#8e8b82, #d9d5c9 0.9rem);
+  /* Orilla de sierra abajo */
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 8.5px) no-repeat,
+    conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom left / 18px 9px repeat-x;
+  animation: print 0.75s steps(9);
+}
+@keyframes print {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .receipt,
+  .ticket-layer {
+    animation: none;
+  }
+}

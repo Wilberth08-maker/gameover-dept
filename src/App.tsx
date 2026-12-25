@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Preloader } from './components/brand/Preloader'
 import { PieceLayer } from './components/drops/PieceLayer'
+import { Ticket } from './components/order/Ticket'
 import { ShutterFlash } from './components/fx/ShutterFlash'
 import type { FilmState } from './components/hero/film'
 import { FilmGate } from './components/hero/FilmGate'
 import { HudDock } from './components/hud/HudDock'
 import { TopBar } from './components/hud/TopBar'
+import { useOrder } from './hooks/useOrder'
 import { useSaved } from './hooks/useSaved'
 import { useSwipeViews } from './hooks/useSwipeViews'
 import { useView, VIEWS, type View } from './hooks/useView'
@@ -16,8 +18,8 @@ import { audioContext, playShutter } from './lib/shutter'
 import { hasWebGL } from './lib/webgl'
 import { readStore, writeStore } from './lib/storage'
 import { DROPS } from './data/drops'
+import { BarberView } from './views/BarberView'
 import { DropsView } from './views/DropsView'
-import { PlaceholderView } from './views/PlaceholderView'
 import { SavedView } from './views/SavedView'
 import { StudioView } from './views/StudioView'
 
@@ -36,6 +38,7 @@ export default function App() {
   const { saved, toggle: toggleSaved } = useSaved()
   /** Prenda descolgada: su gancho queda vacío en el rack. */
   const [away, setAway] = useState<string | null>(null)
+  const { order: ticket, open: openTicket, close: closeTicket } = useOrder()
   const listing = view === 'drops' || view === 'saved'
   const piece = (listing && DROPS.find((drop) => drop.code === item)) || null
 
@@ -115,7 +118,7 @@ export default function App() {
     go(next, code)
   }
 
-  useSwipeViews(view, !loading && !filming && !piece, select)
+  useSwipeViews(view, !loading && !filming && !piece && !ticket, select)
 
   const openPiece = (code: string) => {
     if (sound) playUnhook()
@@ -151,7 +154,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div inert={loading} className="dock-clearance mx-auto flex min-h-dvh max-w-xl flex-col">
         <div inert={filming} className={`relative z-10 transition-opacity duration-500 ${filming ? 'opacity-0' : 'opacity-100'}`}>
-          <TopBar sound={sound} onToggleSound={toggleSound} wide={listing} />
+          <TopBar sound={sound} onToggleSound={toggleSound} wide={view !== 'studio'} />
         </div>
         <motion.main
           key={view}
@@ -163,15 +166,16 @@ export default function App() {
           {view === 'studio' && (
             <StudioView film={film} onFilmStart={onFilmStart} onFilmEnd={endFilm} sound={sound} onDrops={(code) => select('drops', code)} onShutter={shutter} />
           )}
-          {view === 'barber' && <PlaceholderView title="Barber" text="Muy pronto: agenda tu corte con Manuel o Wil." />}
+          {view === 'barber' && <BarberView onOrder={(offer) => openTicket({ offer })} />}
           {view === 'drops' && <DropsView sound={sound} away={away} onOpen={openPiece} onOrder={onOrder} />}
-          {view === 'saved' && <SavedView saved={saved} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onDrops={() => select('drops')} onOrder={onOrder} />}
+          {view === 'saved' && <SavedView saved={saved} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onAsk={(drops) => openTicket({ drops })} onDrops={() => select('drops')} onOrder={onOrder} />}
         </motion.main>
         <div inert={filming} className={`transition-opacity duration-500 ${filming ? 'opacity-0' : 'opacity-100'}`}>
           <HudDock view={view} savedCount={saved.length} onSelect={(next) => select(next)} />
         </div>
       </div>
-      {!loading && <PieceLayer piece={piece} order={order} onSwap={swapPiece} saved={saved} onToggleSaved={toggleSaved} onClose={closeItem} onAway={onAway} />}
+      {!loading && <PieceLayer piece={piece} order={order} onSwap={swapPiece} saved={saved} onToggleSaved={toggleSaved} onAsk={(drop) => openTicket({ drops: [drop] })} onClose={closeItem} onAway={onAway} />}
+      {ticket && <Ticket order={ticket} onClose={closeTicket} />}
       <AnimatePresence>{!loading && film === 'gate' && <FilmGate key="gate" onStart={playFilm} />}</AnimatePresence>
       {film === 'playing' && (
         <button

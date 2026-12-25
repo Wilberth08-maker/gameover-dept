@@ -17,7 +17,7 @@ Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la int
 - [x] **Fase 2** — Extracción del catálogo PDF, Dock deslizable y panel local del catálogo
 - [x] **Fase 3** — Escena 3D del Hero (`STUDIO`)
 - [x] **Fase 4** — Rack interactivo (`DROP // ARCHIVE`), visor y `SAVED`
-- [ ] **Fase 5** — Barbería, perfumería, guardados y WhatsApp
+- [x] **Fase 5** — Barbería, perfumería, guardados y WhatsApp
 - [ ] **Fase 6** — Auditoría móvil, SEO, despliegue y `ADMIN_DROPS.md`
 - [ ] **Fase 7** — Panel en línea para el propietario con Supabase
 
@@ -66,6 +66,11 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Defectos de recorte por corregir | Recomendado como tanda aparte, con contorno manual como `CAM-021`. Tela translúcida: `CAM-003 004 006 020 029 032 033 034 035 036 038 040 042 046`, `CDP-008`, `HOD-004 005 006`, `PSD-003 004 005 008`, `PAN-009 010`. Restos del fondo o del tripié: `CAM-014 035 044`, `CDP-003 005 007`, `HOD-003 014 016`, `PAN-007` | Pendiente |
 | Marcar el cuello en el panel | Botón para marcar el borde del cuello con unos toques al subir una foto: borra maniquí y gancho con el mismo método `neck` de `scripts/cutout.py`. Mientras no exista, volver a recortar o cambiar una foto desde el panel pierde su limpieza de cuello | Confirmado, falta hacerlo (después de la limpieza del catálogo) |
 | Marcar pinzas en el panel | Extender ese botón a pantalones y shorts: tocar la cintura, las dos pinzas, las puntas de la varilla y el ganchito, con vista previa. Usa el método `clips`. Mientras no exista, un pantalón subido o vuelto a recortar desde el panel sale con el bloque negro a la vista | Propuesto, el usuario preguntó si se puede; falta que confirme |
+| Vista `BARBER` | Carteles B&N rotos pegados al concreto; el grande se turna entre Manuel y Wil en cada visita. Abajo, servicios pintados y repisas de perfumes y productos (nada se desliza de lado). **Descartado:** dos espejos (repite la portada) y pantalla partida (estira las fotos) | Confirmado, hecho en Fase 5 |
+| Pedido | Ticket impreso para una prenda, un producto o todo `SAVED`. Vendidas y apartadas no entran | Confirmado, hecho en Fase 5 |
+| Citas | La web **pregunta** si hay espacio (servicio + `HOY` / `MAÑANA` / `CUANDO HAYA`), nunca da la cita por hecha: tienen muchas y no es seguro. No mostrar horarios libres ni decir "cita agendada" | Confirmado, hecho en Fase 5 |
+| Corte junto con el pedido | Casilla del ticket que agrega al mensaje la pregunta por un corte | Confirmado, hecho en Fase 5 |
+| Enlace corto | `/p/CAM-017`, con vista previa en WhatsApp. `?item=CAM-017` también abre la prenda | Confirmado, hecho en Fase 5 |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
@@ -168,16 +173,16 @@ Cada imagen: `{ src, width, height, cropped }`; `cropped` = la foto corta la pre
 **Stack:** React + Vite + Tailwind CSS · three, @react-three/fiber, @react-three/drei · framer-motion · lucide-react · Vercel.
 
 ```
-api/                  función serverless para vista previa (Fase 5)
 public/drops/         prendas en WebP
 panel/                panel local del catálogo (no se publica)
-scripts/              extracción, recorte y validación del catálogo
+scripts/              extracción, recorte, validación y enlaces cortos
 src/
   components/brand/   logo GO, sellos, preloader
   components/hud/     HUD Dock
   components/three/   escena, materiales, luces
   components/drops/   rack, prenda, visor
-  components/barber/  tarifas, tarjetas de Manuel y Wil
+  components/barber/  carteles, repisas y rótulo MUESTRA
+  components/order/   ticket del pedido
   views/              Studio, Barber, Drops, Saved
   data/               drops.json, services, barbers
   lib/                whatsapp, storage
@@ -209,10 +214,9 @@ src/
 **Implementado en la Fase 1**
 - `npm run dev` (puerto 5173, visible en la red Wi-Fi para probar en el celular) y `npm run build` (revisa tipos y compila).
 - Tailwind v4: los tokens viven en `@theme` dentro de `src/index.css`; no hay `tailwind.config`.
-- `useView`: la vista vive en el hash (`#drops`), así "atrás" en Android navega. `?item=` queda libre para la Fase 5.
+- `useView`: la vista vive en el hash (`#drops`), así "atrás" en Android navega. `?item=` y `/p/` se convierten en `#drops/…` al cargar.
 - `useSwipeViews`: el gesto entre secciones. Usa eventos táctiles porque el navegador cancela los de puntero al desplazar un tubo. No actúa en `dialog`, `nav`, `input`, ni a 24 px de las orillas (gesto "atrás" del teléfono). Una zona nueva con gesto propio se agrega a `OWN_GESTURE`; las listas que se deslizan de lado se detectan solas. Probado con toques simulados: **falta un teléfono real**.
 - `ShutterFlash`: máximo un destello cada 900 ms y ninguno con `prefers-reduced-motion`.
-- `PlaceholderView` es temporal (solo queda en `BARBER`).
 - Cuidado: `useEffect(() => window.scrollTo(...))` rompe la app en Chrome reciente (devuelve una promesa). Usar llaves.
 
 **Implementado en la Fase 2**
@@ -274,6 +278,15 @@ src/
 - `src/firma/w-mark.ts`: firma reutilizable, un solo archivo sin dependencias. Los colores se cambian con variables CSS.
 - Medido en la laptop a 375x700 y 1x: 59 a 60 FPS en el tubo y en la página. **Falta probar en un teléfono real y en el navegador de Instagram.**
 
+**Implementado en la Fase 5**
+- `BarberView` + `components/barber/`. El alto de los carteles (`.posters` en `index.css`) se ajusta para que día y botones quepan sobre el Dock. La trama de impresión disimula que las fotos son chicas. Los envases son dibujos de muestra (`LOOK` en `Products.tsx`).
+- Mensajes: todos en `src/lib/whatsapp.ts` (`haircutUrl` portada, `askUrl` cita, `orderUrl` pedido). "Hoy" y "mañana" llevan la fecha escrita. Con más de 10 prendas se omiten los enlaces para no alargar el mensaje.
+- `Ticket` es un `<dialog>` que también se abre encima del visor; `useOrder` le da su entrada en el historial: "atrás" cierra primero el ticket.
+- `hidePrice` en `business.ts` oculta el precio del corte.
+- Enlace corto: `scripts/share_pages.ts` crea al compilar una página por prenda (`dist/p/CAM-017.html`; `cleanUrls` en `vercel.json` quita el `.html`) con sus `og:` y una imagen JPG con precio, talla y sello. Se hizo con páginas estáticas y no con una función en `api/`: cumple lo mismo, no puede fallar en vivo y se prueba en local. En la Fase 7, cuando el estado cambie sin commits, sí hará falta servidor para que la vista previa no quede atrasada.
+- La imagen necesita el dominio completo: lo toma de `SITE_URL` o de `VERCEL_PROJECT_PRODUCTION_URL`. Las imágenes se guardan en `node_modules/.cache/share`; al cambiar su diseño hay que subir `DESIGN`. No poner `feTurbulence` por imagen: tardaba 1.5 s en cada una.
+- **Falta probar:** vista previa real en WhatsApp (requiere publicar), teléfono real y navegador de Instagram.
+
 ## 9. Alcance de cada fase
 
 **Fase 1.** Inicializar proyecto y dependencias (incluye `@types/three`). Tokens, fuentes, logo SVG, preloader y Dock. Sugerir 2 mejoras de navegación táctil.
@@ -290,7 +303,7 @@ src/
 
 **Fase 5.** Vista `BARBER`. Modal Manuel/Wil con mensaje prellenado (código, prenda, talla, precio y link `?item=CAM-017`), individual o desde `SAVED`. Vista previa al compartir: WhatsApp no ejecuta JavaScript, así que las etiquetas `og:` deben venir en el HTML del servidor, no solo la imagen. Sugerir 2 mejoras de conversión.
 
-**Fase 6.** Auditoría en el WebView de Instagram, estados vacíos, metadatos, `vercel.json` y `ADMIN_DROPS.md` (precios, vendidos/apartados, nuevo PDF). Mejoras post-lanzamiento.
+**Fase 6.** Auditoría en el WebView de Instagram, estados vacíos, metadatos, completar `vercel.json` (que un `/p/` de una prenda retirada abra la web y no un 404), `SITE_URL` y `ADMIN_DROPS.md` (precios, vendidos/apartados, nuevo PDF). Mejoras post-lanzamiento.
 
 **Fase 7.** Página privada con cuenta para Manuel y Wil: marcar vendido o apartado desde el celular y que la web cambie sin commits. Reutilizar los componentes de `panel/`. La venta se cierra en WhatsApp, así que siempre la marca una persona.
 
