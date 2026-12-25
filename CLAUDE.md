@@ -41,15 +41,27 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Mejoras de la Fase 3 | Reflejo que sigue al dedo · prendas reales en el cristal · calidad automática | Confirmado, hecho en Fase 3 |
 | Prenda del cristal | Muestra código y precio; al tocarla abre esa pieza | Confirmado, hecho en Fase 3 |
 | Sonido del viaje | Apagado del CRT y zumbido de neón, solo con el sonido activado | Confirmado, hecho en Fase 3 |
-| Color de la escena | Concreto aparente gris neutro, negros profundos y neón. **Sin azul:** el usuario lo rechazó | Hecho, por validar |
+| Color de la escena | Concreto aparente gris neutro, negros profundos y neón. **Sin azul:** el usuario lo rechazó | Confirmado |
 | Entrada al estudio | No entra sola: se perderían las prendas del cristal. Se entra tocando el espejo | Confirmado |
-| Apertura de la portada | Primer plano de la estrella, enciende el neón, los grafitis se pintan solos y arranca el 3, 2, 1 | Hecho, por validar |
-| Grafitis | Rosa neón apagado, verde y hueso. El rosa `#FF3D99` se usa SOLO en grafitis, nunca en la interfaz | Pedido por el usuario, por validar |
+| Apertura de la portada | Película de 6.8 s a pantalla completa: neón que intenta encender, cámara que recorre el grafiti mientras se pinta, cae la estrella GO y entran los botones | Confirmado (falta que el usuario juzgue el sonido) |
+| `PRESS START` | Un toque enciende la película con sonido (el navegador lo exige). Sin toque arranca sola y muda a los 6 s. Hay `SALTAR` | Confirmado |
+| Precio del corte | No se muestra en la portada, el estudio, WhatsApp ni los metadatos: ya tienen clientela | Confirmado |
+| Espejo en computadora | Más ancho (1.80 m) y más alto: título y botones van en una sola franja (desde 1024 px) para cederle espacio. No pasa por debajo de las letras: taparía tijeras y prendas. Al salir una prenda, el texto se apaga y ella llena el cristal | Confirmado |
+| Grafitis | Collage desordenado de tatuajes tipo flash: tamaños muy distintos, encimados, cortados en la orilla o detrás del espejo. **Rechazado por el usuario:** letras en columna y dibujos alineados del mismo tamaño ("puntos de dominó"). `GAME` / `OVER` acostados solo en computadora y en el estudio. El rosa se usa SOLO en grafitis | Confirmado |
+| Parte baja de la portada | El concreto sigue hasta abajo (le gustó). Título en Anton con pintura gastada, botones neón sólidos y cinta negra para el drop. **Rechazado:** stickers `HOLA, SOY` y título a marcador ("caricatura", "emoji genérico") | Confirmado |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
 
 **El espejo por dentro (Fase 3):** al tocarlo, el CRT se apaga en una línea, la cámara atraviesa el cristal y aparece el estudio de noche: concreto oscuro, flash directo y tubo de luz neón. Al frente, `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL` como fotos B&N colgadas, cada una con AGENDAR; al fondo, el rack con prendas del drop, que lleva a `DROPS`.
+
+### Gustos del usuario (aprendidos en la Fase 3)
+
+- Le gustan las animaciones y lo imponente: **streetwear real**, texturas de calle (concreto, spray, cinta, desgaste), neón y negros profundos.
+- No le gusta: lo serio o de "app genérica", lo pálido, el azul, lo caricaturesco o tipo emoji, los brillos en la pintura, ni los elementos alineados y del mismo tamaño.
+- Composición: un elemento manda y los demás varían mucho de tamaño. Si la textura ya pesa, los botones van limpios y sólidos.
+- Pide opinión honesta: decir qué conviene y por qué, aunque sea "así ya está bien". Se expresa informal; interpretar la intención y mostrar el resultado.
+- Revisar cada cambio en celular **y** en computadora: lo que se ve bien en una puede fallar en la otra.
 
 ## 3. Reglas de trabajo (obligatorias)
 
@@ -89,7 +101,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 - WIL: `9831913905`
 
 **Barbería:**
-- Corte de cabello: **$200 MXN**
+- Corte de cabello: **$200 MXN** (dato interno: no se muestra, ver §2)
 - Lo demás (Corte + Barba, Barba, Ceja, perfumes, productos capilares) es **INVENTADO** y lleva `demo: true` en `src/data/business.ts`.
 - La interfaz debe rotular cada dato `demo` como muestra. **No publicar (Fase 6) mientras quede algún `demo: true`.**
 - Perfumes y productos llevan botón para pedir o apartar por WhatsApp.
@@ -197,7 +209,7 @@ src/
 - Vite no recarga al cambiar los datos (para no interrumpir el panel): refrescar la web para ver los cambios.
 
 **Implementado en la Fase 3**
-- `StudioView` es la portada completa en HTML. La escena se carga en diferido encima (273 kB gzip); sin WebGL queda el logo y se agenda igual.
+- `StudioView` es la portada completa en HTML. La escena se carga en diferido encima (278 kB gzip); sin WebGL queda el logo y se agenda igual.
 - `src/components/hero/framing.ts` calcula el encuadre a partir del espacio libre entre la barra y los botones. Lo usan la cámara **y** las zonas táctiles: mover algo ahí mueve ambos. Las medidas del espejo, fotos y rack están en ese archivo.
 - `rig.t` es la línea de tiempo del viaje (0 = espejo, `TRAVEL` = estudio). Todo se calcula desde ahí; volver es la misma animación al revés.
 - Concreto y luz se **hornean** una vez en texturas (`glsl.ts` + `useBaked`): casi no hay costo por cuadro. No agregar luces en tiempo real.
@@ -208,8 +220,11 @@ src/
 - Las prendas del cristal y del rack salen de `DROPS`: 7 camisas, deportivas o hoodies disponibles, sin recorte y de 560 px o más. Cambian en cada visita. El cristal cuenta 3, 2, 1 y revela una durante 3.4 s, en orden de catálogo; se repite cada 6.1 s (`BEAT` y `SHOW` en `Mirror.tsx`).
 - `#drops/CAM-017` abre esa pieza. `PiecePreview` es temporal: el visor de la Fase 4 lo sustituye.
 - El contraste se ajusta en `grade()` y el concreto en `concrete()` y `seams()`, en `glsl.ts`. Referencia del usuario: concreto aparente liso, juntas finas y huecos de cimbra en cuadrícula pareja.
-- Apertura (`rig.intro`, `INTRO` = 3.6 s): corre una vez por carga, no con movimiento reducido, y los botones funcionan desde el inicio. Entrar durante la apertura la adelanta.
-- Grafitis: `graffiti.ts`, dibujos propios trazados por código (nada de imágenes de banco). La textura guarda tinta y momento de cada trazo. En celular solo se ve el muro de x = -1.05 a 1.05.
+- Película: el guion con todos los tiempos está en `src/components/hero/film.ts`; lo comparten luz, spray, cámara (`FilmPath.ts`) y sonido (`filmSound.ts`). Corre una vez por carga, solo en la portada, no con movimiento reducido ni sin WebGL. `App` guarda el estado (`gate`, `playing`, `done`); si la escena no arranca en 7 s se entra directo.
+- Grafitis: `graffiti.ts` (spray, letras, firmas) y `flash.ts` (tatuajes), dibujos propios trazados por código. La fuente Sedgwick Ave Display (OFL, autohospedada) es el token `font-tag`; no usarla en números: el 8 parece `$`. Dos texturas: `ink` (color) y `when` (momento en que se pinta cada píxel). El muro va de y = -2.6 a 3.6 m.
+- `BookButton` es el botón de agendar de la portada y del estudio. El título pintado es `.paint` en `index.css` (brisa, luz verde, desgaste y poros; mate, con medidas en `em`: con más poros parece diamantina y con más brisa parece luz). El tamaño de la prenda en el cristal es `garmentHeight()` en `framing.ts`. `mirrorShot.overlap` indica cuánto espejo tapan los botones en pantallas bajas y oscurece solo esa franja.
+- Cuidado: la película sigue corriendo (`rig.intro`) después de que entran los botones; si se detiene, el cristal queda en una línea blanca.
+- El ancho del espejo sale de `mirrorWidth()` en `framing.ts`; al cambiar de orientación la escena se recrea.
 - Sonidos: `src/lib/studioSound.ts`, con el mismo contexto de audio que el obturador.
 - Enlaces de WhatsApp: usar `src/lib/whatsapp.ts`.
 - La consola muestra `THREE.Clock ... deprecated`: viene de @react-three/fiber, no es nuestro.
@@ -222,10 +237,16 @@ src/
 **Fase 2.** `scripts/extract_catalog.py` (`pymupdf`, `Pillow`, modelo `isnet-general-use`), conservando el gancho metálico. WebP en `public/drops/`, `drops.json` y reporte por categoría que debe cuadrar con §6. Recomendaciones para futuras sesiones de fotos.
 
 **Fase 3.** Escena del espejo (§2), control con un dedo y transición de entrada.
-- Primer pantallazo sin scroll, en este orden: **AGENDAR CORTE ($200 MXN)** con botones directos a Manuel y Wil como acción principal; **VER DROP 2026** como acceso secundario, con el badge `● LIVE DROP // GO-2026-VOL.01`, el contador `LIVES` y el lema del drop.
+- Primer pantallazo sin scroll, en este orden: **AGENDAR CORTE** con botones directos a Manuel y Wil como acción principal; **VER DROP 2026** como acceso secundario, con el badge `● LIVE DROP // GO-2026-VOL.01`, el contador `LIVES` y el lema del drop.
 - Espejo: logo GO en relieve, tijeras de barbero grabadas, CRT sutil y brillo neón. Al entrar, lo primero son las tarjetas B&N `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL`, sin barras de estadísticas; el rack queda al fondo.
 - Mejoras confirmadas: reflejo en el cromo que sigue al dedo; prendas disponibles que aparecen por instantes en el cristal (desde `DROPS`, sin quitar protagonismo a la barbería); calidad que baja sola si caen los FPS.
 - Sugerir 2 mejoras extra al cerrar.
+
+**Antes de escribir la Fase 4, tener en cuenta:**
+- La categoría `pans-shorts` (8 piezas) no tiene filtro en la lista de abajo: preguntar si va en uno propio o repartida.
+- 41 piezas no tienen foto de espalda y 40 salen cortadas por abajo (`cropped`): el visor y el rack deben resolverlo sin simular nada.
+- Sustituye a `PiecePreview` y al `PlaceholderView` de `DROPS` y `SAVED`. Conservar el enlace `#drops/CAM-017`, que ya usa el cristal del espejo.
+- `DROPS` se carga al tocar el Dock: no debe abrir un segundo `<Canvas>` a la vez que la portada, ni repetir la película al volver.
 
 **Fase 4.** Filtros (`TODOS`, `CAMISAS`, `DEPORTIVO`, `HOODIES`, `PANTALONES`, `SHORTS`) + ocultar vendidos. Tubo metálico, péndulo según velocidad del swipe. Visor con giro de 180° (`FRENTE / ESPALDA`), datos, sello y guardar en `localStorage` con contador en el Dock. Sugerir 2 o 3 mejoras.
 

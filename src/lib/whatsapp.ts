@@ -5,10 +5,10 @@ export function whatsappUrl(phone: string, message: string) {
   return `https://wa.me/52${phone}?text=${encodeURIComponent(message)}`
 }
 
-export function haircutUrl(barber: Barber, price: number) {
+export function haircutUrl(barber: Barber) {
   const name = barber.name[0] + barber.name.slice(1).toLowerCase()
   return whatsappUrl(
     barber.phone,
-    `Hola ${name}, quiero agendar un corte de cabello ($${price} MXN) en GAME OVER DEPT. ¿Qué horario tienes disponible?`,
+    `Hola ${name}, quiero agendar un corte de cabello en GAME OVER DEPT. ¿Qué horario tienes disponible?`,
   )
 }

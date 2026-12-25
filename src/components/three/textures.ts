@@ -67,14 +67,16 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
 const MONO = (px: number) => `700 ${px}px "JetBrains Mono Variable", monospace`
 const ANTON = (px: number) => `400 ${px}px Anton, Impact, sans-serif`
 
-export function screenTexture() {
-  const [element, ctx] = canvas(640, 1027)
+export function screenTexture(aspect: number) {
+  const width = Math.round(1027 * aspect)
+  const wide = width > 700
+  const [element, ctx] = canvas(width, 1027)
   ctx.fillStyle = '#000'
-  ctx.fillRect(0, 0, 640, 1027)
+  ctx.fillRect(0, 0, width, 1027)
   ctx.textAlign = 'center'
   ctx.fillStyle = '#f4f4f5'
-  fitText(ctx, 'CONTINUE?', 320, 366, 540, ANTON)
-  fitText(ctx, 'TAP TO ENTER STUDIO', 320, 444, 536, MONO)
+  fitText(ctx, 'CONTINUE?', width / 2, 366, wide ? 640 : 540, ANTON)
+  fitText(ctx, 'TAP TO ENTER STUDIO', width / 2, 444, wide ? 600 : 536, MONO)
   return new CanvasTexture(element)
 }
 

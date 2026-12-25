@@ -1,4 +1,5 @@
 import { MeshStandardMaterial, ShaderMaterial, type Texture } from 'three'
+import type { Graffiti } from './graffiti'
 import { PAINTED_FRAGMENT, UV_VERTEX } from './glsl'
 
 /** Cromo pulido con una franja de luz diagonal que sigue al dedo (`sheen`, en metros). */
@@ -22,7 +23,7 @@ export function chromeMaterial(sheen: { value: number }, roughness = 0.13, color
 }
 
 export interface Paint {
-  graffiti: Texture
+  graffiti: Graffiti
   /** Avance del spray, de 0 a 1. */
   progress: { value: number }
 }
@@ -31,7 +32,7 @@ export interface Paint {
 export function bakedMaterial(map: Texture, light: { value: number }, paint?: Paint) {
   if (paint) {
     return new ShaderMaterial({
-      uniforms: { map: { value: map }, uGraffiti: { value: paint.graffiti }, uPaint: paint.progress, uLight: light },
+      uniforms: { map: { value: map }, uInk: { value: paint.graffiti.ink }, uWhen: { value: paint.graffiti.when }, uPaint: paint.progress, uLight: light },
       vertexShader: UV_VERTEX,
       fragmentShader: PAINTED_FRAGMENT,
     })

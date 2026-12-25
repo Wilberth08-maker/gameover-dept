@@ -2,10 +2,13 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import { MathUtils, type PerspectiveCamera } from 'three'
+import { FILM, filmLight } from '../hero/film'
 import { FOV, PHOTO, type MirrorShot, type Shot } from '../hero/framing'
+import { FilmPath } from './FilmPath'
 import { AutoQuality, maxDpr } from './AutoQuality'
 import { Mirror } from './Mirror'
-import { between, createRig, ease, INTRO, markIntroPlayed, RigContext, TRAVEL, useRig } from './rig'
+import { loadTagFont } from './graffiti'
+import { between, createRig, ease, RigContext, TRAVEL, useRig } from './rig'
 import { Room } from './Room'
 import { usePieces } from './textures'
 
@@ -13,8 +16,12 @@ export type Place = 'mirror' | 'travel' | 'room'
 
 interface StudioCanvasProps {
   inside: boolean
-  /** La apertura espera a que se retire el preloader. */
+  /** La película espera al toque de PRESS START. */
   started: boolean
+  /** Sin película: ya se vio, se saltó o hay movimiento reducido. */
+  skip: boolean
+  onFilmStart: () => void
+  onFilmEnd: () => void
   mirrorShot: MirrorShot
   roomShot: Shot
   pointer: RefObject<{ x: number; at: number }>
@@ -30,25 +37,31 @@ interface StudioCanvasProps {
 const IDLE_SWEEP = 6.5
 
 /** Avanza la línea de tiempo, mueve la cámara y la luz. Debe montarse antes que el resto. */
-function Director({ inside, started, mirrorShot, roomShot, pointer, reduced, onPlace }: Omit<StudioCanvasProps, 'onReady' | 'onFail' | 'onPiece'>) {
+function Director({ inside, started, skip, onFilmStart, onFilmEnd, mirrorShot, roomShot, pointer, reduced, onPlace }: Omit<StudioCanvasProps, 'onReady' | 'onFail' | 'onPiece'>) {
   const rig = useRig()
   const place = useRef<Place | null>(null)
 
-  useFrame(({ camera, scene }, delta) => {
+  const path = useMemo(() => new FilmPath(), [])
+
+  useFrame(({ camera, scene, size }, delta) => {
     const dt = Math.min(delta, 0.05)
     rig.time += dt
 
-    if (rig.intro < INTRO) {
-      // Si ya quieren entrar, la apertura se adelanta
-      if (started) rig.intro += inside ? dt * 6 : dt
-      if (rig.intro >= INTRO) markIntroPlayed()
+    if (rig.intro < FILM.end) {
+      if (skip && rig.intro < FILM.ui) rig.intro = FILM.end
+      else if (started || rig.intro > 0) {
+        // Sigue hasta el final aunque los botones ya hayan entrado
+        if (rig.intro === 0) onFilmStart()
+        const before = rig.intro
+        // Reloj real, para no separarse del sonido
+        rig.intro += Math.min(delta, 0.2)
+        if (before < FILM.ui && rig.intro >= FILM.ui) onFilmEnd()
+      }
     } else rig.show += dt
     const i = rig.intro
-    // Dos parpadeos suaves de tubo y enciende: menos de tres por segundo
-    rig.light.value = Math.min(0.05 + 0.6 * between(i, 0.3, 0.38) - 0.5 * between(i, 0.46, 0.56) + 0.85 * between(i, 0.85, 1.15), 1)
-    rig.paint.value = between(i, 1.05, 3.3)
-    scene.environmentIntensity = 0.3 + 0.7 * rig.light.value
-    const pull = 1 - ease(between(i, 0.7, 3.3))
+    rig.light.value = i < FILM.end ? filmLight(i) : 1
+    rig.paint.value = between(i, ...FILM.paint)
+    scene.environmentIntensity = 0.05 + 0.95 * Math.min(rig.light.value, 1.3)
 
     const goal = inside ? TRAVEL : 0
     if (reduced) rig.t = goal
@@ -67,7 +80,7 @@ function Director({ inside, started, mirrorShot, roomShot, pointer, reduced, onP
     if (!reduced) {
       rig.x = MathUtils.damp(rig.x, touching ? pointer.current.x : 0, touching ? 9 : 2, dt)
       // En la apertura la luz cruza la estrella justo al encender
-      const sweep = i < INTRO ? between(i, 0.7, 2.2) * 3 - 1.4 : ((rig.show % IDLE_SWEEP) / IDLE_SWEEP) * 5 - 1.6
+      const sweep = i < FILM.end ? between(i, FILM.slam, FILM.end) * 3 - 1.4 : ((rig.show % IDLE_SWEEP) / IDLE_SWEEP) * 5 - 1.6
       if (touching) rig.sheen.value = MathUtils.damp(rig.sheen.value, pointer.current.x * 0.85, 14, dt)
       else rig.sheen.value = sweep
     }
@@ -77,10 +90,11 @@ function Director({ inside, started, mirrorShot, roomShot, pointer, reduced, onP
     const sway = reduced ? 0 : Math.sin(rig.time * 0.45) * 0.025
     camera.position.set(
       (rig.x * 0.13 + sway) * (1 - Math.sin(s * Math.PI)),
-      MathUtils.lerp(MathUtils.lerp(mirrorShot.y, mirrorShot.close.y, pull), roomShot.y, s),
-      MathUtils.lerp(MathUtils.lerp(mirrorShot.distance, mirrorShot.close.distance, pull), PHOTO.z + roomShot.distance, s),
+      MathUtils.lerp(mirrorShot.y, roomShot.y, s),
+      MathUtils.lerp(mirrorShot.distance, PHOTO.z + roomShot.distance, s),
     )
     camera.rotation.set(0, camera.position.x * 0.14, 0)
+    if (i < FILM.end) path.apply(camera, i, size.width / size.height, mirrorShot)
   })
   return null
 }
@@ -128,7 +142,7 @@ function Scene({ onReady, onFail, onDpr, onPiece, ...director }: StudioCanvasPro
       <color attach="background" args={['#09090b']} />
       <Director {...director} />
       <Reflections />
-      <Mirror pieces={pieces} reduced={director.reduced} onPiece={onPiece} />
+      <Mirror width={director.mirrorShot.width} pieces={pieces} reduced={director.reduced} onPiece={onPiece} />
       <Room pieces={pieces} reduced={director.reduced} />
       <AutoQuality onDpr={onDpr} />
       <Lifecycle onReady={onReady} onFail={onFail} onSettled={() => setSettled(true)} />
@@ -136,13 +150,16 @@ function Scene({ onReady, onFail, onDpr, onPiece, ...director }: StudioCanvasPro
   )
 }
 
+// La firma del grafiti se dibuja una sola vez: la fuente debe estar lista antes
+export const prepare = () => Promise.race([loadTagFont(), new Promise((resolve) => setTimeout(resolve, 2500))])
+
 export default function StudioCanvas(props: StudioCanvasProps) {
   const host = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(true)
   const [dpr, setDpr] = useState(maxDpr)
   // Solo importa el valor inicial: después manda la línea de tiempo
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const rig = useMemo(() => createRig(props.inside, props.reduced), [])
+  const rig = useMemo(() => createRig(props.inside, !props.skip), [])
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))

@@ -1,21 +1,15 @@
 import { createContext, useContext, useEffect, useMemo } from 'react'
+import { FILM } from '../hero/film'
 
 /** Duración del viaje en segundos: apagado del CRT, dolly y llegada. */
 export const TRAVEL = 2.1
-
-/** Apertura en segundos: neón, spray y cámara que se aleja. Corre una vez por visita. */
-export const INTRO = 3.6
-let introPlayed = false
-export const markIntroPlayed = () => {
-  introPlayed = true
-}
 
 /** Estado por cuadro compartido por la escena. Se lee en useFrame, no provoca renders. */
 export interface Rig {
   /** Línea de tiempo del viaje: 0 en el espejo, TRAVEL dentro del estudio. */
   t: number
   time: number
-  /** Avance de la apertura, de 0 a INTRO. */
+  /** Avance de la apertura, de 0 a FILM.end. */
   intro: number
   /** Segundos desde que terminó la apertura: marca el 3, 2, 1. */
   show: number
@@ -30,10 +24,10 @@ export interface Rig {
   fx: { value: number }
 }
 
-export const createRig = (inside: boolean, reduced: boolean): Rig => ({
+export const createRig = (inside: boolean, film: boolean): Rig => ({
   t: inside ? TRAVEL : 0,
   time: 0,
-  intro: inside || reduced || introPlayed ? INTRO : 0,
+  intro: film ? 0 : FILM.end,
   show: 0,
   light: { value: 1 },
   paint: { value: 1 },

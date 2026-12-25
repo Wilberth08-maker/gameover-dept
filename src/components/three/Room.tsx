@@ -8,7 +8,7 @@ import { BARBERS } from '../../data/business'
 import { PHOTO, RACK } from '../hero/framing'
 import { Baked } from './Baked'
 import { BACK_WALL, ROOM_FLOOR, SIDE_WALL } from './glsl'
-import { BACK_PIECES, graffitiTexture } from './graffiti'
+import { backGraffiti } from './graffiti'
 import { chromeMaterial } from './materials'
 import { useResources, useRig } from './rig'
 import { printTexture, type Piece } from './textures'
@@ -128,19 +128,23 @@ export function Room({ pieces, reduced }: { pieces: Piece[]; reduced: boolean })
   const group = useRef<Group>(null)
   const { gl, scene, camera } = useThree()
   const prints = usePrints()
-  const r = useResources(() => ({
+  const r = useResources(() => {
+    const graffiti = backGraffiti()
+    return {
     chrome: chromeMaterial(rig.sheen, 0.2),
     steel: chromeMaterial(rig.sheen, 0.3, '#6f7178'),
-    graffiti: graffitiTexture(BACK_PIECES, [HALF * 2, HEIGHT], 1024),
+    ink: graffiti.ink,
+    when: graffiti.when,
     tube: new MeshBasicMaterial({ color: '#b6ff9e', toneMapped: false }),
-  }))
+    }
+  })
 
-  const paint = useMemo(() => ({ graffiti: r.graffiti, progress: { value: 1 } }), [r])
+  const paint = useMemo(() => ({ graffiti: r, progress: { value: 1 } }), [r])
 
   // Compila y sube texturas mientras se ve el espejo, para que el viaje no dé tirones
   useEffect(() => {
     if (prints.length === 0) return
-    for (const texture of [r.graffiti, ...prints, ...pieces.map((piece) => piece.texture)]) gl.initTexture(texture)
+    for (const texture of [r.ink, r.when, ...prints, ...pieces.map((piece) => piece.texture)]) gl.initTexture(texture)
     const visible = group.current!.visible
     group.current!.visible = true
     gl.compile(scene, camera)

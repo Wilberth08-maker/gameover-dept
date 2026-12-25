@@ -7,6 +7,7 @@ import { HeroPanel } from '../components/hero/HeroPanel'
 import { RoomPanel } from '../components/hero/RoomPanel'
 import { SceneBoundary } from '../components/hero/SceneBoundary'
 import { frameMirror, frameRoom, glassPiece } from '../components/hero/framing'
+import type { FilmState } from '../components/hero/film'
 import type { Place } from '../components/three/StudioCanvas'
 import { ADDRESS, MAPS_URL } from '../data/business'
 import { DROPS } from '../data/drops'
@@ -14,15 +15,20 @@ import { useMirrorRoom } from '../hooks/useMirrorRoom'
 import { playCrtOff, startNeonHum } from '../lib/studioSound'
 import { hasWebGL } from '../lib/webgl'
 
-const StudioCanvas = lazy(() => import('../components/three/StudioCanvas'))
+const StudioCanvas = lazy(async () => {
+  const scene = await import('../components/three/StudioCanvas')
+  await scene.prepare()
+  return scene
+})
 
 /** Más recorrido que esto es un gesto sobre el cromo, no un toque. */
 const TAP_SLOP_PX = 10
 const MAX_RETRIES = 2
 
 interface StudioViewProps {
-  /** Falso mientras se ve el preloader. */
-  started: boolean
+  film: FilmState
+  onFilmStart: () => void
+  onFilmEnd: () => void
   sound: boolean
   /** Abre el drop, o una pieza concreta. */
   onDrops: (code?: string) => void
@@ -30,7 +36,7 @@ interface StudioViewProps {
 }
 
 /** Portada. Todo lo que se toca es HTML: sin WebGL queda el logo y se puede agendar igual. */
-export function StudioView({ started, sound, onDrops, onShutter }: StudioViewProps) {
+export function StudioView({ film, onFilmStart, onFilmEnd, sound, onDrops, onShutter }: StudioViewProps) {
   const reduced = useReducedMotion() ?? false
   const { inside, enter, leave } = useMirrorRoom()
   const [attempt, setAttempt] = useState(0)
@@ -72,7 +78,8 @@ export function StudioView({ started, sound, onDrops, onShutter }: StudioViewPro
 
   const live = !failed && ready
   const inRoom = live && inside && place === 'room'
-  const atMirror = !live || (!inside && place === 'mirror')
+  const filming = film !== 'done' && !failed
+  const atMirror = !filming && (!live || (!inside && place === 'mirror'))
 
   // El foco sigue a la escena: el control que se tocó deja de estar disponible
   const focusedPlace = useRef<Place>(inside ? 'room' : 'mirror')
@@ -94,7 +101,7 @@ export function StudioView({ started, sound, onDrops, onShutter }: StudioViewPro
   }, [inside, leave])
 
   const piece = atMirror ? DROPS.find((drop) => drop.code === pieceCode) : undefined
-  const pieceBox = glassPiece(mirrorShot.hit, size.hero - 6)
+  const pieceBox = glassPiece(mirrorShot, size.hero - 6)
 
   // Obturador al llegar al estudio, junto con el destello
   const arrived = useRef(inRoom)
@@ -121,12 +128,13 @@ export function StudioView({ started, sound, onDrops, onShutter }: StudioViewPro
 
   // Al ir a WhatsApp el teléfono puede retirar WebGL: se reintenta al volver antes de usar el respaldo
   const onFail = useCallback(() => {
+    onFilmEnd()
     setReady(false)
     setPieceCode(null)
     const retry = () => setAttempt((n) => n + 1)
     if (!document.hidden) return retry()
     document.addEventListener('visibilitychange', retry, { once: true })
-  }, [])
+  }, [onFilmEnd])
   const onReady = useCallback(() => setReady(true), [])
 
   const track = (event: PointerEvent) => {
@@ -160,7 +168,11 @@ export function StudioView({ started, sound, onDrops, onShutter }: StudioViewPro
                 >
                   <StudioCanvas
                     inside={inside}
-                    started={started && ready}
+                    key={mirrorShot.width}
+                    started={film === 'playing' && ready}
+                    skip={film === 'done'}
+                    onFilmStart={onFilmStart}
+                    onFilmEnd={onFilmEnd}
                     mirrorShot={mirrorShot}
                     roomShot={roomShot}
                     pointer={pointer}
@@ -175,7 +187,7 @@ export function StudioView({ started, sound, onDrops, onShutter }: StudioViewPro
             </SceneBoundary>
           )}
 
-          {!live && (
+          {!live && !filming && (
             <div
               className="absolute inset-x-0 grid place-items-center px-5"
               style={{ top: size.top, height: Math.max(size.hero - size.top - 16, 0) }}
@@ -186,10 +198,16 @@ export function StudioView({ started, sound, onDrops, onShutter }: StudioViewPro
 
           {/* Funde la escena con los botones y el Dock */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 transition-[height] duration-700"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 transition-[height,opacity] duration-700 ${filming ? 'opacity-0' : 'opacity-100'}`}
             style={{
               height: inside && !failed ? size.h - size.room + 6 : size.h - size.hero + 48,
-              background: 'linear-gradient(to top, var(--color-obsidian) calc(100% - 56px), transparent)',
+              // En la portada se ve el muro; solo se oscurece donde el espejo queda detrás del título
+              background:
+                inside || failed
+                  ? 'linear-gradient(to top, var(--color-obsidian) calc(100% - 56px), transparent)'
+                  : mirrorShot.overlap > 0
+                    ? `linear-gradient(to bottom, transparent, var(--color-obsidian) 44px, var(--color-obsidian) ${40 + mirrorShot.overlap}px, rgb(9 9 11 / .35) ${100 + mirrorShot.overlap}px)`
+                    : 'linear-gradient(to bottom, transparent, rgb(9 9 11 / .35) 60px)',
             }}
             aria-hidden
           />
@@ -257,7 +275,7 @@ export function StudioView({ started, sound, onDrops, onShutter }: StudioViewPro
           <div
             ref={heroRef}
             inert={!atMirror}
-            className={`hero-panel absolute inset-x-0 mx-auto max-w-xl px-5 transition-opacity duration-300 ${atMirror ? 'opacity-100' : 'opacity-0'}`}
+            className={`hero-panel absolute inset-x-0 mx-auto max-w-xl px-5 lg:max-w-5xl transition-opacity duration-300 ${atMirror ? 'opacity-100' : 'opacity-0'}`}
           >
             <HeroPanel onDrops={() => onDrops()} />
           </div>

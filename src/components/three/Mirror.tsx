@@ -1,20 +1,23 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, MeshBasicMaterial, MeshStandardMaterial, Path, Shape, ShapeGeometry, ShaderMaterial, Vector2, type Group } from 'three'
-import { GLASS, MIRROR } from '../hero/framing'
+import { AdditiveBlending, MeshBasicMaterial, MeshStandardMaterial, Path, Shape, ShapeGeometry, ShaderMaterial, Vector2, type Group, type Mesh } from 'three'
+import { FILM } from '../hero/film'
+import { garmentHeight, GLASS, graffitiColumn, MIRROR } from '../hero/framing'
 import { Baked } from './Baked'
-import { FRONT_FLOOR, FRONT_WALL, GLASS_FRAGMENT, HALO_FRAGMENT, UV_VERTEX } from './glsl'
-import { FRONT_PIECES, graffitiTexture } from './graffiti'
+import { frontWall, GLASS_FRAGMENT, HALO_FRAGMENT, UV_VERTEX } from './glsl'
+import { frontGraffiti } from './graffiti'
 import { chromeMaterial } from './materials'
-import { between, INTRO, useResources, useRig } from './rig'
+import { between, useResources, useRig } from './rig'
 import { bevelled, ring, roundedRect, starGeometry } from './shapes'
 import { digitsTexture, scissorsTexture, screenTexture, type Piece } from './textures'
 
-const WALL = { width: 5, height: 3.6 }
+/** El muro sigue por debajo del espejo: es el fondo de los stickers. */
+const WALL = { width: 5, bottom: -2.6, height: 6.2 }
 const CENTER = MIRROR.base + MIRROR.height / 2
 const GLASS_R = 0.05
-const NEON_W = GLASS.width + 0.062
 const NEON_H = GLASS.height + 0.062
+const STAR_Y = MIRROR.height / 2 - 0.045
+const STAR_Z = 0.125
 /** Cuenta 3, 2, 1 (BEAT segundos por número) y revela la siguiente prenda durante SHOW segundos. */
 const BEAT = 0.9
 const COUNT = BEAT * 3
@@ -22,30 +25,37 @@ const SHOW = 3.4
 const CYCLE = COUNT + SHOW
 
 /** Muro con el hueco del espejo: al apagarse el cristal se ve el estudio de verdad. */
-function wallGeometry() {
+function wallGeometry(glassWidth: number) {
   const shape = new Shape()
-  shape.moveTo(-WALL.width / 2, 0)
-  shape.lineTo(WALL.width / 2, 0)
-  shape.lineTo(WALL.width / 2, WALL.height)
-  shape.lineTo(-WALL.width / 2, WALL.height)
-  shape.holes.push(roundedRect(new Path(), GLASS.width + 0.04, GLASS.height + 0.04, GLASS_R, GLASS.y))
+  shape.moveTo(-WALL.width / 2, WALL.bottom)
+  shape.lineTo(WALL.width / 2, WALL.bottom)
+  shape.lineTo(WALL.width / 2, WALL.bottom + WALL.height)
+  shape.lineTo(-WALL.width / 2, WALL.bottom + WALL.height)
+  shape.holes.push(roundedRect(new Path(), glassWidth + 0.04, GLASS.height + 0.04, GLASS_R, GLASS.y))
   const geometry = new ShapeGeometry(shape)
   const { position, uv } = geometry.attributes
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / WALL.width + 0.5, position.getY(i) / WALL.height)
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / WALL.width + 0.5, (position.getY(i) - WALL.bottom) / WALL.height)
   return geometry
 }
 
-export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced: boolean; onPiece: (code: string | null) => void }) {
+export function Mirror({ width, pieces, reduced, onPiece }: { width: number; pieces: Piece[]; reduced: boolean; onPiece: (code: string | null) => void }) {
   const rig = useRig()
   const group = useRef<Group>(null)
+  const star = useRef<Mesh>(null)
   const shown = useRef<string | null>(null)
   const glassCy = GLASS.y - CENTER
+  const glassWidth = width - MIRROR.side * 2
+  const neonWidth = glassWidth + 0.062
+  const wall = useMemo(() => frontWall((width / 2).toFixed(3)), [width])
 
   const r = useResources(() => {
     const glassUniforms = {
-      uText: { value: screenTexture() },
+      uText: { value: screenTexture(glassWidth / GLASS.height) },
       uPiece: { value: null },
       uCollapse: { value: new Vector2(1, 1) },
+      uAspect: { value: glassWidth / GLASS.height },
+      uGarment: { value: garmentHeight(width) },
+      uDim: { value: width > 1.5 ? 1 : 0 },
       uTime: { value: 0 },
       uSheen: { value: -1 },
       uDigits: { value: digitsTexture() },
@@ -57,28 +67,30 @@ export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced:
       uBlink: { value: 1 },
       uFx: rig.fx,
     }
+    const graffiti = frontGraffiti(graffitiColumn(width), width > 1.5)
     return {
-      wall: wallGeometry(),
-      graffiti: graffitiTexture(FRONT_PIECES, [WALL.width, WALL.height], 1536),
+      wall: wallGeometry(glassWidth),
+      ink: graffiti.ink,
+      when: graffiti.when,
       body: ring(
-        { w: MIRROR.width, h: MIRROR.height, r: 0.08 },
-        { w: GLASS.width + 0.075, h: GLASS.height + 0.075, r: GLASS_R + 0.03, cy: glassCy },
+        { w: width, h: MIRROR.height, r: 0.08 },
+        { w: glassWidth + 0.075, h: GLASS.height + 0.075, r: GLASS_R + 0.03, cy: glassCy },
         0.075,
         0.02,
       ),
       edge: ring(
-        { w: MIRROR.width + 0.03, h: MIRROR.height + 0.03, r: 0.085 },
-        { w: MIRROR.width - 0.06, h: MIRROR.height - 0.06, r: 0.06 },
+        { w: width + 0.03, h: MIRROR.height + 0.03, r: 0.085 },
+        { w: width - 0.06, h: MIRROR.height - 0.06, r: 0.06 },
         0.022,
         0.007,
       ),
       lip: ring(
-        { w: GLASS.width + 0.044, h: GLASS.height + 0.044, r: GLASS_R + 0.012 },
-        { w: GLASS.width - 0.006, h: GLASS.height - 0.006, r: GLASS_R - 0.008 },
+        { w: glassWidth + 0.044, h: GLASS.height + 0.044, r: GLASS_R + 0.012 },
+        { w: glassWidth - 0.006, h: GLASS.height - 0.006, r: GLASS_R - 0.008 },
         0.05,
         0.009,
       ),
-      neon: ring({ w: NEON_W + 0.007, h: NEON_H + 0.007, r: GLASS_R + 0.026 }, { w: NEON_W - 0.007, h: NEON_H - 0.007, r: GLASS_R + 0.016 }, 0.004, 0.003),
+      neon: ring({ w: neonWidth + 0.007, h: NEON_H + 0.007, r: GLASS_R + 0.026 }, { w: neonWidth - 0.007, h: NEON_H - 0.007, r: GLASS_R + 0.016 }, 0.004, 0.003),
       star: starGeometry(),
       plate: bevelled(roundedRect(new Shape(), 0.6, 0.15, 0.035), { depth: 0.006, bevelSize: 0.006, bevelThickness: 0.006 }),
       chrome: chromeMaterial(rig.sheen),
@@ -91,8 +103,8 @@ export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced:
       glass: new ShaderMaterial({ uniforms: glassUniforms, vertexShader: UV_VERTEX, fragmentShader: GLASS_FRAGMENT, transparent: true }),
       halo: new ShaderMaterial({
         uniforms: {
-          uSize: { value: new Vector2(1.9, 2.5) },
-          uHalf: { value: new Vector2(NEON_W / 2, NEON_H / 2) },
+          uSize: { value: new Vector2(width + 0.74, 2.5) },
+          uHalf: { value: new Vector2(neonWidth / 2, NEON_H / 2) },
           uPower: { value: 1 },
         },
         vertexShader: UV_VERTEX,
@@ -104,17 +116,23 @@ export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced:
     }
   })
 
-  const paint = useMemo(() => ({ graffiti: r.graffiti, progress: rig.paint }), [r, rig])
+  const paint = useMemo(() => ({ graffiti: r, progress: rig.paint }), [r, rig])
   const halo = useMemo(() => ({ y: glassCy, z: 0.115 }), [glassCy])
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     // El espejo deja de existir cuando la cámara ya lo atravesó
     group.current!.visible = rig.t < 1.75
     if (!group.current!.visible) return
+    // La estrella sale de la cámara girando y se clava en el marco
+    const flight = between(rig.intro, FILM.throw, FILM.slam)
+    const left = 1 - flight ** 3
+    star.current!.visible = flight > 0
+    star.current!.position.set(camera.position.x * left, STAR_Y + (camera.position.y - CENTER - STAR_Y) * left, STAR_Z + (camera.position.z - 0.5) * left)
+    star.current!.rotation.set(left * 1.2, 0, left * Math.PI * 1.5)
     const u = r.glass.uniforms
     const { time, show } = rig
     // En la apertura el CRT se enciende: el mismo apagado, al revés
-    const t = rig.intro < INTRO ? Math.max(rig.t, 0.44 * (1 - between(rig.intro, 2.7, 3.3))) : rig.t
+    const t = rig.intro < FILM.end ? Math.max(rig.t, 0.44 * (1 - between(rig.intro, ...FILM.screen))) : rig.t
     r.tube.color.setRGB(0.04, 1, 0.007).multiplyScalar(rig.light.value)
 
     u.uCollapse.value.set(1 - between(t, 0.26, 0.46) ** 2 * 0.996, 1 - (1 - (1 - between(t, 0, 0.26)) ** 3) * 0.994)
@@ -147,20 +165,19 @@ export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced:
 
   return (
     <group ref={group}>
-      <Baked fragment={FRONT_WALL} resolution={[1536, 1106]} geometry={r.wall} light={rig.light} paint={paint} />
-      <Baked fragment={FRONT_FLOOR} resolution={[768, 614]} size={[5, 4]} light={rig.light} rotation-x={-Math.PI / 2} position={[0, 0, 2]} />
+      <Baked fragment={wall} resolution={[1280, 1588]} geometry={r.wall} light={rig.light} paint={paint} />
       <group position={[0, CENTER, 0]}>
         <mesh geometry={r.edge} material={r.chrome} />
         <mesh geometry={r.body} material={r.black} position-z={0.012} />
         <mesh geometry={r.neon} material={r.tube} position={[0, glassCy, 0.082]} />
         <mesh geometry={r.lip} material={r.chrome} position={[0, glassCy, 0.035]} />
         <mesh material={r.glass} position={[0, glassCy, 0.05]} renderOrder={2}>
-          <planeGeometry args={[GLASS.width, GLASS.height]} />
+          <planeGeometry args={[glassWidth, GLASS.height]} />
         </mesh>
         <mesh material={r.halo} position={[0, halo.y, halo.z]} renderOrder={3}>
-          <planeGeometry args={[1.9, 2.5]} />
+          <planeGeometry args={[width + 0.74, 2.5]} />
         </mesh>
-        <mesh geometry={r.star} material={r.chrome} position={[0, MIRROR.height / 2 - 0.045, 0.125]} scale={0.84} />
+        <mesh ref={star} geometry={r.star} material={r.chrome} position={[0, STAR_Y, STAR_Z]} scale={0.84} />
         <group position={[0, -MIRROR.height / 2 + 0.102, 0.122]}>
           <mesh geometry={r.plate} material={r.brushed} />
           <mesh position-z={0.0195}>

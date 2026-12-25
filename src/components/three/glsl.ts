@@ -68,26 +68,21 @@ varying vec2 vUv;
 const frag = (body: string) => `${NOISE}\nvoid main() {\n${body}\n}`
 
 /** Muro del espejo: x de -2.5 a 2.5, y de 0 a 3.6. */
-export const FRONT_WALL = frag(/* glsl */ `
-  vec2 p = vec2(vUv.x * 5.0 - 2.5, vUv.y * 3.6);
+export const frontWall = (half: string) => frag(/* glsl */ `
+  vec2 p = vec2(vUv.x * 5.0 - 2.5, vUv.y * 6.2 - 2.6);
   float c = concrete(p) * seams(p + vec2(0.1, 0.0));
-  float d = max(boxDistance(p - vec2(0.0, 0.98), vec2(0.58, 0.93), 0.09), 0.0);
+  float d = max(boxDistance(p - vec2(0.0, 0.98), vec2(${half}, 0.93), 0.09), 0.0);
   float halo = 0.60 * exp(-d * 8.0) + 0.16 * exp(-d * 2.6);
   vec2 k = p - vec2(-0.8, 1.6);
   float key = (0.62 * exp(-dot(k, k) * 0.38) + 0.14) * (1.0 - 0.72 * smoothstep(1.85, 2.35, p.y));
-  float shadow = 1.0 - 0.5 * exp(-max(boxDistance(p - vec2(0.05, 0.93), vec2(0.58, 0.93), 0.09), 0.0) * 16.0);
+  /* Segunda luz: el muro sigue vivo detras de los stickers */
+  vec2 k2 = p - vec2(0.5, -1.0);
+  key += 0.34 * exp(-dot(k2, k2) * 0.5);
+  /* Relleno para las orillas en computadora */
+  key += 0.16 * smoothstep(1.2, 1.9, abs(p.x)) * exp(-(p.y - 1.4) * (p.y - 1.4) * 0.6);
+  float shadow = 1.0 - 0.5 * exp(-max(boxDistance(p - vec2(0.05, 0.93), vec2(${half}, 0.93), 0.09), 0.0) * 16.0);
   vec3 col = BG + c * (NEON * halo + FLASH * key * shadow);
-  col = mix(BG, col, 1.0 - smoothstep(1.3, 2.45, abs(p.x)));
-  gl_FragColor = vec4(grade(col), 1.0);`)
-
-/** Piso frente al espejo: x de -2.5 a 2.5, z de 0 a 4 (uv.y = 1 junto al muro). */
-export const FRONT_FLOOR = frag(/* glsl */ `
-  vec2 p = vec2(vUv.x * 5.0 - 2.5, (1.0 - vUv.y) * 4.0);
-  float c = concrete(p * 1.3 + 9.0);
-  float spill = exp(-p.y * 1.7) * exp(-p.x * p.x * 1.6);
-  float wet = 0.6 + 0.8 * smoothstep(0.45, 0.62, fbm(p * 1.6 + 5.0));
-  vec3 col = BG + c * wet * (NEON * 0.6 * spill + FLASH * 0.12 * exp(-dot(p, p) * 0.3));
-  col = mix(BG, col, 1.0 - smoothstep(1.3, 2.4, abs(p.x)));
+  col = mix(BG, col, 1.0 - smoothstep(${half} + 1.1, 2.48, abs(p.x)));
   gl_FragColor = vec4(grade(col), 1.0);`)
 
 /** Fondo del estudio: x de -2.8 a 2.8, y de 0 a 3.9. Destello directo y tubo de neón. */
@@ -126,18 +121,22 @@ export const SIDE_WALL = frag(/* glsl */ `
 /** Muro horneado con grafiti encima: la pintura toma la luz del concreto y aparece trazo por trazo. */
 export const PAINTED_FRAGMENT = /* glsl */ `
 uniform sampler2D map;
-uniform sampler2D uGraffiti;
+uniform sampler2D uInk;
+uniform sampler2D uWhen;
 uniform float uPaint, uLight;
 varying vec2 vUv;
 void main() {
   vec3 wall = texture2D(map, vUv).rgb;
-  vec3 g = texture2D(uGraffiti, vUv).rgb;
-  float cover = max(g.r, g.g);
-  float both = min(g.r, g.g) / max(cover, 0.001);
-  vec3 ink = mix(g.r > g.g ? vec3(1.0, 0.24, 0.60) : vec3(0.42, 1.0, 0.30), vec3(0.93, 0.92, 0.88), smoothstep(0.4, 0.9, both));
-  float light = dot(wall, vec3(0.36, 0.30, 0.34));
-  float shown = smoothstep(g.b - 0.02, g.b + 0.02, uPaint * 1.05 - 0.02);
-  vec3 col = mix(wall, ink * (0.30 + light * 1.15), smoothstep(0.02, 0.8, cover) * shown * 0.88);
+  vec4 ink = texture2D(uInk, vUv);
+  float when = texture2D(uWhen, vUv).r;
+  /* El frente del spray avanza con grano, no con un corte limpio */
+  vec2 cell = floor(vUv * vec2(1900.0, 2350.0));
+  float grit = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+  float shown = smoothstep(0.0, 0.05, uPaint * 1.12 - when - grit * 0.06);
+  float light = 0.34 + dot(wall, vec3(0.36, 0.30, 0.34)) * 1.0;
+  /* La textura del concreto asoma a traves de la pintura */
+  float cover = ink.a * shown * 0.94;
+  vec3 col = wall * (1.0 - cover) + ink.rgb * shown * 0.94 * light;
   gl_FragColor = vec4(col * uLight, 1.0);
 }`
 
@@ -147,10 +146,9 @@ uniform sampler2D uText;
 uniform sampler2D uDigits;
 uniform sampler2D uPiece;
 uniform vec2 uCollapse;
-uniform float uTime, uSheen, uDigit, uPop, uPieceMix, uPieceAspect, uAlpha, uFx, uBlink;
+uniform float uAspect, uGarment, uDim, uTime, uSheen, uDigit, uPop, uPieceMix, uPieceAspect, uAlpha, uFx, uBlink;
 varying vec2 vUv;
 
-const float ASPECT = 0.6234;
 
 float inside(vec2 p) {
   vec2 s = step(vec2(0.0), p) * step(p, vec2(1.0));
@@ -168,13 +166,15 @@ vec3 screen(vec2 uv) {
   text *= mix(1.0, uBlink, tap);
 
   /* Cuenta 3, 2, 1: cada numero entra grande y se asienta */
-  vec2 z = (uv - vec2(0.5, 0.30)) / (vec2(0.62, 0.4562) * (1.0 + 0.35 * uPop)) + 0.5;
+  vec2 z = (uv - vec2(0.5, 0.30)) / (vec2(0.3865 / uAspect, 0.4562) * (1.0 + 0.35 * uPop)) + 0.5;
   if (inside(z) > 0.5) {
     text += texture2D(uDigits, vec2((uDigit - 1.0 + z.x) / 3.0, z.y)).rgb * (1.0 - uPieceMix) * (1.0 - uPop) * 0.85;
   }
   /* Y revela una prenda del drop en el mismo lugar */
   float jump = (step(0.5, fract(uv.y * 9.0 + uTime * 3.0)) - 0.5) * 0.05 * (1.0 - uPieceMix) * uFx;
-  vec2 g = vec2((uv.x - 0.5 + jump) * ASPECT / (0.39 * uPieceAspect), (uv.y - 0.33) / 0.39) + 0.5;
+  vec2 g = vec2((uv.x - 0.5 + jump) * uAspect / (uGarment * uPieceAspect), (uv.y - 0.12 - uGarment * 0.5) / uGarment) + 0.5;
+  /* En el espejo ancho el texto se apaga y la prenda llena el cristal */
+  text *= 1.0 - uDim * uPieceMix;
   if (uPieceMix > 0.0 && inside(g) > 0.5) {
     vec4 piece = texture2D(uPiece, g);
     vec3 lit = pow(piece.rgb, vec3(0.4545)) * 0.98;
@@ -189,7 +189,7 @@ void main() {
   float closing = 1.0 - uCollapse.y;
 
   /* Espejo a oscuras: horizonte tenue y vetas de luz */
-  float diag = vUv.x * ASPECT + vUv.y * 0.42;
+  float diag = vUv.x * uAspect + vUv.y * 0.42;
   vec3 col = mix(vec3(0.008, 0.009, 0.013), vec3(0.040, 0.041, 0.045), smoothstep(0.1, 1.0, vUv.y));
   col += 0.030 * smoothstep(0.02, 0.0, abs(diag - 0.62) - 0.05) + 0.018 * smoothstep(0.02, 0.0, abs(diag - 0.78) - 0.016);
 
@@ -205,7 +205,7 @@ void main() {
   float glow = pow(closing, 4.0) * uCollapse.x;
   col += vec3(0.5, 0.9, 0.55) * glow * exp(-abs(c.y) * 26.0) * smoothstep(0.5 * uCollapse.x + 0.05, 0.0, abs(c.x)) * 0.7;
 
-  vec2 e = min(vUv, 1.0 - vUv) * vec2(ASPECT, 1.0);
+  vec2 e = min(vUv, 1.0 - vUv) * vec2(uAspect, 1.0);
   col *= 0.45 + 0.55 * smoothstep(0.0, 0.09, min(e.x, e.y));
   float band = (diag - uSheen) * 7.0;
   col += vec3(0.80, 0.88, 1.0) * 0.16 * exp(-band * band);
