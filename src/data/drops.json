@@ -1,0 +1,1997 @@
+[
+  {
+    "id": "cam-001",
+    "code": "CAM-001",
+    "category": "camisas",
+    "name": "NEGRA CHROME HEARTS",
+    "size": "L",
+    "price": 550,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/CAM-001-frente.webp",
+      "width": 359,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-001-espalda.webp",
+      "width": 358,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-002",
+    "code": "CAM-002",
+    "category": "camisas",
+    "name": "BEIGE SELECTIV",
+    "size": "UNITALLA",
+    "price": 450,
+    "stock": 2,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-002-frente.webp",
+      "width": 399,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-002-espalda.webp",
+      "width": 399,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-003",
+    "code": "CAM-003",
+    "category": "camisas",
+    "name": "NEGRA SELECTIV",
+    "size": "UNITALLA",
+    "price": 450,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/CAM-003-frente.webp",
+      "width": 446,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-003-espalda.webp",
+      "width": 394,
+      "height": 643,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-004",
+    "code": "CAM-004",
+    "category": "camisas",
+    "name": "NEGRA ALL SAINTS",
+    "size": "L",
+    "price": 450,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/CAM-004-frente.webp",
+      "width": 300,
+      "height": 517,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-005",
+    "code": "CAM-005",
+    "category": "camisas",
+    "name": "ARENA ESSENTIAL",
+    "size": "UNITALLA",
+    "price": 480,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-005-frente.webp",
+      "width": 353,
+      "height": 561,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-005-espalda.webp",
+      "width": 300,
+      "height": 576,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-006",
+    "code": "CAM-006",
+    "category": "camisas",
+    "name": "VERDE ESSENTIAL",
+    "size": "UNITALLA",
+    "price": 480,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-006-frente.webp",
+      "width": 424,
+      "height": 562,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-006-espalda.webp",
+      "width": 471,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-007",
+    "code": "CAM-007",
+    "category": "camisas",
+    "name": "NEGRA ESSENTIAL",
+    "size": "UNITALLA",
+    "price": 480,
+    "stock": 2,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-007-frente.webp",
+      "width": 416,
+      "height": 634,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-007-espalda.webp",
+      "width": 439,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-008",
+    "code": "CAM-008",
+    "category": "camisas",
+    "name": "NEGRA JORDAN",
+    "size": "M",
+    "price": 400,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-008-frente.webp",
+      "width": 476,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-009",
+    "code": "CAM-009",
+    "category": "camisas",
+    "name": "BEIGE ALL SAINTS",
+    "size": "M",
+    "price": 450,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-009-frente.webp",
+      "width": 337,
+      "height": 372,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-009-espalda.webp",
+      "width": 484,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-010",
+    "code": "CAM-010",
+    "category": "camisas",
+    "name": "MORADA ACID WASH",
+    "size": "XL",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-010-frente.webp",
+      "width": 403,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-010-espalda.webp",
+      "width": 422,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-011",
+    "code": "CAM-011",
+    "category": "camisas",
+    "name": "NEGRA ESSENTIAL LOG SNAKE",
+    "size": "S",
+    "price": 550,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-011-frente.webp",
+      "width": 337,
+      "height": 480,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-011-espalda.webp",
+      "width": 417,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-012",
+    "code": "CAM-012",
+    "category": "camisas",
+    "name": "NEGRA ACID WASH STY",
+    "size": "XL",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-012-frente.webp",
+      "width": 449,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-012-espalda.webp",
+      "width": 452,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-013",
+    "code": "CAM-013",
+    "category": "camisas",
+    "name": "NEGRA ACID WASH STY",
+    "size": "S",
+    "price": 650,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/CAM-013-frente.webp",
+      "width": 449,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-013-espalda.webp",
+      "width": 452,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-014",
+    "code": "CAM-014",
+    "category": "camisas",
+    "name": "SALMÓN MONEY TREES",
+    "size": "M",
+    "price": 650,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/CAM-014-frente.webp",
+      "width": 304,
+      "height": 542,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-014-espalda.webp",
+      "width": 227,
+      "height": 432,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-015",
+    "code": "CAM-015",
+    "category": "camisas",
+    "name": "NEGRA GODLINE",
+    "size": "L",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-015-frente.webp",
+      "width": 370,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-016",
+    "code": "CAM-016",
+    "category": "camisas",
+    "name": "BLANCA GODSPEED",
+    "size": "XL",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-016-frente.webp",
+      "width": 216,
+      "height": 363,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-017",
+    "code": "CAM-017",
+    "category": "camisas",
+    "name": "NEGRA HELLSTAR",
+    "size": "M",
+    "price": 500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-017-frente.webp",
+      "width": 408,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-017-espalda.webp",
+      "width": 419,
+      "height": 629,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-018",
+    "code": "CAM-018",
+    "category": "camisas",
+    "name": "BLANCA NIKE",
+    "size": "L",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-018-frente.webp",
+      "width": 381,
+      "height": 645,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-019",
+    "code": "CAM-019",
+    "category": "camisas",
+    "name": "VAINILLA ALL SAINTS",
+    "size": "M",
+    "price": 600,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-019-frente.webp",
+      "width": 254,
+      "height": 480,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-019-espalda.webp",
+      "width": 394,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-020",
+    "code": "CAM-020",
+    "category": "camisas",
+    "name": "BLANCA ESSENTIAL LOG",
+    "size": "S",
+    "price": 550,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-020-frente.webp",
+      "width": 419,
+      "height": 648,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-020-espalda.webp",
+      "width": 347,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-021",
+    "code": "CAM-021",
+    "category": "camisas",
+    "name": "BLANCA AMIRI",
+    "size": "S",
+    "price": 700,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-021-frente.webp",
+      "width": 403,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-021-espalda.webp",
+      "width": 461,
+      "height": 596,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-022",
+    "code": "CAM-022",
+    "category": "camisas",
+    "name": "NEGRA ANGELES",
+    "size": "S",
+    "price": 500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-022-frente.webp",
+      "width": 415,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-023",
+    "code": "CAM-023",
+    "category": "camisas",
+    "name": "AZUL ACID WASH",
+    "size": "XL",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-023-frente.webp",
+      "width": 404,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-023-espalda.webp",
+      "width": 412,
+      "height": 601,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-024",
+    "code": "CAM-024",
+    "category": "camisas",
+    "name": "AZUL HELLSTAR",
+    "size": "L",
+    "price": 600,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-024-frente.webp",
+      "width": 482,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-024-espalda.webp",
+      "width": 476,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-025",
+    "code": "CAM-025",
+    "category": "camisas",
+    "name": "BLANCA GODSPEED",
+    "size": "L",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-025-frente.webp",
+      "width": 372,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-026",
+    "code": "CAM-026",
+    "category": "camisas",
+    "name": "BLANCA CRUZ",
+    "size": "S",
+    "price": 500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-026-frente.webp",
+      "width": 407,
+      "height": 625,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-027",
+    "code": "CAM-027",
+    "category": "camisas",
+    "name": "NEGRA ESSENTIAL NBA",
+    "size": "M",
+    "price": 550,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-027-frente.webp",
+      "width": 479,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-028",
+    "code": "CAM-028",
+    "category": "camisas",
+    "name": "NEGRA GODSPEED RÁPIDO Y FURIOSO",
+    "size": "L",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-028-frente.webp",
+      "width": 367,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-029",
+    "code": "CAM-029",
+    "category": "camisas",
+    "name": "BLANCA STWD",
+    "size": "L",
+    "price": 500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-029-frente.webp",
+      "width": 344,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-029-espalda.webp",
+      "width": 336,
+      "height": 619,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-030",
+    "code": "CAM-030",
+    "category": "camisas",
+    "name": "NEGRA ESSENTIAL FEAR OF GOD",
+    "size": "L",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-030-frente.webp",
+      "width": 404,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-031",
+    "code": "CAM-031",
+    "category": "camisas",
+    "name": "BLANCA ALL SAINTS",
+    "size": "M",
+    "price": 500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-031-frente.webp",
+      "width": 288,
+      "height": 467,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-031-espalda.webp",
+      "width": 307,
+      "height": 616,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-032",
+    "code": "CAM-032",
+    "category": "camisas",
+    "name": "NEGRA ALL SAINTS CURVA",
+    "size": "M",
+    "price": 700,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-032-frente.webp",
+      "width": 333,
+      "height": 608,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-032-espalda.webp",
+      "width": 245,
+      "height": 480,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-033",
+    "code": "CAM-033",
+    "category": "camisas",
+    "name": "NEGRA ALL SAINTS CURVA",
+    "size": "XL",
+    "price": 700,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-033-frente.webp",
+      "width": 333,
+      "height": 608,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-033-espalda.webp",
+      "width": 245,
+      "height": 480,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-034",
+    "code": "CAM-034",
+    "category": "camisas",
+    "name": "NEGRA BRILLO",
+    "size": "M",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-034-frente.webp",
+      "width": 356,
+      "height": 615,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-035",
+    "code": "CAM-035",
+    "category": "camisas",
+    "name": "NEGRA CHROME HEARTS",
+    "size": "L",
+    "price": 800,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/CAM-035-frente.webp",
+      "width": 527,
+      "height": 580,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-035-espalda.webp",
+      "width": 250,
+      "height": 468,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-036",
+    "code": "CAM-036",
+    "category": "camisas",
+    "name": "NEGRA ALL SAINTS CHINA",
+    "size": "S",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-036-frente.webp",
+      "width": 401,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-036-espalda.webp",
+      "width": 340,
+      "height": 618,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-037",
+    "code": "CAM-037",
+    "category": "camisas",
+    "name": "FULL NEGRA ALL SAINTS CHINA",
+    "size": "M",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-037-frente.webp",
+      "width": 351,
+      "height": 632,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-037-espalda.webp",
+      "width": 324,
+      "height": 580,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-038",
+    "code": "CAM-038",
+    "category": "camisas",
+    "name": "NEGRA TRUE RELIGION",
+    "size": "XL",
+    "price": 750,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-038-frente.webp",
+      "width": 441,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-038-espalda.webp",
+      "width": 408,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-039",
+    "code": "CAM-039",
+    "category": "camisas",
+    "name": "GRIS ACID WASH ALL SAINTS",
+    "size": "XL",
+    "price": 650,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-039-frente.webp",
+      "width": 296,
+      "height": 554,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-039-espalda.webp",
+      "width": 256,
+      "height": 496,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-040",
+    "code": "CAM-040",
+    "category": "camisas",
+    "name": "GRIS ACID WASH AMIRI",
+    "size": "S",
+    "price": 750,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-040-frente.webp",
+      "width": 455,
+      "height": 635,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-040-espalda.webp",
+      "width": 453,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-041",
+    "code": "CAM-041",
+    "category": "camisas",
+    "name": "BLANCA CHROME HEARTS CRUZ",
+    "size": "S",
+    "price": 900,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-041-frente.webp",
+      "width": 291,
+      "height": 516,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-041-espalda.webp",
+      "width": 254,
+      "height": 419,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-042",
+    "code": "CAM-042",
+    "category": "camisas",
+    "name": "NEGRA GODSPEED OJO",
+    "size": "S",
+    "price": 850,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-042-frente.webp",
+      "width": 312,
+      "height": 535,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-042-espalda.webp",
+      "width": 283,
+      "height": 544,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-044",
+    "code": "CAM-044",
+    "category": "camisas",
+    "name": "BONE BASIC",
+    "size": "XL",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-044-frente.webp",
+      "width": 324,
+      "height": 605,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "cam-045",
+    "code": "CAM-045",
+    "category": "camisas",
+    "name": "BLANCA VALLEY DREAMS",
+    "size": "XL",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-045-frente.webp",
+      "width": 249,
+      "height": 467,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-045-espalda.webp",
+      "width": 262,
+      "height": 454,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-046",
+    "code": "CAM-046",
+    "category": "camisas",
+    "name": "NEGRA CHROME HEARTS PLUS",
+    "size": "M",
+    "price": 950,
+    "stock": 4,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-046-frente.webp",
+      "width": 246,
+      "height": 405,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CAM-046-espalda.webp",
+      "width": 263,
+      "height": 503,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-047",
+    "code": "CAM-047",
+    "category": "camisas",
+    "name": "NEGRA CHROME HEARTS PLUS",
+    "size": "L",
+    "price": 950,
+    "stock": 4,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-047-frente.webp",
+      "width": 355,
+      "height": 517,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-047-espalda.webp",
+      "width": 348,
+      "height": 572,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cam-048",
+    "code": "CAM-048",
+    "category": "camisas",
+    "name": "BLANCA HELLSTAR PLUS",
+    "size": "M",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-048-frente.webp",
+      "width": 384,
+      "height": 648,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-048-espalda.webp",
+      "width": 351,
+      "height": 608,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-049",
+    "code": "CAM-049",
+    "category": "camisas",
+    "name": "BLANCA HELLSTAR PLUS",
+    "size": "L",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-049-frente.webp",
+      "width": 384,
+      "height": 648,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-049-espalda.webp",
+      "width": 351,
+      "height": 608,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cam-050",
+    "code": "CAM-050",
+    "category": "camisas",
+    "name": "ALL SAINTS LEOPARDO",
+    "size": "M",
+    "price": 450,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CAM-050-frente.webp",
+      "width": 475,
+      "height": 613,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CAM-050-espalda.webp",
+      "width": 484,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cdp-001",
+    "code": "CDP-001",
+    "category": "deportivo",
+    "name": "CAMISA DEPORTIVA AZUL",
+    "size": "CONSULTAR",
+    "price": 350,
+    "stock": 2,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CDP-001-frente.webp",
+      "width": 358,
+      "height": 620,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CDP-001-espalda.webp",
+      "width": 336,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cdp-002",
+    "code": "CDP-002",
+    "category": "deportivo",
+    "name": "CAMISA DEPORTIVA BLANCA",
+    "size": "CONSULTAR",
+    "price": 350,
+    "stock": 2,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CDP-002-frente.webp",
+      "width": 408,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CDP-002-espalda.webp",
+      "width": 387,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cdp-003",
+    "code": "CDP-003",
+    "category": "deportivo",
+    "name": "CAMISA DEPORTIVA NEGRA",
+    "size": "CONSULTAR",
+    "price": 350,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CDP-003-frente.webp",
+      "width": 305,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CDP-003-espalda.webp",
+      "width": 333,
+      "height": 602,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cdp-004",
+    "code": "CDP-004",
+    "category": "deportivo",
+    "name": "NEGRA YOUNGLA",
+    "size": "M",
+    "price": 400,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CDP-004-frente.webp",
+      "width": 325,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CDP-004-espalda.webp",
+      "width": 353,
+      "height": 600,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cdp-005",
+    "code": "CDP-005",
+    "category": "deportivo",
+    "name": "NEGRA YOUNGLA",
+    "size": "S",
+    "price": 400,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CDP-005-frente.webp",
+      "width": 265,
+      "height": 504,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CDP-005-espalda.webp",
+      "width": 220,
+      "height": 387,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cdp-006",
+    "code": "CDP-006",
+    "category": "deportivo",
+    "name": "BLANCA COMPRESIÓN",
+    "size": "M",
+    "price": 500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CDP-006-frente.webp",
+      "width": 387,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CDP-006-espalda.webp",
+      "width": 384,
+      "height": 557,
+      "cropped": true
+    }
+  },
+  {
+    "id": "cdp-007",
+    "code": "CDP-007",
+    "category": "deportivo",
+    "name": "NEGRA COMPRESIÓN",
+    "size": "M",
+    "price": 500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/CDP-007-frente.webp",
+      "width": 371,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/CDP-007-espalda.webp",
+      "width": 375,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "cdp-008",
+    "code": "CDP-008",
+    "category": "deportivo",
+    "name": "NEGRA SIN MANGAS WOLVES",
+    "size": "L",
+    "price": 450,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/CDP-008-frente.webp",
+      "width": 359,
+      "height": 644,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/CDP-008-espalda.webp",
+      "width": 375,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "hod-001",
+    "code": "HOD-001",
+    "category": "hoodies",
+    "name": "BLANCA ESSENTIAL",
+    "size": "M",
+    "price": 600,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-001-frente.webp",
+      "width": 455,
+      "height": 640,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/HOD-001-espalda.webp",
+      "width": 407,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "hod-002",
+    "code": "HOD-002",
+    "category": "hoodies",
+    "name": "NEGRA ESSENTIAL",
+    "size": "L",
+    "price": 600,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-002-frente.webp",
+      "width": 298,
+      "height": 496,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/HOD-002-espalda.webp",
+      "width": 341,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-003",
+    "code": "HOD-003",
+    "category": "hoodies",
+    "name": "GRIS ADIDAS CHINO",
+    "size": "S",
+    "price": 850,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/HOD-003-frente.webp",
+      "width": 430,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "hod-004",
+    "code": "HOD-004",
+    "category": "hoodies",
+    "name": "GRIS STWD",
+    "size": "L",
+    "price": 600,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-004-frente.webp",
+      "width": 376,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-004-espalda.webp",
+      "width": 406,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-005",
+    "code": "HOD-005",
+    "category": "hoodies",
+    "name": "NEGRA ACID WASH ADIDAS CHINO",
+    "size": "S",
+    "price": 950,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/HOD-005-frente.webp",
+      "width": 399,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "hod-006",
+    "code": "HOD-006",
+    "category": "hoodies",
+    "name": "AZUL ACID WASH ADIDAS CHINO",
+    "size": "S",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-006-frente.webp",
+      "width": 487,
+      "height": 585,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "hod-007",
+    "code": "HOD-007",
+    "category": "hoodies",
+    "name": "CAFÉ PANA ADIDAS CHINO",
+    "size": "M",
+    "price": 1100,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/HOD-007-frente.webp",
+      "width": 375,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "hod-008",
+    "code": "HOD-008",
+    "category": "hoodies",
+    "name": "NEGRA STWD",
+    "size": "M",
+    "price": 600,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/HOD-008-frente.webp",
+      "width": 364,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-008-espalda.webp",
+      "width": 335,
+      "height": 587,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-009",
+    "code": "HOD-009",
+    "category": "hoodies",
+    "name": "CAFÉ STWD",
+    "size": "L",
+    "price": 850,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-009-frente.webp",
+      "width": 334,
+      "height": 567,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/HOD-009-espalda.webp",
+      "width": 338,
+      "height": 649,
+      "cropped": true
+    }
+  },
+  {
+    "id": "hod-010",
+    "code": "HOD-010",
+    "category": "hoodies",
+    "name": "CARAMELO ESSENTIAL",
+    "size": "XL",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-010-frente.webp",
+      "width": 487,
+      "height": 581,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-010-espalda.webp",
+      "width": 487,
+      "height": 597,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-011",
+    "code": "HOD-011",
+    "category": "hoodies",
+    "name": "BLANCA TRUE RELIGION",
+    "size": "M",
+    "price": 850,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-011-frente.webp",
+      "width": 257,
+      "height": 352,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-011-espalda.webp",
+      "width": 354,
+      "height": 560,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-012",
+    "code": "HOD-012",
+    "category": "hoodies",
+    "name": "GRIS TRUE RELIGION",
+    "size": "M",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-012-frente.webp",
+      "width": 361,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-012-espalda.webp",
+      "width": 362,
+      "height": 571,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-013",
+    "code": "HOD-013",
+    "category": "hoodies",
+    "name": "BLANCA FEAR OF GOD ESSENTIAL",
+    "size": "XL",
+    "price": 950,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/HOD-013-frente.webp",
+      "width": 297,
+      "height": 476,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-013-espalda.webp",
+      "width": 487,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-014",
+    "code": "HOD-014",
+    "category": "hoodies",
+    "name": "NEGRA CHROME HEARTS CRUZ BRILLO",
+    "size": "XL",
+    "price": 1800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-014-frente.webp",
+      "width": 364,
+      "height": 618,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-014-espalda.webp",
+      "width": 320,
+      "height": 551,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-015",
+    "code": "HOD-015",
+    "category": "hoodies",
+    "name": "NEGRA CHROME HEARTS RELIEVE",
+    "size": "XL",
+    "price": 2000,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-015-frente.webp",
+      "width": 323,
+      "height": 611,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-015-espalda.webp",
+      "width": 336,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-016",
+    "code": "HOD-016",
+    "category": "hoodies",
+    "name": "GRIS PALM ANGELS",
+    "size": "L",
+    "price": 1750,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-016-frente.webp",
+      "width": 399,
+      "height": 595,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/HOD-016-espalda.webp",
+      "width": 406,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "hod-017",
+    "code": "HOD-017",
+    "category": "hoodies",
+    "name": "GRIS CHROME HEARTS",
+    "size": "XXL",
+    "price": 2000,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/HOD-017-frente.webp",
+      "width": 405,
+      "height": 638,
+      "cropped": true
+    },
+    "backImage": {
+      "src": "/drops/HOD-017-espalda.webp",
+      "width": 409,
+      "height": 649,
+      "cropped": false
+    }
+  },
+  {
+    "id": "pan-001",
+    "code": "PAN-001",
+    "category": "pantalones",
+    "name": "MEZCLILLA AZUL ESTAMPADO",
+    "size": "32",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-001-frente.webp",
+      "width": 300,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-002",
+    "code": "PAN-002",
+    "category": "pantalones",
+    "name": "MEZCLILLA AZUL ESTAMPADO",
+    "size": "34",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-002-frente.webp",
+      "width": 300,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-003",
+    "code": "PAN-003",
+    "category": "pantalones",
+    "name": "MEZCLILLA AZUL ESTAMPADO",
+    "size": "36",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-003-frente.webp",
+      "width": 300,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-004",
+    "code": "PAN-004",
+    "category": "pantalones",
+    "name": "MEZCLILLA NEGRA SIN ESTAMPADO",
+    "size": "30",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-004-frente.webp",
+      "width": 251,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-005",
+    "code": "PAN-005",
+    "category": "pantalones",
+    "name": "MEZCLILLA NEGRA SIN ESTAMPADO",
+    "size": "32",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-005-frente.webp",
+      "width": 251,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-006",
+    "code": "PAN-006",
+    "category": "pantalones",
+    "name": "MEZCLILLA NEGRA SIN ESTAMPADO",
+    "size": "34",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-006-frente.webp",
+      "width": 251,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-007",
+    "code": "PAN-007",
+    "category": "pantalones",
+    "name": "DICKIES VERDE CAMO CLARO",
+    "size": "32",
+    "price": 1300,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-007-frente.webp",
+      "width": 195,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-008",
+    "code": "PAN-008",
+    "category": "pantalones",
+    "name": "DICKIES VERDE CAMO CLARO",
+    "size": "34",
+    "price": 1300,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-008-frente.webp",
+      "width": 197,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-009",
+    "code": "PAN-009",
+    "category": "pantalones",
+    "name": "DICKIES BLANCO CAMO",
+    "size": "32",
+    "price": 1500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-009-frente.webp",
+      "width": 277,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-010",
+    "code": "PAN-010",
+    "category": "pantalones",
+    "name": "DICKIES BLANCO CAMO",
+    "size": "34",
+    "price": 1500,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-010-frente.webp",
+      "width": 277,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-011",
+    "code": "PAN-011",
+    "category": "pantalones",
+    "name": "DICKIES NEGRO CARGO",
+    "size": "32",
+    "price": 2000,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-011-frente.webp",
+      "width": 277,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "pan-012",
+    "code": "PAN-012",
+    "category": "pantalones",
+    "name": "DICKIES NEGRO CARGO",
+    "size": "34",
+    "price": 2000,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PAN-012-frente.webp",
+      "width": 277,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "sho-001",
+    "code": "SHO-001",
+    "category": "shorts",
+    "name": "JORT MEZCLILLA AZUL",
+    "size": "32",
+    "price": 800,
+    "stock": 2,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/SHO-001-frente.webp",
+      "width": 304,
+      "height": 634,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "sho-002",
+    "code": "SHO-002",
+    "category": "shorts",
+    "name": "JORT MEZCLILLA AZUL",
+    "size": "34",
+    "price": 800,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/SHO-002-frente.webp",
+      "width": 304,
+      "height": 634,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "sho-003",
+    "code": "SHO-003",
+    "category": "shorts",
+    "name": "DICKIES NEGRO COSTURAS",
+    "size": "32",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/SHO-003-frente.webp",
+      "width": 430,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/SHO-003-espalda.webp",
+      "width": 336,
+      "height": 450,
+      "cropped": false
+    }
+  },
+  {
+    "id": "sho-004",
+    "code": "SHO-004",
+    "category": "shorts",
+    "name": "DICKIES NEGRO COSTURAS",
+    "size": "34",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/SHO-004-frente.webp",
+      "width": 430,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": {
+      "src": "/drops/SHO-004-espalda.webp",
+      "width": 336,
+      "height": 450,
+      "cropped": false
+    }
+  },
+  {
+    "id": "sho-005",
+    "code": "SHO-005",
+    "category": "shorts",
+    "name": "DICKIES NEGRO CARGO",
+    "size": "32",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/SHO-005-frente.webp",
+      "width": 345,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "sho-006",
+    "code": "SHO-006",
+    "category": "shorts",
+    "name": "DICKIES NEGRO CARGO",
+    "size": "34",
+    "price": 950,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/SHO-006-frente.webp",
+      "width": 345,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "psd-001",
+    "code": "PSD-001",
+    "category": "pans-shorts",
+    "name": "PANS VERDE CAMO",
+    "size": "M",
+    "price": 750,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PSD-001-frente.webp",
+      "width": 320,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "psd-002",
+    "code": "PSD-002",
+    "category": "pans-shorts",
+    "name": "PANS VERDE HOJAS",
+    "size": "L",
+    "price": 900,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/PSD-002-frente.webp",
+      "width": 235,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "psd-003",
+    "code": "PSD-003",
+    "category": "pans-shorts",
+    "name": "PANS NEGRO YOUNGLA TRIBAL",
+    "size": "S",
+    "price": 700,
+    "stock": 2,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PSD-003-frente.webp",
+      "width": 383,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "psd-004",
+    "code": "PSD-004",
+    "category": "pans-shorts",
+    "name": "PANS GRIS ASTRO",
+    "size": "M",
+    "price": 850,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PSD-004-frente.webp",
+      "width": 331,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "psd-005",
+    "code": "PSD-005",
+    "category": "pans-shorts",
+    "name": "PANS GRIS YOUNGLA",
+    "size": "L",
+    "price": 900,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PSD-005-frente.webp",
+      "width": 222,
+      "height": 649,
+      "cropped": true
+    },
+    "backImage": null
+  },
+  {
+    "id": "psd-006",
+    "code": "PSD-006",
+    "category": "pans-shorts",
+    "name": "SHORT GRIS YOUNGLA",
+    "size": "L",
+    "price": 450,
+    "stock": 0,
+    "status": "vendido",
+    "frontImage": {
+      "src": "/drops/PSD-006-frente.webp",
+      "width": 484,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "psd-007",
+    "code": "PSD-007",
+    "category": "pans-shorts",
+    "name": "SHORT GYMSHARK NARANJA",
+    "size": "S",
+    "price": 550,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PSD-007-frente.webp",
+      "width": 483,
+      "height": 628,
+      "cropped": false
+    },
+    "backImage": null
+  },
+  {
+    "id": "psd-008",
+    "code": "PSD-008",
+    "category": "pans-shorts",
+    "name": "SHORT NEGRO YOUNGLA",
+    "size": "S",
+    "price": 700,
+    "stock": 1,
+    "status": "disponible",
+    "frontImage": {
+      "src": "/drops/PSD-008-frente.webp",
+      "width": 487,
+      "height": 649,
+      "cropped": false
+    },
+    "backImage": null
+  }
+]

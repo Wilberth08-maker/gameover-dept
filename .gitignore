@@ -9,6 +9,8 @@ dist/
 
 # Python (Fase 2)
 .venv/
+scripts/.cache/
+fotos-originales/
 __pycache__/
 
 # Catalogo fuente: pesado, se queda solo en local

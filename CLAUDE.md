@@ -11,11 +11,12 @@ Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la int
 
 - [x] **Fase 0** — `CLAUDE.md`, dirección creativa y recomendaciones (elecciones confirmadas, ver §2)
 - [x] **Fase 1** — Setup, tokens, logo SVG, preloader y HUD Dock
-- [ ] **Fase 2** — Extracción del catálogo PDF
+- [x] **Fase 2** — Extracción del catálogo PDF, Dock deslizable y panel local del catálogo
 - [ ] **Fase 3** — Escena 3D del Hero (`STUDIO`)
 - [ ] **Fase 4** — Rack interactivo (`DROP // ARCHIVE`)
 - [ ] **Fase 5** — Barbería, perfumería, guardados y WhatsApp
 - [ ] **Fase 6** — Auditoría móvil, SEO, despliegue y `ADMIN_DROPS.md`
+- [ ] **Fase 7** (propuesta, sin confirmar) — Panel en línea para el propietario
 
 ## 2. Decisiones
 
@@ -32,6 +33,9 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Marcas en el catálogo | Se publican: el usuario confirma que las prendas son originales | Confirmado |
 | Datos que faltan | El usuario autorizó inventar nombres y precios de muestra (§5) | Confirmado |
 | Lenguaje | TypeScript | Aplicado en Fase 1 |
+| Navegación | Dock deslizable + compacto al bajar | Confirmado, hecho en Fase 2 |
+| Panel del catálogo | Local, sube fotos y recorta solo | Confirmado, hecho en Fase 2 |
+| Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Pendiente |
 
 **El espejo por dentro (Fase 3):** al tocarlo, el CRT se apaga en una línea, la cámara atraviesa el cristal y aparece el estudio de noche: concreto oscuro, flash directo y tubo de luz neón. Al frente, `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL` como fotos B&N colgadas, cada una con AGENDAR; al fondo, el rack con prendas del drop, que lleva a `DROPS`.
 
@@ -102,13 +106,21 @@ Trampas para `extract_catalog.py`:
 - Los sellos son objetos de imagen separados (966×588 y 748×455 px): las fotos se extraen limpias, sin sello.
 - `CAM-043` no existe. El código (`CAM-044`) es el identificador, no el número visible (`#43`).
 - **41 piezas tienen una sola foto**, incluidos todos los `PAN` y `PSD`. `backImage` puede ser `null`; nunca simular una espalda.
+- `CAM-050`: su foto de espalda es la de `CAM-009` (error del PDF) y la de frente parece ser la espalda. Falta la foto correcta.
+- Varias tallas del mismo modelo comparten foto (p. ej. `PAN-001` a `003`): es normal.
 - **Resolución nativa: casi todas 487×649 px** (algunas 360×480). No ampliar a 800–900 px: agrega peso sin detalle. Usar la nativa u originales de la cámara.
 - Ignorar las imágenes de 1700×2200 (fondo) y 1500×190 (encabezado).
 - Tallas: S–XXL, 30–36, `UNITALLA` y `CONSULTAR`. Stock: `QUEDAN N`; si falta, 1.
 - Varias fotos recortan la prenda por abajo (sobre todo pantalones): disimular el corte en el rack.
 
-Esquema de `src/data/drops.json`:
-`id, code, category, name, size, price, stock, status (disponible | vendido | apartado), frontImage, backImage | null`
+Esquema: `id, code, category, name, size, price, stock, status (disponible | vendido | apartado), frontImage, backImage | null`.
+Cada imagen: `{ src, width, height, cropped }`; `cropped` = la foto corta la prenda por abajo.
+
+**Tres archivos de datos, un solo punto de lectura:**
+- `drops.json`: lo que dice el PDF. Lo genera el script; no editar a mano.
+- `drops.overrides.json`: correcciones por código. Sobreviven a una nueva extracción.
+- `drops.extra.json`: prendas creadas en el panel.
+- La web lee SIEMPRE de `src/data/drops.ts` (`DROPS`, `LIVES`), que combina los tres y omite ocultas o sin foto de frente.
 
 ## 7. Arquitectura
 
@@ -117,7 +129,8 @@ Esquema de `src/data/drops.json`:
 ```
 api/                  función serverless para vista previa (Fase 5)
 public/drops/         prendas en WebP
-scripts/              extract_catalog.py + requirements.txt
+panel/                panel local del catálogo (no se publica)
+scripts/              extracción, recorte y validación del catálogo
 src/
   components/brand/   logo GO, sellos, preloader
   components/hud/     HUD Dock
@@ -149,7 +162,7 @@ src/
 - Si WebGL falla, los CTAs deben seguir funcionando: van en HTML, no dentro del canvas.
 
 **General**
-- Laptop de desarrollo: Windows, 8 GB de RAM. En `rembg` usar `isnet-general-use`; `birefnet-general` consume mucha más memoria. Procesar imágenes de una en una.
+- Laptop de desarrollo: Windows, 8 GB de RAM. Modelo de recorte `isnet-general-use`; `birefnet-general` consume mucha más memoria. Procesar imágenes de una en una.
 - Respetar `prefers-reduced-motion`. Áreas táctiles ≥ 44 px. Imágenes con `loading="lazy"` y dimensiones fijas.
 
 **Implementado en la Fase 1**
@@ -161,11 +174,22 @@ src/
 - Cuidado: `useEffect(() => window.scrollTo(...))` rompe la app en Chrome reciente (devuelve una promesa). Usar llaves.
 - three.js está instalado pero aún no se importa; cargarlo en diferido en la Fase 3.
 
+**Implementado en la Fase 2**
+- Entorno: `python -m venv .venv` y `.venv/Scripts/python -m pip install -r scripts/requirements.txt`. El modelo (170 MB) se descarga solo en `~/.rembg`.
+- `.venv/Scripts/python scripts/extract_catalog.py`: todo. `--solo-datos`: sin imágenes. `--solo CAM-017`: probar un recorte.
+- **No se importa `rembg`:** tardaba minutos en arrancar. `scripts/cutout.py` usa su mismo modelo con `onnxruntime`. La primera extracción tardó 26 min; las siguientes reutilizan `scripts/.cache`.
+- `scripts/cutout_fixes.json`: fotos que necesitan otro método (`margen`, `luz`, `oscuro`) o contorno manual. Falla típica: el modelo solo ve el estampado.
+- Revisar recortes sobre fondo **verde**: sobre negro no se nota si falta tela.
+- **Panel:** `npm run dev` y abrir `http://localhost:5173/panel/`. `panel/server.ts` guarda los JSON y ejecuta `scripts/cut_worker.py`. Solo acepta peticiones de esta computadora; no exponerlo a internet.
+- Las fotos subidas llevan un hash en el nombre para que ningún celular muestre la versión vieja. Los originales quedan en `fotos-originales/` (fuera de Git).
+- `npm run build` ejecuta antes `check:drops`, que detiene el build si hay datos inválidos o fotos faltantes.
+- Vite no recarga al cambiar los datos (para no interrumpir el panel): refrescar la web para ver los cambios.
+
 ## 9. Alcance de cada fase
 
 **Fase 1.** Inicializar proyecto y dependencias (incluye `@types/three`). Tokens, fuentes, logo SVG, preloader y Dock. Sugerir 2 mejoras de navegación táctil.
 
-**Fase 2.** `scripts/extract_catalog.py` (`pymupdf`, `Pillow`, `rembg` con `isnet-general-use`), conservando el gancho metálico. WebP en `public/drops/`, `drops.json` y reporte por categoría que debe cuadrar con §6. Recomendaciones para futuras sesiones de fotos.
+**Fase 2.** `scripts/extract_catalog.py` (`pymupdf`, `Pillow`, modelo `isnet-general-use`), conservando el gancho metálico. WebP en `public/drops/`, `drops.json` y reporte por categoría que debe cuadrar con §6. Recomendaciones para futuras sesiones de fotos.
 
 **Fase 3.** Escena elegida en §2, control con un dedo y transición de entrada. Primer pantallazo sin scroll: badge `● LIVE DROP // GO-2026-VOL.01`, **AGENDAR CORTE ($200 MXN)** con Manuel y Wil, y **VER DROP 2026**. Logo GO, tijeras grabadas, CRT sutil y brillo neón. Tarjetas B&N `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL`, sin barras de estadísticas. Sugerir 2 mejoras.
 
@@ -175,9 +199,12 @@ src/
 
 **Fase 6.** Auditoría en el WebView de Instagram, estados vacíos, metadatos, `vercel.json` y `ADMIN_DROPS.md` (precios, vendidos/apartados, nuevo PDF). Mejoras post-lanzamiento.
 
+**Fase 7 (propuesta).** Página privada con cuenta para Manuel y Wil: marcar vendido o apartado desde el celular y que la web cambie sin commits. Reutilizar los componentes de `panel/`. La venta se cierra en WhatsApp, así que siempre la marca una persona.
+
 **Pendiente de recibir del usuario:**
 - [x] PDF en la raíz del proyecto
-- [ ] Fotos originales de las prendas y espaldas faltantes
+- [ ] Fotos originales de las prendas y espaldas faltantes (se suben desde el panel)
+- [ ] Fotos correctas de `CAM-050`
 - [x] Foto de Manuel y de Wil: `src/assets/barbers/` (recortes de capturas, ~370 px de ancho)
 - [ ] Originales de esas dos fotos, para mayor nitidez
 - [ ] Precios reales de los servicios adicionales

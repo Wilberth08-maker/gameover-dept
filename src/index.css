@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Los datos no contienen clases: sin esto, cada venta guardada recargaría la página */
+@source not './data';
 
 @theme {
   --color-obsidian: #09090b;

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "check:drops": "node scripts/check_drops.mjs",
+    "build": "npm run check:drops && tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
