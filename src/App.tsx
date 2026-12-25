@@ -8,7 +8,8 @@ import { FilmGate } from './components/hero/FilmGate'
 import { HudDock } from './components/hud/HudDock'
 import { TopBar } from './components/hud/TopBar'
 import { useSaved } from './hooks/useSaved'
-import { useView, type View } from './hooks/useView'
+import { useSwipeViews } from './hooks/useSwipeViews'
+import { useView, VIEWS, type View } from './hooks/useView'
 import { playFilmSound, warmFilmSound } from './lib/filmSound'
 import { playHang, playTick, playUnhook } from './lib/rackSound'
 import { audioContext, playShutter } from './lib/shutter'
@@ -28,6 +29,9 @@ const GIVE_UP_MS = 7000
 export default function App() {
   const { view, item, go, swap, closeItem } = useView()
   const [loading, setLoading] = useState(true)
+  /** La vista entra desde el lado donde está en el Dock: 1 derecha, -1 izquierda. */
+  const [trail, setTrail] = useState({ view, side: 0 })
+  if (trail.view !== view) setTrail({ view, side: Math.sign(VIEWS.indexOf(view) - VIEWS.indexOf(trail.view)) })
   const [sound, setSound] = useState(() => readStore('sound', false))
   const { saved, toggle: toggleSaved } = useSaved()
   /** Prenda descolgada: su gancho queda vacío en el rack. */
@@ -111,6 +115,8 @@ export default function App() {
     go(next, code)
   }
 
+  useSwipeViews(view, !loading && !filming && !piece, select)
+
   const openPiece = (code: string) => {
     if (sound) playUnhook()
     go(view, code)
@@ -150,8 +156,8 @@ export default function App() {
         <motion.main
           key={view}
           className="flex flex-1 flex-col"
-          initial={{ opacity: 0, scale: 1.02 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, scale: 1.02, x: trail.side * 56 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
           transition={{ duration: 0.35, ease: [0.2, 0.9, 0.2, 1] }}
         >
           {view === 'studio' && (

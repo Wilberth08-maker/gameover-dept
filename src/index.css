@@ -37,7 +37,12 @@
   body {
     min-height: 100dvh;
     overflow-x: hidden;
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
+  }
+
+  /* Las vistas entran de lado: `clip` y no `hidden`, que rompería la barra fija de la bodega */
+  #root {
+    overflow-x: clip;
   }
 
   button,

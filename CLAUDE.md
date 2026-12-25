@@ -37,6 +37,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Datos que faltan | El usuario autorizó inventar nombres y precios de muestra (§5) | Confirmado |
 | Lenguaje | TypeScript | Aplicado en Fase 1 |
 | Navegación | Dock deslizable + compacto al bajar | Confirmado, hecho en Fase 2 |
+| Deslizar entre secciones | Un deslizón rápido en cualquier parte de la pantalla pasa a la sección de al lado, además del Dock. En un tubo manda la ropa: solo cambia de sección si ya estaba en esa orilla. Un arrastre lento sigue moviendo el reflejo del espejo | Confirmado, hecho antes de la Fase 5 |
 | Panel del catálogo | Local, sube fotos y recorta solo | Confirmado, hecho en Fase 2 |
 | Mejoras de la Fase 3 | Reflejo que sigue al dedo · prendas reales en el cristal · calidad automática | Confirmado, hecho en Fase 3 |
 | Prenda del cristal | Muestra código y precio; al tocarla abre esa pieza | Confirmado, hecho en Fase 3 |
@@ -209,6 +210,7 @@ src/
 - `npm run dev` (puerto 5173, visible en la red Wi-Fi para probar en el celular) y `npm run build` (revisa tipos y compila).
 - Tailwind v4: los tokens viven en `@theme` dentro de `src/index.css`; no hay `tailwind.config`.
 - `useView`: la vista vive en el hash (`#drops`), así "atrás" en Android navega. `?item=` queda libre para la Fase 5.
+- `useSwipeViews`: el gesto entre secciones. Usa eventos táctiles porque el navegador cancela los de puntero al desplazar un tubo. No actúa en `dialog`, `nav`, `input`, ni a 24 px de las orillas (gesto "atrás" del teléfono). Una zona nueva con gesto propio se agrega a `OWN_GESTURE`; las listas que se deslizan de lado se detectan solas. Probado con toques simulados: **falta un teléfono real**.
 - `ShutterFlash`: máximo un destello cada 900 ms y ninguno con `prefers-reduced-motion`.
 - `PlaceholderView` es temporal (solo queda en `BARBER`).
 - Cuidado: `useEffect(() => window.scrollTo(...))` rompe la app en Chrome reciente (devuelve una promesa). Usar llaves.
