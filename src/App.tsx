@@ -10,10 +10,10 @@ import { readStore, writeStore } from './lib/storage'
 import { PlaceholderView } from './views/PlaceholderView'
 import { StudioView } from './views/StudioView'
 
-function renderView(view: View) {
+function renderView(view: View, go: (view: View) => void, onShutter: () => void) {
   switch (view) {
     case 'studio':
-      return <StudioView />
+      return <StudioView onDrops={() => go('drops')} onShutter={onShutter} />
     case 'barber':
       return <PlaceholderView title="Barber" text="Corte de cabello $200 MXN. Muy pronto: agenda con Manuel o Wil." />
     case 'drops':
@@ -42,6 +42,10 @@ export default function App() {
     go(next)
   }
 
+  const shutter = () => {
+    if (sound) playShutter()
+  }
+
   const toggleSound = () => {
     const next = !sound
     setSound(next)
@@ -60,7 +64,7 @@ export default function App() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.35, ease: [0.2, 0.9, 0.2, 1] }}
         >
-          {renderView(view)}
+          {renderView(view, select, shutter)}
         </motion.main>
         <HudDock view={view} savedCount={savedCount} onSelect={select} />
       </div>

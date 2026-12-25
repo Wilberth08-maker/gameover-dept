@@ -15,7 +15,7 @@ Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la int
 - [x] **Fase 0** — `CLAUDE.md`, dirección creativa y recomendaciones (elecciones confirmadas, ver §2)
 - [x] **Fase 1** — Setup, tokens, logo SVG, preloader y HUD Dock
 - [x] **Fase 2** — Extracción del catálogo PDF, Dock deslizable y panel local del catálogo
-- [ ] **Fase 3** — Escena 3D del Hero (`STUDIO`)
+- [x] **Fase 3** — Escena 3D del Hero (`STUDIO`)
 - [ ] **Fase 4** — Rack interactivo (`DROP // ARCHIVE`)
 - [ ] **Fase 5** — Barbería, perfumería, guardados y WhatsApp
 - [ ] **Fase 6** — Auditoría móvil, SEO, despliegue y `ADMIN_DROPS.md`
@@ -31,14 +31,14 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Tipografía | Anton + JetBrains Mono (autohospedadas con Fontsource) | Confirmado |
 | Extra 1 | Grano editorial | Confirmado, hecho en Fase 1 |
 | Extra 2 | Flash de obturador + sonido opcional | Confirmado, hecho en Fase 1 |
-| Extra 3 | Contador `LIVES` con stock real de `drops.json` | Confirmado, va en Fase 3 |
+| Extra 3 | Contador `LIVES` con stock real de `drops.json` | Confirmado, hecho en Fase 3 |
 | Sello `APARTADO` | Ámbar `#F5B301` | Confirmado |
 | Marcas en el catálogo | Se publican: el usuario confirma que las prendas son originales | Confirmado |
 | Datos que faltan | El usuario autorizó inventar nombres y precios de muestra (§5) | Confirmado |
 | Lenguaje | TypeScript | Aplicado en Fase 1 |
 | Navegación | Dock deslizable + compacto al bajar | Confirmado, hecho en Fase 2 |
 | Panel del catálogo | Local, sube fotos y recorta solo | Confirmado, hecho en Fase 2 |
-| Mejoras de la Fase 3 | Reflejo que sigue al dedo · prendas reales en el cristal · calidad automática | Confirmado |
+| Mejoras de la Fase 3 | Reflejo que sigue al dedo · prendas reales en el cristal · calidad automática | Confirmado, hecho en Fase 3 |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
@@ -176,9 +176,8 @@ src/
 - Tailwind v4: los tokens viven en `@theme` dentro de `src/index.css`; no hay `tailwind.config`.
 - `useView`: la vista vive en el hash (`#drops`), así "atrás" en Android navega. `?item=` queda libre para la Fase 5.
 - `ShutterFlash`: máximo un destello cada 900 ms y ninguno con `prefers-reduced-motion`.
-- `PlaceholderView` es temporal; `StudioView` quedará como respaldo sin WebGL.
+- `PlaceholderView` es temporal.
 - Cuidado: `useEffect(() => window.scrollTo(...))` rompe la app en Chrome reciente (devuelve una promesa). Usar llaves.
-- three.js está instalado pero aún no se importa; cargarlo en diferido en la Fase 3.
 
 **Implementado en la Fase 2**
 - Entorno: `python -m venv .venv` y `.venv/Scripts/python -m pip install -r scripts/requirements.txt`. El modelo (170 MB) se descarga solo en `~/.rembg`.
@@ -191,6 +190,20 @@ src/
 - `npm run build` ejecuta antes `check:drops`, que detiene el build si hay datos inválidos o fotos faltantes.
 - Vite no recarga al cambiar los datos (para no interrumpir el panel): refrescar la web para ver los cambios.
 
+**Implementado en la Fase 3**
+- `StudioView` es la portada completa en HTML. La escena se carga en diferido encima (273 kB gzip); sin WebGL queda el logo y se agenda igual.
+- `src/components/hero/framing.ts` calcula el encuadre a partir del espacio libre entre la barra y los botones. Lo usan la cámara **y** las zonas táctiles: mover algo ahí mueve ambos. Las medidas del espejo, fotos y rack están en ese archivo.
+- `rig.t` es la línea de tiempo del viaje (0 = espejo, `TRAVEL` = estudio). Todo se calcula desde ahí; volver es la misma animación al revés.
+- Concreto y luz se **hornean** una vez en texturas (`glsl.ts` + `useBaked`): casi no hay costo por cuadro. No agregar luces en tiempo real.
+- El canvas tiene `pointer-events: none`. Lo táctil son botones HTML con `touch-pan-y`.
+- Estar dentro del espejo es una entrada del historial (`useMirrorRoom`): "atrás" en Android regresa al espejo.
+- Si el teléfono retira WebGL (p. ej. al ir a WhatsApp), la escena se recrea hasta 2 veces y luego queda el respaldo.
+- `AutoQuality` baja resolución y luego efectos por debajo de 50 FPS. Si bajar no ayuda, restaura la calidad.
+- Las prendas del cristal y del rack salen de `DROPS`: 7 camisas, deportivas o hoodies disponibles, sin recorte y de 560 px o más. Cambian en cada visita.
+- Enlaces de WhatsApp: usar `src/lib/whatsapp.ts`.
+- La consola muestra `THREE.Clock ... deprecated`: viene de @react-three/fiber, no es nuestro.
+- Medido en la laptop (Intel HD 520, 375x700 a 2x): 60 FPS. **Falta probar en un teléfono real y en el navegador de Instagram.**
+
 ## 9. Alcance de cada fase
 
 **Fase 1.** Inicializar proyecto y dependencias (incluye `@types/three`). Tokens, fuentes, logo SVG, preloader y Dock. Sugerir 2 mejoras de navegación táctil.
@@ -201,7 +214,6 @@ src/
 - Primer pantallazo sin scroll, en este orden: **AGENDAR CORTE ($200 MXN)** con botones directos a Manuel y Wil como acción principal; **VER DROP 2026** como acceso secundario, con el badge `● LIVE DROP // GO-2026-VOL.01`, el contador `LIVES` y el lema del drop.
 - Espejo: logo GO en relieve, tijeras de barbero grabadas, CRT sutil y brillo neón. Al entrar, lo primero son las tarjetas B&N `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL`, sin barras de estadísticas; el rack queda al fondo.
 - Mejoras confirmadas: reflejo en el cromo que sigue al dedo; prendas disponibles que aparecen por instantes en el cristal (desde `DROPS`, sin quitar protagonismo a la barbería); calidad que baja sola si caen los FPS.
-- Corregir lo heredado de la Fase 1: `StudioView` y la descripción de `index.html` usan el lema del drop como si fuera el de la marca.
 - Sugerir 2 mejoras extra al cerrar.
 
 **Fase 4.** Filtros (`TODOS`, `CAMISAS`, `DEPORTIVO`, `HOODIES`, `PANTALONES`, `SHORTS`) + ocultar vendidos. Tubo metálico, péndulo según velocidad del swipe. Visor con giro de 180° (`FRENTE / ESPALDA`), datos, sello y guardar en `localStorage` con contador en el Dock. Sugerir 2 o 3 mejoras.

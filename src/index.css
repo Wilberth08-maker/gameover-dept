@@ -19,6 +19,10 @@
 }
 
 @layer base {
+  :root {
+    --topbar: calc(3.5rem + env(safe-area-inset-top));
+  }
+
   html {
     background: var(--color-obsidian);
     color: var(--color-bone);
@@ -62,6 +66,11 @@
   opacity: 0.06;
   background-size: 180px 180px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Botones de la portada, justo encima del Dock. */
+.hero-panel {
+  bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
 /* Espacio para que el Dock nunca tape contenido. */
