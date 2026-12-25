@@ -42,7 +42,9 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Prenda del cristal | Muestra código y precio; al tocarla abre esa pieza | Confirmado, hecho en Fase 3 |
 | Sonido del viaje | Apagado del CRT y zumbido de neón, solo con el sonido activado | Confirmado, hecho en Fase 3 |
 | Color de la escena | Concreto aparente gris neutro, negros profundos y neón. **Sin azul:** el usuario lo rechazó | Hecho, por validar |
-| Entrada al estudio | Que no dependa de tocar el espejo: entrar sola tras el 3, 2, 1, asomarse y volver, o entrar al tocar AGENDAR | Pendiente de elegir |
+| Entrada al estudio | No entra sola: se perderían las prendas del cristal. Se entra tocando el espejo | Confirmado |
+| Apertura de la portada | Primer plano de la estrella, enciende el neón, los grafitis se pintan solos y arranca el 3, 2, 1 | Hecho, por validar |
+| Grafitis | Rosa neón apagado, verde y hueso. El rosa `#FF3D99` se usa SOLO en grafitis, nunca en la interfaz | Pedido por el usuario, por validar |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
@@ -205,7 +207,9 @@ src/
 - `AutoQuality` baja resolución y luego efectos por debajo de 50 FPS. Si bajar no ayuda, restaura la calidad.
 - Las prendas del cristal y del rack salen de `DROPS`: 7 camisas, deportivas o hoodies disponibles, sin recorte y de 560 px o más. Cambian en cada visita. El cristal cuenta 3, 2, 1 y revela una durante 3.4 s, en orden de catálogo; se repite cada 6.1 s (`BEAT` y `SHOW` en `Mirror.tsx`).
 - `#drops/CAM-017` abre esa pieza. `PiecePreview` es temporal: el visor de la Fase 4 lo sustituye.
-- El contraste se ajusta en `grade()` y el relieve del concreto en `cast_()`, en `glsl.ts`. El concreto es liso, con juntas y poros finos; con más relieve parece piedra.
+- El contraste se ajusta en `grade()` y el concreto en `concrete()` y `seams()`, en `glsl.ts`. Referencia del usuario: concreto aparente liso, juntas finas y huecos de cimbra en cuadrícula pareja.
+- Apertura (`rig.intro`, `INTRO` = 3.6 s): corre una vez por carga, no con movimiento reducido, y los botones funcionan desde el inicio. Entrar durante la apertura la adelanta.
+- Grafitis: `graffiti.ts`, dibujos propios trazados por código (nada de imágenes de banco). La textura guarda tinta y momento de cada trazo. En celular solo se ve el muro de x = -1.05 a 1.05.
 - Sonidos: `src/lib/studioSound.ts`, con el mismo contexto de audio que el obturador.
 - Enlaces de WhatsApp: usar `src/lib/whatsapp.ts`.
 - La consola muestra `THREE.Clock ... deprecated`: viene de @react-three/fiber, no es nuestro.

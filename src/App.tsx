@@ -12,11 +12,11 @@ import { PiecePreview } from './views/PiecePreview'
 import { PlaceholderView } from './views/PlaceholderView'
 import { StudioView } from './views/StudioView'
 
-function renderView(view: View, item: string | null, sound: boolean, go: (view: View, code?: string) => void, onShutter: () => void) {
+function renderView(view: View, item: string | null, started: boolean, sound: boolean, go: (view: View, code?: string) => void, onShutter: () => void) {
   const piece = DROPS.find((drop) => drop.code === item)
   switch (view) {
     case 'studio':
-      return <StudioView sound={sound} onDrops={(code) => go('drops', code)} onShutter={onShutter} />
+      return <StudioView started={started} sound={sound} onDrops={(code) => go('drops', code)} onShutter={onShutter} />
     case 'barber':
       return <PlaceholderView title="Barber" text="Corte de cabello $200 MXN. Muy pronto: agenda con Manuel o Wil." />
     case 'drops':
@@ -68,7 +68,7 @@ export default function App() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.35, ease: [0.2, 0.9, 0.2, 1] }}
         >
-          {renderView(view, item, sound, select, shutter)}
+          {renderView(view, item, !loading, sound, select, shutter)}
         </motion.main>
         <HudDock view={view} savedCount={savedCount} onSelect={(next) => select(next)} />
       </div>

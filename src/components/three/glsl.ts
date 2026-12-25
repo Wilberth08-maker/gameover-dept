@@ -21,27 +21,31 @@ float fbm(vec2 p) {
   for (int i = 0; i < 6; i++) { v += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; }
   return v;
 }
-/* Concreto colado: manchas, poros y escurrimientos. p en metros. */
+/* Concreto aparente: liso, con nubes suaves, escurrimientos verticales y poros aislados. p en metros. */
 float concrete(vec2 p) {
-  float large = fbm(p * 1.1 + 3.0);
-  float mid = fbm(p * 5.0 + large * 2.0);
-  float drip = fbm(vec2(p.x * 5.0, p.y * 0.45));
-  float pore = smoothstep(0.80, 0.92, noise(p * 34.0)) * smoothstep(0.35, 0.7, noise(p * 3.0));
-  return 0.5 + 0.55 * (large - 0.5) + 0.35 * (mid - 0.5) + 0.3 * (drip - 0.5) + 0.12 * (noise(p * 120.0) - 0.5) - 0.2 * pore;
+  float cloud = fbm(p * 1.3 + 3.0);
+  float mottle = fbm(p * 9.0 + cloud * 3.0);
+  float drip = fbm(vec2(p.x * 7.0, p.y * 0.5));
+  float stain = smoothstep(0.52, 0.72, fbm(p * 2.4 + 11.0));
+  float pore = smoothstep(0.90, 0.97, noise(p * 42.0)) * smoothstep(0.4, 0.7, noise(p * 2.0));
+  return 0.60 + 0.34 * (cloud - 0.5) + 0.24 * (mottle - 0.5) + 0.26 * (drip - 0.5) + 0.07 * (noise(p * 150.0) - 0.5)
+    - 0.13 * stain - 0.22 * pore;
 }
-/* Concreto con relieve: luz rasante desde arriba a la izquierda marca poros y ondulaciones */
-float cast_(vec2 p) {
-  float c = concrete(p);
-  float relief = c - concrete(p + vec2(-0.010, 0.012));
-  return max(c * 0.95 + 0.04 + relief * 0.45, 0.0);
-}
-/* Juntas de cimbra y huecos de los tirantes. */
-float seams(vec2 p, vec2 cell) {
-  vec2 q = abs(fract(p / cell) - 0.5) * cell;
-  vec2 e = cell * 0.5 - q;
-  float line = 1.0 - smoothstep(0.003, 0.011, min(e.x, e.y));
-  float hole = 1.0 - smoothstep(0.017, 0.024, length(e - vec2(0.17)));
-  return 1.0 - 0.55 * line - 0.6 * hole;
+/* Juntas finas entre placas y cuadricula pareja de huecos de cimbra */
+float seams(vec2 p) {
+  vec2 cell = vec2(1.44, 0.80);
+  vec2 e = abs(fract(p / cell + 0.5) - 0.5) * cell;
+  float joint = min(e.x, e.y);
+  float line = 1.0 - smoothstep(0.002, 0.007, joint);
+  float worn = 0.10 * (1.0 - smoothstep(0.0, 0.05, joint)) * noise(p * 9.0);
+  vec2 grid = vec2(0.48, 0.40);
+  vec2 h = (fract(p / grid) - 0.5) * grid;
+  float r = length(h);
+  float hole = 1.0 - smoothstep(0.012, 0.016, r);
+  float ring = smoothstep(0.024, 0.018, r) * (1.0 - hole);
+  /* Borde inferior del hueco iluminado: da profundidad */
+  float rim = ring * smoothstep(0.0, -0.016, h.y);
+  return 1.0 - 0.5 * line - worn - 0.8 * hole - 0.12 * ring + 0.35 * rim;
 }
 float boxDistance(vec2 p, vec2 half_, float r) {
   vec2 q = abs(p) - half_ + r;
@@ -66,11 +70,11 @@ const frag = (body: string) => `${NOISE}\nvoid main() {\n${body}\n}`
 /** Muro del espejo: x de -2.5 a 2.5, y de 0 a 3.6. */
 export const FRONT_WALL = frag(/* glsl */ `
   vec2 p = vec2(vUv.x * 5.0 - 2.5, vUv.y * 3.6);
-  float c = cast_(p) * seams(p + vec2(0.62, 0.35), vec2(1.24, 1.2));
+  float c = concrete(p) * seams(p + vec2(0.1, 0.0));
   float d = max(boxDistance(p - vec2(0.0, 0.98), vec2(0.58, 0.93), 0.09), 0.0);
   float halo = 0.60 * exp(-d * 8.0) + 0.16 * exp(-d * 2.6);
   vec2 k = p - vec2(-0.8, 1.6);
-  float key = (0.74 * exp(-dot(k, k) * 0.55) + 0.10) * (1.0 - 0.72 * smoothstep(1.85, 2.35, p.y));
+  float key = (0.62 * exp(-dot(k, k) * 0.38) + 0.14) * (1.0 - 0.72 * smoothstep(1.85, 2.35, p.y));
   float shadow = 1.0 - 0.5 * exp(-max(boxDistance(p - vec2(0.05, 0.93), vec2(0.58, 0.93), 0.09), 0.0) * 16.0);
   vec3 col = BG + c * (NEON * halo + FLASH * key * shadow);
   col = mix(BG, col, 1.0 - smoothstep(1.3, 2.45, abs(p.x)));
@@ -89,7 +93,7 @@ export const FRONT_FLOOR = frag(/* glsl */ `
 /** Fondo del estudio: x de -2.8 a 2.8, y de 0 a 3.9. Destello directo y tubo de neón. */
 export const BACK_WALL = frag(/* glsl */ `
   vec2 p = vec2(vUv.x * 5.6 - 2.8, vUv.y * 3.9);
-  float c = cast_(p + 20.0) * seams(p + vec2(0.7, 0.1), vec2(1.4, 1.3));
+  float c = concrete(p + 20.0) * seams(p + vec2(0.0, 0.2));
   vec2 q = p - vec2(clamp(p.x, -1.05, 1.05), 3.08);
   float d = length(q);
   float tube = 0.75 * exp(-d * 7.0) + 0.3 * exp(-d * 1.9);
@@ -113,11 +117,29 @@ export const ROOM_FLOOR = frag(/* glsl */ `
 /** Muros laterales: uv.x = 1 al fondo. */
 export const SIDE_WALL = frag(/* glsl */ `
   vec2 p = vec2(vUv.x * 9.0, vUv.y * 3.9);
-  float c = cast_(p + 60.0) * seams(p, vec2(1.4, 1.3));
+  float c = concrete(p + 60.0) * seams(p);
   vec2 f = p - vec2(7.6, 2.3);
   vec2 n = p - vec2(9.6, 3.0);
   vec3 col = BG * 0.6 + c * (FLASH * 0.26 * exp(-dot(f, f) * 0.14) + NEON * 0.35 * exp(-length(n) * 0.9));
   gl_FragColor = vec4(grade(col), 1.0);`)
+
+/** Muro horneado con grafiti encima: la pintura toma la luz del concreto y aparece trazo por trazo. */
+export const PAINTED_FRAGMENT = /* glsl */ `
+uniform sampler2D map;
+uniform sampler2D uGraffiti;
+uniform float uPaint, uLight;
+varying vec2 vUv;
+void main() {
+  vec3 wall = texture2D(map, vUv).rgb;
+  vec3 g = texture2D(uGraffiti, vUv).rgb;
+  float cover = max(g.r, g.g);
+  float both = min(g.r, g.g) / max(cover, 0.001);
+  vec3 ink = mix(g.r > g.g ? vec3(1.0, 0.24, 0.60) : vec3(0.42, 1.0, 0.30), vec3(0.93, 0.92, 0.88), smoothstep(0.4, 0.9, both));
+  float light = dot(wall, vec3(0.36, 0.30, 0.34));
+  float shown = smoothstep(g.b - 0.02, g.b + 0.02, uPaint * 1.05 - 0.02);
+  vec3 col = mix(wall, ink * (0.30 + light * 1.15), smoothstep(0.02, 0.8, cover) * shown * 0.88);
+  gl_FragColor = vec4(col * uLight, 1.0);
+}`
 
 /** Cristal: espejo oscuro con un CRT detrás. uCollapse apaga la imagen en una línea. */
 export const GLASS_FRAGMENT = /* glsl */ `

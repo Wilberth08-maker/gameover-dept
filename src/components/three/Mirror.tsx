@@ -4,8 +4,9 @@ import { AdditiveBlending, MeshBasicMaterial, MeshStandardMaterial, Path, Shape,
 import { GLASS, MIRROR } from '../hero/framing'
 import { Baked } from './Baked'
 import { FRONT_FLOOR, FRONT_WALL, GLASS_FRAGMENT, HALO_FRAGMENT, UV_VERTEX } from './glsl'
+import { FRONT_PIECES, graffitiTexture } from './graffiti'
 import { chromeMaterial } from './materials'
-import { between, useResources, useRig } from './rig'
+import { between, INTRO, useResources, useRig } from './rig'
 import { bevelled, ring, roundedRect, starGeometry } from './shapes'
 import { digitsTexture, scissorsTexture, screenTexture, type Piece } from './textures'
 
@@ -58,6 +59,7 @@ export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced:
     }
     return {
       wall: wallGeometry(),
+      graffiti: graffitiTexture(FRONT_PIECES, [WALL.width, WALL.height], 1536),
       body: ring(
         { w: MIRROR.width, h: MIRROR.height, r: 0.08 },
         { w: GLASS.width + 0.075, h: GLASS.height + 0.075, r: GLASS_R + 0.03, cy: glassCy },
@@ -102,6 +104,7 @@ export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced:
     }
   })
 
+  const paint = useMemo(() => ({ graffiti: r.graffiti, progress: rig.paint }), [r, rig])
   const halo = useMemo(() => ({ y: glassCy, z: 0.115 }), [glassCy])
 
   useFrame(() => {
@@ -109,24 +112,27 @@ export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced:
     group.current!.visible = rig.t < 1.75
     if (!group.current!.visible) return
     const u = r.glass.uniforms
-    const { t, time } = rig
+    const { time, show } = rig
+    // En la apertura el CRT se enciende: el mismo apagado, al revés
+    const t = rig.intro < INTRO ? Math.max(rig.t, 0.44 * (1 - between(rig.intro, 2.7, 3.3))) : rig.t
+    r.tube.color.setRGB(0.04, 1, 0.007).multiplyScalar(rig.light.value)
 
     u.uCollapse.value.set(1 - between(t, 0.26, 0.46) ** 2 * 0.996, 1 - (1 - (1 - between(t, 0, 0.26)) ** 3) * 0.994)
     u.uAlpha.value = 1 - between(t, 0.44, 0.75)
     r.glass.visible = u.uAlpha.value > 0
     u.uSheen.value = rig.sheen.value * 0.62 + 0.5
-    r.halo.uniforms.uPower.value = rig.fx.value * (reduced ? 1 : 0.94 + 0.06 * Math.sin(time * 1.7))
+    r.halo.uniforms.uPower.value = rig.light.value * rig.fx.value * (reduced ? 1 : 0.94 + 0.06 * Math.sin(time * 1.7))
 
     u.uTime.value = time % 100
     if (!reduced) u.uBlink.value = 0.82 + 0.18 * Math.cos(time * 2.6)
     // Con movimiento reducido queda una sola prenda, fija
-    const f = reduced ? 1 : (time % CYCLE) - COUNT
+    const f = reduced ? 1 : (show % CYCLE) - COUNT
     if (f < 0) {
-      const beat = (time % CYCLE) / BEAT
+      const beat = (show % CYCLE) / BEAT
       u.uDigit.value = 3 - Math.floor(beat)
       u.uPop.value = (1 - between(beat % 1, 0, 0.28)) ** 3
     }
-    const piece = pieces.length > 0 && f >= 0 ? pieces[reduced ? 0 : Math.floor(time / CYCLE) % pieces.length] : null
+    const piece = pieces.length > 0 && f >= 0 ? pieces[reduced ? 0 : Math.floor(show / CYCLE) % pieces.length] : null
     u.uPieceMix.value = !piece ? 0 : reduced ? 1 : Math.min(between(f, 0, 0.25), 1 - between(f, SHOW - 0.25, SHOW))
     if (piece) {
       u.uPiece.value = piece.texture
@@ -141,8 +147,8 @@ export function Mirror({ pieces, reduced, onPiece }: { pieces: Piece[]; reduced:
 
   return (
     <group ref={group}>
-      <Baked fragment={FRONT_WALL} resolution={[1536, 1106]} geometry={r.wall} />
-      <Baked fragment={FRONT_FLOOR} resolution={[768, 614]} size={[5, 4]} rotation-x={-Math.PI / 2} position={[0, 0, 2]} />
+      <Baked fragment={FRONT_WALL} resolution={[1536, 1106]} geometry={r.wall} light={rig.light} paint={paint} />
+      <Baked fragment={FRONT_FLOOR} resolution={[768, 614]} size={[5, 4]} light={rig.light} rotation-x={-Math.PI / 2} position={[0, 0, 2]} />
       <group position={[0, CENTER, 0]}>
         <mesh geometry={r.edge} material={r.chrome} />
         <mesh geometry={r.body} material={r.black} position-z={0.012} />

@@ -21,6 +21,8 @@ const TAP_SLOP_PX = 10
 const MAX_RETRIES = 2
 
 interface StudioViewProps {
+  /** Falso mientras se ve el preloader. */
+  started: boolean
   sound: boolean
   /** Abre el drop, o una pieza concreta. */
   onDrops: (code?: string) => void
@@ -28,7 +30,7 @@ interface StudioViewProps {
 }
 
 /** Portada. Todo lo que se toca es HTML: sin WebGL queda el logo y se puede agendar igual. */
-export function StudioView({ sound, onDrops, onShutter }: StudioViewProps) {
+export function StudioView({ started, sound, onDrops, onShutter }: StudioViewProps) {
   const reduced = useReducedMotion() ?? false
   const { inside, enter, leave } = useMirrorRoom()
   const [attempt, setAttempt] = useState(0)
@@ -158,6 +160,7 @@ export function StudioView({ sound, onDrops, onShutter }: StudioViewProps) {
                 >
                   <StudioCanvas
                     inside={inside}
+                    started={started && ready}
                     mirrorShot={mirrorShot}
                     roomShot={roomShot}
                     pointer={pointer}

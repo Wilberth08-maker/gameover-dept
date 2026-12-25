@@ -8,6 +8,7 @@ import { BARBERS } from '../../data/business'
 import { PHOTO, RACK } from '../hero/framing'
 import { Baked } from './Baked'
 import { BACK_WALL, ROOM_FLOOR, SIDE_WALL } from './glsl'
+import { BACK_PIECES, graffitiTexture } from './graffiti'
 import { chromeMaterial } from './materials'
 import { useResources, useRig } from './rig'
 import { printTexture, type Piece } from './textures'
@@ -130,18 +131,21 @@ export function Room({ pieces, reduced }: { pieces: Piece[]; reduced: boolean })
   const r = useResources(() => ({
     chrome: chromeMaterial(rig.sheen, 0.2),
     steel: chromeMaterial(rig.sheen, 0.3, '#6f7178'),
+    graffiti: graffitiTexture(BACK_PIECES, [HALF * 2, HEIGHT], 1024),
     tube: new MeshBasicMaterial({ color: '#b6ff9e', toneMapped: false }),
   }))
+
+  const paint = useMemo(() => ({ graffiti: r.graffiti, progress: { value: 1 } }), [r])
 
   // Compila y sube texturas mientras se ve el espejo, para que el viaje no dé tirones
   useEffect(() => {
     if (prints.length === 0) return
-    for (const texture of [...prints, ...pieces.map((piece) => piece.texture)]) gl.initTexture(texture)
+    for (const texture of [r.graffiti, ...prints, ...pieces.map((piece) => piece.texture)]) gl.initTexture(texture)
     const visible = group.current!.visible
     group.current!.visible = true
     gl.compile(scene, camera)
     group.current!.visible = visible
-  }, [gl, scene, camera, prints, pieces])
+  }, [gl, scene, camera, prints, pieces, r])
 
   useFrame(() => {
     group.current!.visible = rig.t > 0.4
@@ -149,7 +153,7 @@ export function Room({ pieces, reduced }: { pieces: Piece[]; reduced: boolean })
 
   return (
     <group ref={group} visible={false}>
-      <Baked fragment={BACK_WALL} resolution={[1024, 712]} size={[HALF * 2, HEIGHT]} position={[0, HEIGHT / 2, -DEPTH]} />
+      <Baked fragment={BACK_WALL} resolution={[1024, 712]} size={[HALF * 2, HEIGHT]} paint={paint} position={[0, HEIGHT / 2, -DEPTH]} />
       <Baked fragment={ROOM_FLOOR} resolution={[512, 824]} size={[HALF * 2, DEPTH]} rotation-x={-Math.PI / 2} position={[0, 0, -DEPTH / 2]} />
       <Baked fragment={SIDE_WALL} resolution={[1024, 444]} size={[DEPTH, HEIGHT]} rotation-y={Math.PI / 2} position={[-HALF, HEIGHT / 2, -DEPTH / 2]} />
       <Baked fragment={SIDE_WALL} resolution={[1024, 444]} size={[DEPTH, HEIGHT]} rotation-y={-Math.PI / 2} scale-x={-1} position={[HALF, HEIGHT / 2, -DEPTH / 2]} />

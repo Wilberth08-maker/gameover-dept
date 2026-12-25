@@ -32,17 +32,24 @@ export interface Shot {
   hit: Box
 }
 
+/** `close`: primer plano de la estrella con el que abre la portada. */
+export type MirrorShot = Shot & { close: { distance: number; y: number } }
+const CLOSE = 0.36
+
 /** `top` y `bottom`: límites en píxeles del espacio libre para el espejo. */
-export function frameMirror(w: number, h: number, top: number, bottom: number): Shot {
+export function frameMirror(w: number, h: number, top: number, bottom: number): MirrorShot {
   const fit = (bottom - top) / (MIRROR.starTop + 0.02)
   // En pantallas bajas el espejo se recorta por abajo antes que volverse ilegible
   const scale = Math.max(fit, (Math.min(w, 390) * 0.46) / MIRROR.width)
   const limited = Math.min(scale, (w * 0.8) / MIRROR.width)
   const y = MIRROR.starTop - (h / 2 - top) / limited
   const width = MIRROR.width * limited
+  const distance = h / limited / (2 * TAN)
+  const center = (top + bottom) / 2
   return {
-    distance: h / limited / (2 * TAN),
+    distance,
     y,
+    close: { distance: distance * CLOSE, y: MIRROR.base + MIRROR.height - 0.045 - ((h / 2 - center) * CLOSE) / limited },
     hit: { left: (w - width) / 2, top, width, height: Math.min(bottom - top, MIRROR.starTop * limited) },
   }
 }

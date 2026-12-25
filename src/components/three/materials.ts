@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, ShaderMaterial, type Texture } from 'three'
-import { UV_VERTEX } from './glsl'
+import { PAINTED_FRAGMENT, UV_VERTEX } from './glsl'
 
 /** Cromo pulido con una franja de luz diagonal que sigue al dedo (`sheen`, en metros). */
 export function chromeMaterial(sheen: { value: number }, roughness = 0.13, color = '#dcdde2') {
@@ -21,11 +21,24 @@ export function chromeMaterial(sheen: { value: number }, roughness = 0.13, color
   return material
 }
 
-/** Muestra una textura horneada tal cual, sin luces ni conversión de color. */
-export function bakedMaterial(map: Texture) {
+export interface Paint {
+  graffiti: Texture
+  /** Avance del spray, de 0 a 1. */
+  progress: { value: number }
+}
+
+/** Muestra una textura horneada tal cual. `light` la atenúa (encendido del neón) y `paint` le pone grafiti. */
+export function bakedMaterial(map: Texture, light: { value: number }, paint?: Paint) {
+  if (paint) {
+    return new ShaderMaterial({
+      uniforms: { map: { value: map }, uGraffiti: { value: paint.graffiti }, uPaint: paint.progress, uLight: light },
+      vertexShader: UV_VERTEX,
+      fragmentShader: PAINTED_FRAGMENT,
+    })
+  }
   return new ShaderMaterial({
-    uniforms: { map: { value: map } },
+    uniforms: { map: { value: map }, uLight: light },
     vertexShader: UV_VERTEX,
-    fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(map, vUv).rgb, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; uniform float uLight; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(map, vUv).rgb * uLight, 1.0); }',
   })
 }
