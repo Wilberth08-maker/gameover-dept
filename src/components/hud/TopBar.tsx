@@ -1,4 +1,5 @@
-import { Volume2, VolumeX } from 'lucide-react'
+import { MapPin, Volume2, VolumeX } from 'lucide-react'
+import { ADDRESS, MAPS_URL } from '../../data/business'
 import { GoLogo } from '../brand/GoLogo'
 
 interface TopBarProps {
@@ -16,6 +17,17 @@ export function TopBar({ sound, onToggleSound, wide }: TopBarProps) {
         <GoLogo className="w-11 text-bone" />
         <span className="text-xs font-medium">GAME OVER DEPT.</span>
       </span>
+      <span className="flex items-center">
+        {/* Siempre a la vista: al final de la página nadie lo encontraba */}
+        <a
+          href={MAPS_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Mapa: cómo llegar a ${ADDRESS.street}, ${ADDRESS.area} ${ADDRESS.city}`}
+          className="flex h-11 items-center gap-1.5 px-2 text-xs font-semibold text-bone"
+        >
+          <MapPin size={16} strokeWidth={1.75} aria-hidden /> MAPA
+        </a>
       <button
         type="button"
         onClick={onToggleSound}
@@ -25,6 +37,7 @@ export function TopBar({ sound, onToggleSound, wide }: TopBarProps) {
       >
         <Icon size={18} strokeWidth={1.75} />
       </button>
+      </span>
     </header>
   )
 }

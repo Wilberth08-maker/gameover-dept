@@ -17,9 +17,15 @@ const DAYS: [Day, string][] = [
   ['cualquiera', 'CUANDO HAYA'],
 ]
 
-/** El cartel grande va encima y a la derecha; se turnan en cada visita para que sea parejo. */
-const BIG = 'z-10 right-[-3%] top-0 h-full w-[59%] rotate-[2.2deg]'
-const SMALL = 'left-[-2%] top-[7%] h-[84%] w-[52%] -rotate-[3.2deg]'
+/** Cada cartel vive del lado de su botón (Manuel izquierda, Wil derecha); lo que se turna en cada visita es quién va grande y encima. */
+const SIDE = {
+  manuel: { big: 'z-10 left-[-3%] top-0 h-full w-[59%] -rotate-[2.2deg]', small: 'left-[-2%] top-[7%] h-[84%] w-[52%] -rotate-[3.2deg]' },
+  wil: {
+    big: 'z-10 right-[-3%] top-0 h-full w-[59%] rotate-[2.2deg]',
+    // Rótulo a la derecha: a la izquierda lo tapa el cartel de Manuel
+    small: 'text-right right-[-2%] top-[7%] h-[84%] w-[52%] rotate-[3.2deg]',
+  },
+}
 
 function AskButtons({ service, day }: { service: Service; day: Day }) {
   return (
@@ -65,7 +71,7 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
           </h1>
           <div className="posters relative mx-auto mt-3 w-full min-[580px]:col-start-1 min-[580px]:row-span-2 min-[580px]:row-start-1 min-[580px]:mt-0">
             {BARBERS.map((barber) => (
-              <Poster key={barber.id} barber={barber} href={askUrl(barber, service, day)} className={barber.id === front ? BIG : SMALL} />
+              <Poster key={barber.id} barber={barber} href={askUrl(barber, service, day)} className={SIDE[barber.id][barber.id === front ? 'big' : 'small']} />
             ))}
           </div>
           <div className="relative z-20 mt-4 min-[580px]:col-start-2 min-[580px]:self-start">
@@ -100,7 +106,7 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
                     <span className={`size-2.5 shrink-0 rounded-full ${on ? 'bg-neon' : 'border border-white/40'}`} aria-hidden />
                     <span className="min-w-0 flex-1">{item.name}</span>
                     {item.demo && <Sample />}
-                    {!item.hidePrice && <span>{money(item.price)}</span>}
+                    <span>{money(item.price)}</span>
                   </button>
                 )
               })}

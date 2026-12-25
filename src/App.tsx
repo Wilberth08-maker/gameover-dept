@@ -26,8 +26,10 @@ import { StudioView } from './views/StudioView'
 
 /** Si nadie toca PRESS START, la película arranca sola y en silencio. */
 const AUTO_START_MS = 6000
-/** Si la escena no llega a tiempo, se entra directo a la portada. */
-const GIVE_UP_MS = 7000
+/** Tope de espera, con la página a la vista, si ya tocaron y la escena no llega. Mientras tanto está SALTAR. */
+const GIVE_UP_MS = 30000
+
+const canFilm = () => hasWebGL() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function App() {
   const { view, item, go, swap, closeItem } = useView()
@@ -52,14 +54,22 @@ export default function App() {
   open.current = piece
   const onOrder = useCallback((codes: string[]) => setOrder((now) => (open.current && now.includes(open.current.code) ? now : codes)), [])
 
-  const [film, setFilm] = useState<FilmState>(() =>
-    view === 'studio' && hasWebGL() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'gate' : 'done',
-  )
-  const filming = film !== 'done'
+  // La apertura corre la primera vez que se ve la portada, aunque se haya entrado por otra sección
+  const [film, setFilm] = useState<FilmState>(() => (canFilm() ? 'gate' : 'done'))
+  const filming = film !== 'done' && view === 'studio'
+  const [sceneReady, setSceneReady] = useState(false)
+  /** Ya se dibujó el primer cuadro de la película. */
+  const rolling = useRef(false)
   const stopFilmSound = useRef<() => void>(() => undefined)
   const giveUp = useRef(0)
 
   const endFilm = useCallback(() => setFilm('done'), [])
+  // Si la escena se cae antes de empezar, la película espera al reintento
+  const onSceneLost = useCallback(() => {
+    if (!rolling.current) return
+    stopFilmSound.current()
+    endFilm()
+  }, [endFilm])
 
   const playFilm = (withSound: boolean) => {
     setSound(withSound)
@@ -70,6 +80,7 @@ export default function App() {
   }
 
   const onFilmStart = () => {
+    rolling.current = true
     clearTimeout(giveUp.current)
     stopFilmSound.current()
     if (sound && audioContext()?.state === 'running') stopFilmSound.current = playFilmSound()
@@ -81,17 +92,35 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (loading || film !== 'gate') return
-    warmFilmSound()
-    const timer = setTimeout(() => setFilm('playing'), AUTO_START_MS)
-    return () => clearTimeout(timer)
-  }, [loading, film])
+    if (!loading && filming && film === 'gate') warmFilmSound()
+  }, [loading, filming, film])
+
+  // Arranca sola solo si la escena está lista y la página a la vista: en segundo plano nadie la vería
+  useEffect(() => {
+    if (loading || !filming || film !== 'gate' || !sceneReady) return
+    let timer = 0
+    const count = () => {
+      clearTimeout(timer)
+      if (!document.hidden) timer = window.setTimeout(() => setFilm('playing'), AUTO_START_MS)
+    }
+    count()
+    document.addEventListener('visibilitychange', count)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', count)
+    }
+  }, [loading, filming, film, sceneReady])
 
   useEffect(() => {
     if (film !== 'playing') return
-    giveUp.current = window.setTimeout(endFilm, GIVE_UP_MS)
-    // Si se van a otra app, no se queda sonando sola
+    const wait = () => {
+      clearTimeout(giveUp.current)
+      if (!document.hidden && !rolling.current) giveUp.current = window.setTimeout(endFilm, GIVE_UP_MS)
+    }
+    wait()
     const onVisibility = () => {
+      // Si aún no empezaba, los espera; a la mitad se corta, para que no se quede sonando sola
+      if (!rolling.current) return wait()
       if (!document.hidden) return
       stopFilmSound.current()
       endFilm()
@@ -105,9 +134,12 @@ export default function App() {
 
   // La película es a pantalla completa: sin desplazamiento y solo en la portada
   useEffect(() => {
-    if (view !== 'studio') endFilm()
+    if (view !== 'studio' && film === 'playing') {
+      stopFilmSound.current()
+      endFilm()
+    }
     document.documentElement.style.overflow = filming ? 'hidden' : ''
-  }, [view, filming, endFilm])
+  }, [view, film, filming, endFilm])
 
   const finishLoading = useCallback(() => setLoading(false), [])
 
@@ -156,14 +188,14 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div inert={loading} className="dock-clearance mx-auto flex min-h-dvh max-w-xl flex-col">
+      <div inert={loading} className={`mx-auto flex min-h-dvh max-w-xl flex-col ${view === 'studio' ? '' : 'dock-clearance'}`}>
         <div inert={filming} className={`relative z-10 transition-opacity duration-500 ${filming ? 'opacity-0' : 'opacity-100'}`}>
           <TopBar sound={sound} onToggleSound={toggleSound} wide={view !== 'studio'} />
         </div>
         <main className="flex flex-1 flex-col">
           {studioSeen && (
             <Slide active={view === 'studio'} side={trail.side}>
-              <StudioView active={view === 'studio'} film={film} onFilmStart={onFilmStart} onFilmEnd={endFilm} sound={sound} onDrops={(code) => select('drops', code)} onShutter={shutter} />
+              <StudioView active={view === 'studio'} film={film} onFilmStart={onFilmStart} onFilmEnd={endFilm} onSceneReady={setSceneReady} onSceneLost={onSceneLost} sound={sound} onDrops={(code) => select('drops', code)} onShutter={shutter} />
             </Slide>
           )}
           {view !== 'studio' && (
@@ -180,8 +212,13 @@ export default function App() {
       </div>
       {!loading && <PieceLayer piece={piece} order={order} onSwap={swapPiece} saved={saved} onToggleSaved={toggleSaved} onAsk={(drop) => openTicket({ drops: [drop], offers: [] })} onClose={closeItem} onAway={onAway} />}
       {ticket && <Ticket order={ticket} onClose={closeTicket} />}
-      <AnimatePresence>{!loading && film === 'gate' && <FilmGate key="gate" onStart={playFilm} />}</AnimatePresence>
-      {film === 'playing' && (
+      <AnimatePresence>{!loading && filming && film === 'gate' && <FilmGate key="gate" onStart={playFilm} />}</AnimatePresence>
+      {filming && film === 'playing' && !sceneReady && (
+        <p role="status" className="film-wait pointer-events-none fixed inset-0 z-20 grid place-items-center font-display text-3xl">
+          ENCENDIENDO…
+        </p>
+      )}
+      {filming && film === 'playing' && (
         <button
           type="button"
           onClick={skipFilm}
@@ -192,7 +229,7 @@ export default function App() {
       )}
       <ShutterFlash trigger={view} />
       <div className="grain" aria-hidden />
-      <AnimatePresence>{loading && <Preloader key="preloader" onDone={finishLoading} />}</AnimatePresence>
+      <AnimatePresence>{loading && <Preloader key="preloader" ready={!filming || sceneReady} onDone={finishLoading} />}</AnimatePresence>
     </MotionConfig>
   )
 }

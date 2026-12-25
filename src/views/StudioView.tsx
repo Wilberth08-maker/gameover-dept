@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { GoLogo } from '../components/brand/GoLogo'
 import { ShutterFlash } from '../components/fx/ShutterFlash'
 import { HeroPanel } from '../components/hero/HeroPanel'
@@ -9,14 +9,15 @@ import { SceneBoundary } from '../components/hero/SceneBoundary'
 import { frameMirror, frameRoom, glassPiece } from '../components/hero/framing'
 import type { FilmState } from '../components/hero/film'
 import type { Place } from '../components/three/StudioCanvas'
-import { ADDRESS, MAPS_URL } from '../data/business'
 import { DROPS } from '../data/drops'
 import { useMirrorRoom } from '../hooks/useMirrorRoom'
 import { playCrtOff, startNeonHum } from '../lib/studioSound'
 import { hasWebGL } from '../lib/webgl'
 
 const StudioCanvas = lazy(async () => {
-  const scene = await import('../components/three/StudioCanvas')
+  const load = () => import('../components/three/StudioCanvas')
+  // Un corte de señal no debe dejar la visita sin espejo: se intenta una vez más
+  const scene = await load().catch(() => new Promise((resolve) => setTimeout(resolve, 1500)).then(load))
   await scene.prepare()
   return scene
 })
@@ -31,6 +32,8 @@ interface StudioViewProps {
   film: FilmState
   onFilmStart: () => void
   onFilmEnd: () => void
+  onSceneReady: (ready: boolean) => void
+  onSceneLost: () => void
   sound: boolean
   /** Abre el drop, o una pieza concreta. */
   onDrops: (code?: string) => void
@@ -38,7 +41,7 @@ interface StudioViewProps {
 }
 
 /** Portada. Todo lo que se toca es HTML: sin WebGL queda el logo y se puede agendar igual. */
-export function StudioView({ active, film, onFilmStart, onFilmEnd, sound, onDrops, onShutter }: StudioViewProps) {
+export function StudioView({ active, film, onFilmStart, onFilmEnd, onSceneReady, onSceneLost, sound, onDrops, onShutter }: StudioViewProps) {
   const reduced = useReducedMotion() ?? false
   const { inside, enter, leave } = useMirrorRoom()
   const [attempt, setAttempt] = useState(0)
@@ -50,6 +53,11 @@ export function StudioView({ active, film, onFilmStart, onFilmEnd, sound, onDrop
     return () => clearTimeout(timer)
   }, [])
   const [ready, setReady] = useState(false)
+  useEffect(() => onSceneReady(ready), [ready, onSceneReady])
+  // Sin escena posible no hay película: queda la portada con el logo
+  useEffect(() => {
+    if (failed) onFilmEnd()
+  }, [failed, onFilmEnd])
   const [place, setPlace] = useState<Place>(inside ? 'room' : 'mirror')
   const [pieceCode, setPieceCode] = useState<string | null>(null)
   const [size, setSize] = useState({ w: 0, h: 0, top: 0, hero: 0, room: 0 })
@@ -138,13 +146,13 @@ export function StudioView({ active, film, onFilmStart, onFilmEnd, sound, onDrop
 
   // Al ir a WhatsApp el teléfono puede retirar WebGL: se reintenta al volver antes de usar el respaldo
   const onFail = useCallback(() => {
-    onFilmEnd()
+    onSceneLost()
     setReady(false)
     setPieceCode(null)
     const retry = () => setAttempt((n) => n + 1)
     if (!document.hidden) return retry()
     document.addEventListener('visibilitychange', retry, { once: true })
-  }, [onFilmEnd])
+  }, [onSceneLost])
   const onReady = useCallback(() => setReady(true), [])
 
   const track = (event: PointerEvent) => {
@@ -300,24 +308,6 @@ export function StudioView({ active, film, onFilmStart, onFilmEnd, sound, onDrop
         </div>
       </section>
 
-      <section className="px-5 pt-6" aria-labelledby="ubicacion">
-        <h2 id="ubicacion" className="font-display text-2xl leading-none uppercase">
-          Ubicación
-        </h2>
-        <a
-          href={MAPS_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 flex min-h-11 items-center gap-3 text-sm leading-relaxed text-ash underline decoration-line underline-offset-4"
-        >
-          <MapPin size={18} className="shrink-0" aria-hidden />
-          <span>
-            {ADDRESS.street}, {ADDRESS.area}
-            <br />
-            {ADDRESS.city}
-          </span>
-        </a>
-      </section>
       <ShutterFlash trigger={place === 'room' ? 'room' : 'mirror'} />
     </>
   )

@@ -398,3 +398,25 @@ w-mark {
     animation: none;
   }
 }
+
+/* Barra de la pantalla de carga */
+.load-bar {
+  animation: load-bar 0.9s ease-in-out infinite;
+}
+@keyframes load-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+/* Solo aparece si la escena de verdad se tarda */
+.film-wait {
+  animation: film-wait 0.4s 0.5s both;
+}
+@keyframes film-wait {
+  from {
+    opacity: 0;
+  }
+}

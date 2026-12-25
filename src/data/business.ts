@@ -12,8 +12,6 @@ export interface Offer {
   name: string
   detail?: string
   price: number
-  /** El precio es dato interno: la interfaz no lo muestra. */
-  hidePrice?: boolean
   demo?: boolean
 }
 
@@ -39,8 +37,9 @@ export const BARBERS: Barber[] = [
   { id: 'wil', name: 'WIL', player: 'PLAYER 02', phone: '9831913905' },
 ]
 
+/** Precios solo en "¿Qué te hacemos?": nunca en la portada, el estudio, WhatsApp ni los metadatos. */
 export const SERVICES: Service[] = [
-  { id: 'corte', name: 'Corte de cabello', ask: 'un corte de cabello', price: 200, hidePrice: true },
+  { id: 'corte', name: 'Corte de cabello', ask: 'un corte de cabello', price: 200 },
   { id: 'corte-barba', name: 'Corte + Barba', ask: 'corte y barba', price: 300, demo: true },
   { id: 'barba', name: 'Arreglo de barba', ask: 'un arreglo de barba', price: 130, demo: true },
   { id: 'ceja', name: 'Ceja / Detalle', ask: 'un detalle de ceja', price: 60, demo: true },
