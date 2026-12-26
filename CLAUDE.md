@@ -49,7 +49,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | `PRESS START` | Un toque enciende la película con sonido (el navegador lo exige). Sin toque arranca sola y muda a los 6 s. Hay `SALTAR` | Confirmado |
 | Precio del corte | No se muestra en la portada, el estudio, WhatsApp ni los metadatos: ya tienen clientela. **Excepción pedida después:** sí se muestra `$200` en `¿Qué te hacemos?` de `BARBER` | Confirmado, hecho |
 | Entrada a la web | La apertura corre siempre la primera vez que se ve la portada en cada carga, aunque se entre por otra sección. Nunca se salta por lentitud ni por salir a otra app en `PRESS START` | Pedido por el usuario, hecho |
-| Ubicación | Acceso `MAPA` en la barra superior de todas las secciones. Se quitó el bloque del final de la portada, que ahora mide una sola pantalla. Sigue la cinta `CÓMO LLEGAR` en `BARBER` | Pidió mejorarla; falta su visto bueno |
+| Ubicación | Acceso `MAPA` en la barra superior de todas las secciones. Se quitó el bloque del final de la portada, que ahora mide una sola pantalla. Sigue la cinta `CÓMO LLEGAR` en `BARBER` | Confirmado, hecho |
 | Lado de los carteles | Manuel siempre a la izquierda y Wil a la derecha, igual que sus botones. En cada visita solo se turna quién va grande y encima | Pedido por el usuario, hecho |
 | Espejo en computadora | Más ancho (1.80 m) y más alto: título y botones van en una sola franja (desde 1024 px) para cederle espacio. No pasa por debajo de las letras: taparía tijeras y prendas. Al salir una prenda, el texto se apaga y ella llena el cristal | Confirmado |
 | Grafitis | Collage desordenado de tatuajes tipo flash: tamaños muy distintos, encimados, cortados en la orilla o detrás del espejo. **Rechazado por el usuario:** letras en columna y dibujos alineados del mismo tamaño ("puntos de dominó"). `GAME` / `OVER` acostados solo en computadora y en el estudio. El rosa se usa SOLO en grafitis | Confirmado |
@@ -73,8 +73,9 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Pedido | Ticket impreso para una prenda, un producto o todo `SAVED`. Perfumes y productos se guardan junto con la ropa y se piden en un solo mensaje. Vendidas y apartadas no entran | Confirmado, hecho en Fase 5 |
 | Citas | La web **pregunta** si hay espacio (servicio + `HOY` / `MAÑANA` / `CUANDO HAYA`), nunca da la cita por hecha: tienen muchas y no es seguro. No mostrar horarios libres ni decir "cita agendada" | Confirmado, hecho en Fase 5 |
 | Corte junto con el pedido | Casilla del ticket que agrega al mensaje la pregunta por un corte | Confirmado, hecho en Fase 5 |
-| Silla de barbero 3D | En `BARBER`, sección `¿Qué te hacemos?`. Se gira con el dedo 360° y reacciona al servicio: corte = gira y queda de frente; barba = reclina respaldo y sube descansapiés; ceja = reclina poco. Modelo propio con la foto del usuario como referencia, mostrado con imágenes ya dibujadas y no con otra escena 3D en vivo. Se conserva la elección de barbero. Boceto: `scripts/.cache/fase5/bocetos-silla.png`. Modelo en `scripts/.cache/fase5/silla3d/` (fuera de Git) e imagen en `scripts/.cache/fase5/silla-modelo.png` | Confirmado, hecho. Le encantó el modelo |
+| Silla de barbero 3D | En `BARBER`, sección `¿Qué te hacemos?`. Se gira con el dedo 360° y reacciona al servicio: corte = gira y queda de frente; barba = reclina respaldo y sube descansapiés; ceja = reclina poco; cada combinación tiene su postura. Modelo propio con la foto del usuario como referencia. La parte de atrás es interpretada: si manda foto, copiarla | Confirmado, hecho |
 | Neón de la silla | El verde va en el tubo, el muro y el piso; en la silla solo un filo en las orillas del cuero. **Rechazado:** el reposapiés pintado de verde (la silla es negra con cromo) | Confirmado, hecho |
+| Silla en vivo en lugar de imágenes | La primera versión, con imágenes, se veía borrosa y a brincos al frenar (**descartada por el usuario**). Ahora es 3D en vivo con piel charolada y costados laqueados. La probó en su Honor Magic 8 Lite: "va superfluido", le encantó | Confirmado, hecho |
 | Combinar servicios | Poder elegir varios a la vez, p. ej. corte + ceja / detalle. "Corte + Barba" ya no es botón: al elegir los dos se aplica el combo (`COMBO`, $300 de muestra). Siempre queda al menos uno | Confirmado, hecho |
 | Elegir qué pedir | En `SAVED`, seleccionar cuáles de las guardadas entran al pedido. Todo empieza seleccionado; se recuerda lo que se desmarca. Sustituye al `PEDIR` de cada renglón | Confirmado, hecho |
 | Enlace corto | `/p/CAM-017`, con vista previa en WhatsApp. `?item=CAM-017` también abre la prenda | Confirmado, hecho en Fase 5 |
@@ -211,7 +212,7 @@ src/
 - Calidad de estudio: bordes biselados (`RoundedBox`), PBR calibrado y reflejos. Prohibido `BoxGeometry` sin biselar.
 - `<Environment>` con `Lightformer` propios; no usar `preset`, que descarga HDR de un servidor externo.
 - Geometría procedural o `.glb` con Draco < 2 MB. `Suspense` con fallback elegante.
-- Cargar three.js en diferido, un solo `<Canvas>`, pausado cuando no se ve. Liberar geometrías, materiales y texturas al desmontar.
+- Cargar three.js en diferido. Solo dos escenas: el `<Canvas>` de la portada y la silla de `BARBER`; cada una en pausa cuando no se ve o no se mueve. Liberar geometrías, materiales y texturas al desmontar.
 - Si WebGL falla, los CTAs deben seguir funcionando: van en HTML, no dentro del canvas.
 
 **General**
@@ -222,7 +223,7 @@ src/
 - `npm run dev` (puerto 5173, visible en la red Wi-Fi para probar en el celular) y `npm run build` (revisa tipos y compila).
 - Tailwind v4: los tokens viven en `@theme` dentro de `src/index.css`; no hay `tailwind.config`.
 - `useView`: la vista vive en el hash (`#drops`), así "atrás" en Android navega. `?item=` y `/p/` se convierten en `#drops/…` al cargar.
-- `useSwipeViews`: el gesto entre secciones. Usa eventos táctiles porque el navegador cancela los de puntero al desplazar un tubo. No actúa en `dialog`, `nav`, `input`, ni a 24 px de las orillas (gesto "atrás" del teléfono). Una zona nueva con gesto propio se agrega a `OWN_GESTURE`; las listas que se deslizan de lado se detectan solas. Probado con toques simulados: **falta un teléfono real**.
+- `useSwipeViews`: el gesto entre secciones. Usa eventos táctiles porque el navegador cancela los de puntero al desplazar un tubo. No actúa en `dialog`, `nav`, `input`, ni a 24 px de las orillas (gesto "atrás" del teléfono). Una zona nueva con gesto propio lleva `data-own-gesture`; las listas que se deslizan de lado se detectan solas. Probado con toques simulados: **falta un teléfono real**.
 - `ShutterFlash`: máximo un destello cada 900 ms y ninguno con `prefers-reduced-motion`.
 - Cuidado: `useEffect(() => window.scrollTo(...))` rompe la app en Chrome reciente (devuelve una promesa). Usar llaves.
 
@@ -296,9 +297,11 @@ src/
 - **Falta probar:** vista previa real en WhatsApp (requiere publicar), teléfono real y navegador de Instagram.
 
 **Silla, servicios y selección (después de la Fase 5)**
-- `node scripts/chair/render.mjs [postura…]` dibuja las hojas de `src/assets/chair/` con el Chrome instalado (1 min). El modelo es `scripts/chair/model.js`. Cada hoja son 36 cuadros (10° cada uno) de 512x439; `strip` son 24 cuadros del reclinado vistos a 40°. Si cambian los pasos, ajustar `POSES` en `render.mjs` **y** en `chairSheets.ts`.
-- Peso: ~290 KB por postura, y `strip` 190 KB. Se descargan al asomarse la silla, y cada postura solo si se elige. Se conservan dos posturas en memoria (30 MB cada una).
-- `Chair.tsx`: al cambiar de servicio gira a 40°, recorre la tira y sigue girando en la postura nueva. Tocarla interrumpe todo. `data-own-gesture` la excluye del deslizón entre secciones.
+- `node scripts/chair/render.mjs` (con Node 22.14, agregar `--experimental-strip-types`) guarda en `src/assets/chair/` la forma ya calculada (`chair.bin`, 201 KB con gzip) y una imagen de respaldo por postura (~20 KB). Correrlo si cambia `scripts/chair/model.js`, o la luz y los materiales de `chairLive.ts`. `pack()` en `export.js` y `unpack()` en `chairLive.ts` van juntos.
+- `chairLive.ts` es la escena, sin React: solo dibuja mientras algo se mueve y baja la nitidez si el teléfono no da el ancho. `Chair.tsx` la monta, y `chairPoses.ts` tiene el reclinado de cada combinación.
+- Hay una sola silla por visita (`shared`): se prepara 0.7 s después de entrar a `BARBER` y se reutiliza al volver. Es un segundo contexto WebGL además del de la portada, que queda en pausa. No crear más.
+- Sin WebGL, o si el teléfono lo retira, queda la imagen de esa postura; se rearma hasta 2 veces.
+- `data-own-gesture` la excluye del deslizón entre secciones. `checkShaderErrors` va apagado en producción: congelaba la página.
 - `quote()`, `nameServices()` y `COMBO` en `business.ts`; el texto del mensaje en `listServices()`.
 - `go:skipped`: guardadas que no entran al pedido. Se anotan las que NO van, para que lo recién guardado entre seleccionado.
 - `PRESS START` lleva fondo sólido: con la escena detrás, el espejo se encimaba con los textos.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Check, MapPin } from 'lucide-react'
 import { Chair } from '../components/barber/Chair'
-import { poseOf } from '../components/barber/chairSheets'
+import { poseOf } from '../components/barber/chairPoses'
 import { Poster } from '../components/barber/Poster'
 import { ProductShelf } from '../components/barber/Products'
 import { Sample } from '../components/barber/Sample'
