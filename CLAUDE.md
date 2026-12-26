@@ -11,6 +11,17 @@ Lee este archivo completo al iniciar cada sesión. Idioma de trabajo y de la int
 
 ---
 
+## 0. Dónde nos quedamos (25-dic-2026)
+
+Actualizar esta sección al cerrar cada sesión de trabajo.
+
+- **Listo y publicado:** barbería, Bodega, visor, `SAVED`, ticket con sonido, enlaces cortos, tráiler (con canción y solo efectos) y panel local con buscador y marcado de cuello.
+- **En curso:** venta de la web a sus dueños. La cotización en PDF está en la raíz, fuera de Git; sus precios no se escriben en este repositorio, que solo guarda código. El panel no se entrega: lo usa el desarrollador para actualizar el catálogo.
+- **Falta para entregar:** precios reales de servicios, perfumes y productos (quitar los `demo: true`), prueba en iPhone y en el navegador de Instagram, hospedaje que permita uso comercial y dominio.
+- **Sin confirmar:** marcar pinzas en el panel y corregir los recortes de la lista de §2.
+- **Después:** Fase 7 (control desde el celular con Supabase), solo cuando el usuario la pida.
+- **Solo en la laptop, fuera de Git:** PDF del catálogo, `fotos-originales/` (cuando exista), `scripts/.cache/`, `trailer/musica/`, `trailer/salida/` y `trailer/takes/`. Respaldarlos aparte.
+
 ## 1. Checklist de fases
 
 - [x] **Fase 0** — `CLAUDE.md`, dirección creativa y recomendaciones (elecciones confirmadas, ver §2)
