@@ -11,9 +11,6 @@ import path from 'node:path'
 import opentype from 'opentype.js'
 import sharp from 'sharp'
 import type { Plugin } from 'vite'
-import base from '../src/data/drops.json'
-import extra from '../src/data/drops.extra.json'
-import overrides from '../src/data/drops.overrides.json'
 import { mergeDrops, type Drop, type Overrides } from '../src/lib/mergeDrops'
 import { GO_PATH } from '../src/components/brand/logoPath'
 import { sharePath } from '../src/lib/shareLink'
@@ -106,6 +103,9 @@ async function homeCard(font: Font, back: Buffer, worn: string) {
   return sharp(back).composite([{ input: ink }]).jpeg({ quality: 84, mozjpeg: true }).toBuffer()
 }
 
+/** Se leen al compilar y no con `import`: así Vite no reinicia el servidor cada vez que el panel guarda. */
+const data = async <T>(file: string): Promise<T> => JSON.parse(await readFile(path.join(ROOT, 'src', 'data', file), 'utf8'))
+
 export function sharePages(): Plugin {
   let out = ''
   return {
@@ -115,7 +115,7 @@ export function sharePages(): Plugin {
       out = path.resolve(config.root, config.build.outDir)
     },
     async closeBundle() {
-      const drops = mergeDrops(base as Drop[], extra as Drop[], overrides as Overrides).filter((drop) => !drop.hidden && drop.frontImage)
+      const drops = mergeDrops(await data<Drop[]>('drops.json'), await data<Drop[]>('drops.extra.json'), await data<Overrides>('drops.overrides.json')).filter((drop) => !drop.hidden && drop.frontImage)
       const html = await readFile(path.join(out, 'index.html'), 'utf8')
       const file = await readFile(FONT)
       const font = opentype.parse(new Uint8Array(file).buffer)

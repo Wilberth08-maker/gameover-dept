@@ -6,6 +6,7 @@ rembg: su arranque tardaba minutos en una laptop de 8 GB por funciones que no us
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import json
@@ -195,6 +196,15 @@ def trim(image: Image.Image, center: float | None = None) -> tuple[Image.Image, 
         half = max(middle - left, right - middle)
         left, right = middle - half, middle + half
     return image.crop((left, int(rows[0]), right, int(rows[-1]) + 1)), bool(cropped)
+
+
+def full_layer(cutter: Cutter, data: bytes, **fix) -> dict:
+    """Recorte del tamaño de la foto completa, para marcar el cuello encima. No guarda nada en la web."""
+    image = cutter.cut(data, **fix)
+    out = io.BytesIO()
+    image.save(out, "WEBP", quality=WEBP_QUALITY)
+    encoded = base64.b64encode(out.getvalue()).decode("ascii")
+    return {"src": f"data:image/webp;base64,{encoded}", "width": image.width, "height": image.height}
 
 
 def export_photo(cutter: Cutter, data: bytes, name: str, **fix) -> dict:

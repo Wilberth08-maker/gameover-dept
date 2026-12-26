@@ -16,7 +16,7 @@ Si dice que el puerto 5173 está ocupado, el servidor ya está encendido: solo a
 
 ## 2. Precios, vendidos y apartados
 
-Busca la prenda por código (`CAM-017`) o por nombre.
+Busca la prenda por código (`cam17`), nombre, talla, precio, categoría o estado, en cualquier orden: `negra m`, `hoodie vendido`, `$500`. La tecla `/` te lleva al buscador.
 
 | Quiero… | En el panel |
 |---|---|
@@ -36,7 +36,13 @@ Después refresca la web local para ver el cambio. **El público no lo ve hasta 
 
 Revisa el recorte con `Fondo verde`: sobre negro no se nota si falta tela. Si quedó mal, usa `Otro recorte`.
 
-**Cuidado:** volver a recortar o cambiar una foto del catálogo original le quita la limpieza de cuello y pinzas que ya tiene.
+**Si se ve el maniquí o el gancho en el cuello** (camisas, deportivas y hoodies):
+
+1. Toca `Marcar cuello` debajo de la foto. La primera vez tras encender el servidor puede tardar hasta un minuto.
+2. Toca el borde del cuello de izquierda a derecha, con 5 a 9 puntos. El primero y el último van en lo más alto de la tela.
+3. Revisa `Así va a quedar`, corrige arrastrando los puntos y toca `Guardar cuello`.
+
+`Otro recorte` conserva la marca. **Cuidado:** si cambias la foto, hay que marcar el cuello otra vez. En pantalones y shorts todavía no se pueden marcar las pinzas desde el panel: una foto nueva pierde esa limpieza.
 
 ## 4. Cargar un PDF nuevo
 

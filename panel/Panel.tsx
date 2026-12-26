@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Plus, Search } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Plus, Search, X } from 'lucide-react'
 import { GoLogo } from '../src/components/brand/GoLogo'
 import { mergeDrops, type MergedDrop } from '../src/lib/mergeDrops'
 import { api, type NewDrop, type PanelState, type Side } from './api'
 import { BACKDROPS, DropCard, type Backdrop } from './DropCard'
+import { NeckEditor } from './NeckEditor'
 import { CATEGORY_LABELS, NewDropDialog } from './NewDropDialog'
+import { matches } from './search'
 
 const FILTERS: Record<string, (d: MergedDrop) => boolean> = {
   Todas: () => true,
@@ -15,7 +17,6 @@ const FILTERS: Record<string, (d: MergedDrop) => boolean> = {
   Ocultas: (d) => d.hidden,
 }
 
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const SELECT = 'h-10 rounded-lg border border-line bg-carbon px-3 text-xs text-bone'
 
 export function Panel() {
@@ -27,6 +28,8 @@ export function Panel() {
   const [backdrop, setBackdrop] = useState<Backdrop>('oscuro')
   const [compare, setCompare] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [neck, setNeck] = useState<{ code: string; side: Side } | null>(null)
+  const search = useRef<HTMLInputElement>(null)
 
   /** Ejecuta una acción, recarga los datos y avisa el resultado. */
   const run = useCallback(async (action: () => Promise<unknown>, done?: string) => {
@@ -45,6 +48,17 @@ export function Panel() {
     void run(async () => undefined)
   }, [run])
 
+  // "/" lleva al buscador desde cualquier parte
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || document.querySelector('dialog[open]') || document.activeElement?.matches('input, select')) return
+      event.preventDefault()
+      search.current?.select()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   useEffect(() => {
     if (!notice || notice.bad) return
     const timer = setTimeout(() => setNotice(null), 3000)
@@ -53,7 +67,7 @@ export function Panel() {
 
   const drops = useMemo(() => (state ? mergeDrops(state.base, state.extra, state.overrides) : []), [state])
   const shown = drops.filter(
-    (d) => FILTERS[filter](d) && (!category || d.category === category) && plain(`${d.code} ${d.name}`).includes(plain(query)),
+    (d) => FILTERS[filter](d) && (!category || d.category === category) && matches(d, query),
   )
   const live = drops.filter((d) => d.status === 'disponible' && !d.hidden)
   const totals = [
@@ -104,7 +118,14 @@ export function Panel() {
         <label className="flex h-10 min-w-56 flex-1 items-center gap-2 rounded-lg border border-line bg-carbon px-3 text-ash">
           <Search size={16} />
           <span className="sr-only">Buscar</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Código o nombre" className="w-full bg-transparent text-sm text-bone outline-none placeholder:text-ash" />
+          <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setQuery('')} placeholder="Código, nombre, talla o precio" className="w-full bg-transparent text-sm text-bone outline-none placeholder:text-ash" />
+          {query ? (
+            <button type="button" aria-label="Borrar búsqueda" onClick={() => (setQuery(''), search.current?.focus())} className="grid size-8 shrink-0 place-items-center hover:text-bone">
+              <X size={16} />
+            </button>
+          ) : (
+            <kbd className="rounded border border-line px-1.5 text-[11px]">/</kbd>
+          )}
         </label>
         <select aria-label="Estado" value={filter} onChange={(e) => setFilter(e.target.value)} className={SELECT}>
           {Object.keys(FILTERS).map((name) => <option key={name}>{name}</option>)}
@@ -123,6 +144,14 @@ export function Panel() {
       </div>
 
       {state && <p className="mb-4 text-xs text-ash">{shown.length} de {drops.length} piezas. Los cambios se guardan solos.</p>}
+      {state && !shown.length && (
+        <div className="grid justify-items-center gap-4 py-20 text-sm text-ash">
+          Ninguna prenda coincide.
+          <button type="button" onClick={() => (setQuery(''), setFilter('Todas'), setCategory(''))} className="h-11 rounded-lg border border-line px-5 text-bone hover:border-ash">
+            Ver todas
+          </button>
+        </div>
+      )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-4">
         {shown.map((drop) => (
           <DropCard
@@ -130,12 +159,22 @@ export function Panel() {
             {...{ drop, backdrop, compare }}
             onSave={(changes) => void run(() => api.save(drop.code, changes), `${drop.code} guardada`)}
             onRecut={async (side, method) => void (await run(() => api.recut(drop.code, side, method), `${drop.code}: nuevo recorte (${method})`))}
+            onNeck={(side) => setNeck({ code: drop.code, side })}
             onUpload={async (side, file) => void (await run(() => api.photo(drop.code, side, file), `${drop.code}: foto de ${side} lista`))}
           />
         ))}
       </div>
 
       <NewDropDialog open={creating} onClose={() => setCreating(false)} onCreate={create} />
+      {neck && (
+        <NeckEditor
+          key={`${neck.code}-${neck.side}`}
+          {...neck}
+          backdrop={backdrop}
+          onClose={() => setNeck(null)}
+          onSave={(points) => run(() => api.neck(neck.code, neck.side, points), `${neck.code}: cuello ${points ? 'guardado' : 'sin marca'}`)}
+        />
+      )}
       {notice && (
         <button
           type="button"

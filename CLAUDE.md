@@ -69,7 +69,9 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Limpieza del maniquí | Aplicada a las 100 piezas: 124 fotos con `neck` (camisas, deportivas y hoodies) y 28 con `neck` + `clips` (pantalones y shorts). Quedaron como estaban, a propósito: `CAM-038` frente (la etiqueta cuelga arriba del cuello) y `HOD-010` | Confirmado, hecho |
 | Pantalones y shorts | Conservan las pinzas, la varilla y el ganchito REALES de la foto; el gancho dibujado se une ahí. Le encantó. **Descartado:** pinzas dibujadas (se verían dobles) y cortar en la cintura. Si la cámara cortó una pinza, no se inventa | Confirmado, hecho |
 | Defectos de recorte por corregir | Recomendado como tanda aparte, con contorno manual como `CAM-021`. Tela translúcida: `CAM-003 004 006 020 029 032 033 034 035 036 038 040 042 046`, `CDP-008`, `HOD-004 005 006`, `PSD-003 004 005 008`, `PAN-009 010`. Restos del fondo o del tripié: `CAM-014 035 044`, `CDP-003 005 007`, `HOD-003 014 016`, `PAN-007` | Pendiente |
-| Marcar el cuello en el panel | Botón para marcar el borde del cuello con unos toques al subir una foto: borra maniquí y gancho con el mismo método `neck` de `scripts/cutout.py`. Mientras no exista, volver a recortar o cambiar una foto desde el panel pierde su limpieza de cuello | Confirmado, falta hacerlo (después de la limpieza del catálogo) |
+| Marcar el cuello en el panel | Botón `Marcar cuello` en camisas, deportivas y hoodies: unos toques en el borde, vista previa en vivo y guardar. La marca se conserva con `Otro recorte`; al cambiar la foto hay que marcar de nuevo | Confirmado, hecho |
+| Buscador del panel | Busca por código (`cam17`), nombre, talla, precio, categoría y estado, en cualquier orden. Tecla `/` | Pedido por el usuario, hecho |
+| Backend con Supabase (Fase 7) | Se deja para después: por ahora no lo va a usar | Decidido por el usuario |
 | Marcar pinzas en el panel | Extender ese botón a pantalones y shorts: tocar la cintura, las dos pinzas, las puntas de la varilla y el ganchito, con vista previa. Usa el método `clips`. Mientras no exista, un pantalón subido o vuelto a recortar desde el panel sale con el bloque negro a la vista | Propuesto, el usuario preguntó si se puede; falta que confirme |
 | Vista `BARBER` | Carteles B&N rotos pegados al concreto; el grande se turna entre Manuel y Wil en cada visita. Abajo, servicios pintados y repisas de perfumes y productos (nada se desliza de lado). **Descartado:** dos espejos (repite la portada) y pantalla partida (estira las fotos) | Confirmado, hecho en Fase 5 |
 | Pedido | Ticket impreso para una prenda, un producto o todo `SAVED`. Perfumes y productos se guardan junto con la ropa y se piden en un solo mensaje. Vendidas y apartadas no entran | Confirmado, hecho en Fase 5 |
@@ -251,6 +253,9 @@ src/
 - Revisar recortes sobre fondo **verde**: sobre negro no se nota si falta tela.
 - **Panel:** `npm run dev` y abrir `http://localhost:5173/panel/`. `panel/server.ts` guarda los JSON y ejecuta `scripts/cut_worker.py`. Solo acepta peticiones de esta computadora; no exponerlo a internet.
 - Las fotos subidas llevan un hash en el nombre para que ningún celular muestre la versión vieja. Los originales quedan en `fotos-originales/` (fuera de Git).
+- Cuello en el panel: `NeckEditor.tsx` dibuja la vista previa en el navegador y `neck.ts` suaviza la curva (la comparten navegador y servidor). `scripts/panel_fixes.json` guarda las ayudas de cada foto recortada en el panel y de qué original salió; sí va a Git. Siempre se recorta desde ese original, no desde una copia.
+- El primer recorte tras encender el servidor tarda hasta un minuto, por cargar el modelo; los siguientes, de 1 a 2 s.
+- **Cuidado:** nada que use `vite.config.ts` debe hacer `import` de los JSON de `src/data`: cada guardado del panel reiniciaba el servidor, apagaba el recorte y podía cortar otra petición. Leerlos con `readFile` al compilar.
 - `npm run build` ejecuta antes `check:drops`, que detiene el build si hay datos inválidos o fotos faltantes.
 - Vite no recarga al cambiar los datos (para no interrumpir el panel): refrescar la web para ver los cambios.
 

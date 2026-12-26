@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
-import { Eye, EyeOff, ImagePlus, LoaderCircle, Minus, RefreshCw } from 'lucide-react'
+import { Eye, EyeOff, ImagePlus, LoaderCircle, Minus, RefreshCw, Spline } from 'lucide-react'
 import type { DropChanges, DropImage, DropStatus, MergedDrop } from '../src/lib/mergeDrops'
 import { METHODS, type Side } from './api'
+
+const NECKED = ['camisas', 'deportivo', 'hoodies']
 
 const STATUS: { value: DropStatus; label: string; on: string }[] = [
   { value: 'disponible', label: 'Disponible', on: 'bg-bone text-obsidian' },
@@ -20,9 +22,11 @@ interface PhotoSlotProps {
   compare: boolean
   onUpload: (file: File) => Promise<void>
   onRecut: (method: string) => Promise<void>
+  /** Solo en prendas con cuello. */
+  onNeck?: () => void
 }
 
-function PhotoSlot({ code, side, image, backdrop, compare, onUpload, onRecut }: PhotoSlotProps) {
+function PhotoSlot({ code, side, image, backdrop, compare, onUpload, onRecut, onNeck }: PhotoSlotProps) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const attempt = useRef(0)
@@ -95,6 +99,17 @@ function PhotoSlot({ code, side, image, backdrop, compare, onUpload, onRecut }: 
           <RefreshCw size={13} /> Otro recorte
         </button>
       )}
+      {image && onNeck && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onNeck}
+          aria-label={`Marcar el cuello de ${side} de ${code}`}
+          className="flex h-9 w-full items-center justify-center gap-1.5 text-xs text-ash hover:text-bone disabled:opacity-40"
+        >
+          <Spline size={13} /> Marcar cuello
+        </button>
+      )}
       {compare && image && <img src={original} alt={`Foto original de ${side}`} loading="lazy" className="h-52 w-full object-contain p-2" />}
       <input
         ref={input}
@@ -151,16 +166,18 @@ interface DropCardProps {
   onSave: (changes: DropChanges) => void
   onUpload: (side: Side, file: File) => Promise<void>
   onRecut: (side: Side, method: string) => Promise<void>
+  onNeck: (side: Side) => void
 }
 
-export function DropCard({ drop, backdrop, compare, onSave, onUpload, onRecut }: DropCardProps) {
+export function DropCard({ drop, backdrop, compare, onSave, onUpload, onRecut, onNeck }: DropCardProps) {
+  const neck = (side: Side) => (NECKED.includes(drop.category) ? () => onNeck(side) : undefined)
   const sellOne = () => onSave(drop.stock > 1 ? { stock: drop.stock - 1 } : { status: 'vendido' })
 
   return (
     <article className={`overflow-hidden rounded-xl border border-line bg-carbon ${drop.hidden ? 'opacity-50' : ''}`}>
       <div className="flex gap-px">
-        <PhotoSlot code={drop.code} side="frente" image={drop.frontImage} {...{ backdrop, compare }} onUpload={(f) => onUpload('frente', f)} onRecut={(m) => onRecut('frente', m)} />
-        <PhotoSlot code={drop.code} side="espalda" image={drop.backImage} {...{ backdrop, compare }} onUpload={(f) => onUpload('espalda', f)} onRecut={(m) => onRecut('espalda', m)} />
+        <PhotoSlot code={drop.code} side="frente" image={drop.frontImage} {...{ backdrop, compare }} onUpload={(f) => onUpload('frente', f)} onRecut={(m) => onRecut('frente', m)} onNeck={neck('frente')} />
+        <PhotoSlot code={drop.code} side="espalda" image={drop.backImage} {...{ backdrop, compare }} onUpload={(f) => onUpload('espalda', f)} onRecut={(m) => onRecut('espalda', m)} onNeck={neck('espalda')} />
       </div>
       <div className="grid gap-3 p-3">
         <div className="flex items-center justify-between">

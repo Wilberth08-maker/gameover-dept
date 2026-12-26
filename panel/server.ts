@@ -12,10 +12,13 @@ import { createInterface } from 'node:readline'
 import type { Plugin } from 'vite'
 import { CATEGORIES, EDITABLE, findErrors } from '../scripts/drop_rules.mjs'
 import type { Drop, DropChanges, DropImage, Overrides } from '../src/lib/mergeDrops'
+import { isNeck, smoothNeck, type Point } from './neck'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DATA = path.join(ROOT, 'src', 'data')
 const UPLOADS = path.join(ROOT, 'fotos-originales')
+const ORIGINALS = path.join(ROOT, 'scripts', '.cache', 'originales')
+const PANEL_FIXES = path.join(ROOT, 'scripts', 'panel_fixes.json')
 const PYTHON = path.join(ROOT, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 const MAX_UPLOAD = 25 * 1024 * 1024
 /** Sin fotos nuevas en este tiempo, se cierra Python para devolver la memoria. */
@@ -30,8 +33,8 @@ class PanelError extends Error {
 const readData = async <T>(file: string): Promise<T> => JSON.parse(await readFile(path.join(DATA, file), 'utf8'))
 
 /** Escribe aparte y renombra: un corte de luz no deja el JSON a medias. */
-async function writeData(file: string, value: unknown) {
-  const target = path.join(DATA, file)
+const writeData = (file: string, value: unknown) => writeJson(path.join(DATA, file), value)
+async function writeJson(target: string, value: unknown) {
   await writeFile(`${target}.tmp`, `${JSON.stringify(value, null, 2)}\n`)
   await rename(`${target}.tmp`, target)
 }
@@ -75,17 +78,60 @@ function startWorker(): ChildProcess {
   return child
 }
 
-async function cut(file: string, name: string, method = 'normal'): Promise<DropImage> {
+async function cut(file: string, name: string, fix: Fix = {}, layer = false): Promise<DropImage> {
   clearTimeout(idle)
   worker ??= startWorker()
   const id = nextJob++
   const reply = await new Promise<Reply>((resolve) => {
     jobs.set(id, resolve)
-    worker!.stdin!.write(`${JSON.stringify({ id, path: file, name, method })}\n`)
+    worker!.stdin!.write(`${JSON.stringify({ id, path: file, name, layer, fix: { ...fix, ...(fix.neck ? { neck: smoothNeck(fix.neck) } : {}) } })}\n`)
   })
   if (jobs.size === 0) idle = setTimeout(stopWorker, WORKER_IDLE_MS)
   if (!reply.image) throw new PanelError(reply.error ?? 'No se pudo recortar la foto.', 422)
   return reply.image
+}
+
+/* ---------- Ayudas de cada recorte ---------- */
+
+interface Fix {
+  method?: string
+  outline?: Point[]
+  neck?: Point[]
+  clips?: unknown
+}
+/** Lo que se le hizo en el panel a una foto: `image` es el recorte al que pertenece y `source`, su original. */
+type PanelFix = { image: string; source: string; fix: Fix }
+type PanelFixes = Record<string, PanelFix>
+
+const readJson = async <T>(file: string): Promise<T> => JSON.parse(await readFile(file, 'utf8'))
+const readFixes = () => readJson<PanelFixes>(PANEL_FIXES)
+const writeFixes = (fixes: PanelFixes) => writeJson(PANEL_FIXES, Object.fromEntries(Object.entries(fixes).sort(([a], [b]) => a.localeCompare(b))))
+
+/** Foto publicada, su original y las ayudas con que se recortó, vengan del panel o del PDF. */
+async function currentPhoto(code: string, side: string) {
+  if (side !== 'frente' && side !== 'espalda') throw new PanelError('Lado inválido')
+  const { base, extra, overrides } = await loadAll()
+  const drop = [...base, ...extra].find((d) => d.code === code)
+  const key: 'frontImage' | 'backImage' = side === 'frente' ? 'frontImage' : 'backImage'
+  const previous = drop && { ...drop, ...overrides[code] }[key]
+  if (!previous) throw new PanelError('Esta prenda no tiene esa foto', 404)
+  const image = path.basename(previous.src, '.webp')
+  const own = (await readFixes())[`${code}-${side}`]
+  const known = own?.image === image ? own : { image, source: image, fix: (await readJson<Record<string, Fix>>(path.join(ROOT, 'scripts', 'cutout_fixes.json')))[image] ?? {} }
+  // Siempre desde el mismo original: recortar una copia de la copia le quitaría nitidez
+  const source = path.join(ORIGINALS, `${known.source}.jpg`)
+  if (!existsSync(source)) throw new PanelError('No encuentro la foto original. Vuelve a subirla.', 404)
+  return { key, previous, source, known }
+}
+
+async function republish(code: string, side: string, change: (fix: Fix) => Fix) {
+  const { key, previous, source, known } = await currentPhoto(code, side)
+  const fix = change(known.fix)
+  const hash = createHash('sha1').update(await readFile(source)).update(JSON.stringify(fix)).digest('hex').slice(0, 8)
+  const name = `${code}-${side}-${hash}`
+  const image = await cut(source, name, fix)
+  await writeFixes({ ...(await readFixes()), [`${code}-${side}`]: { image: name, source: known.source, fix } })
+  await replaceImage(code, key, previous, image)
 }
 
 /* ---------- Operaciones ---------- */
@@ -172,16 +218,22 @@ const METHODS = ['normal', 'margen', 'luz', 'oscuro']
 
 /** Vuelve a recortar la misma foto ayudando al modelo de otra forma. */
 async function recut({ code, side, method }: { code: string; side: string; method: string }) {
-  if (!METHODS.includes(method) || (side !== 'frente' && side !== 'espalda')) throw new PanelError('Recorte inválido')
-  const { base, extra, overrides } = await loadAll()
-  const drop = [...base, ...extra].find((d) => d.code === code)
-  const key = side === 'frente' ? 'frontImage' : 'backImage'
-  const previous = drop && { ...drop, ...overrides[code] }[key]
-  if (!previous) throw new PanelError('Esta prenda no tiene esa foto', 404)
-  const source = path.join(ROOT, 'scripts', '.cache', 'originales', `${path.basename(previous.src, '.webp')}.jpg`)
-  if (!existsSync(source)) throw new PanelError('No encuentro la foto original. Vuelve a subirla.', 404)
-  const hash = createHash('sha1').update(await readFile(source)).update(method).digest('hex').slice(0, 8)
-  await replaceImage(code, key, previous, await cut(source, `${code}-${side}-${hash}`, method))
+  if (!METHODS.includes(method)) throw new PanelError('Recorte inválido')
+  // El contorno manual taparía el nuevo intento; el cuello y las pinzas se conservan
+  await republish(code, side, ({ neck, clips }) => ({ method, ...(neck && { neck }), ...(clips ? { clips } : {}) }))
+}
+
+/** Foto original y recorte sin limpiar: la vista previa la calcula el navegador mientras se mueven los puntos. */
+async function neckStart({ code, side }: { code: string; side: string }) {
+  const { source, known } = await currentPhoto(code, side)
+  const { method, outline, neck } = known.fix
+  const layer = await cut(source, known.image, { ...(method && { method }), ...(outline && { outline }) }, true)
+  return { photo: `/scripts/.cache/originales/${known.source}.jpg`, layer: layer.src, width: layer.width, height: layer.height, points: neck ?? null }
+}
+
+async function saveNeck({ code, side, points }: { code: string; side: string; points: unknown }) {
+  if (points !== null && !isNeck(points)) throw new PanelError('La marca del cuello no es válida')
+  await republish(code, side, ({ neck: _, ...rest }) => (points ? { ...rest, neck: points } : rest))
 }
 
 /* ---------- HTTP ---------- */
@@ -216,6 +268,8 @@ async function handle(req: IncomingMessage): Promise<unknown> {
     if (route === 'POST /save') return save(JSON.parse(body.toString()))
     if (route === 'POST /create') return create(JSON.parse(body.toString()))
     if (route === 'POST /recut') return recut(JSON.parse(body.toString()))
+    if (route === 'POST /neck-start') return neckStart(JSON.parse(body.toString()))
+    if (route === 'POST /neck') return saveNeck(JSON.parse(body.toString()))
     if (route === 'POST /photo') return uploadPhoto(url.searchParams.get('code') ?? '', url.searchParams.get('side') ?? '', body)
     throw new PanelError('Ruta desconocida', 404)
   }
