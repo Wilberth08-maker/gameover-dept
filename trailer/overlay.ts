@@ -1,5 +1,5 @@
 /** Lo plano del video: la pantalla del teléfono y los textos encima de la escena. */
-import { between, clamp01, CLOSING, easeOut, HEIGHT, SHOTS, TITLES, WIDTH } from './script'
+import { between, clamp01, CLOSING, CUES, easeOut, HEIGHT, SHOTS, TITLES, WIDTH } from './script'
 
 const BONE = '#f4f4f5'
 const NEON = '#39ff14'
@@ -10,9 +10,16 @@ const MONO = (px: number) => `700 ${px}px "JetBrains Mono Variable"`
 export const SCREEN = { width: 780, height: 1688, bar: 88 }
 
 let fade = { x: 0, y: 0, power: 0 }
-export function drawScreen(ctx: CanvasRenderingContext2D, image: ImageBitmap | null, touch: [number, number] | null | undefined, fresh: boolean) {
+export function drawScreen(ctx: CanvasRenderingContext2D, images: [ImageBitmap | null, number][], touch: [number, number] | null | undefined, fresh: boolean) {
   const { width, height, bar } = SCREEN
-  if (image) ctx.drawImage(image, 0, bar, width, height - bar)
+  // En las partes aceleradas se promedian las fotos que caben en el cuadro: el movimiento no brinca
+  let sum = 0
+  for (const [image, weight] of images) if (image) {
+    sum += weight
+    ctx.globalAlpha = weight / sum
+    ctx.drawImage(image, 0, bar, width, height - bar)
+  }
+  ctx.globalAlpha = 1
   ctx.fillStyle = '#09090b'
   ctx.fillRect(0, 0, width, bar)
   ctx.fillStyle = BONE
@@ -131,6 +138,7 @@ function noise() {
 export function compose(ctx: CanvasRenderingContext2D, scene: HTMLCanvasElement, t: number, scale: number) {
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   ctx.globalAlpha = 1
+  ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(scene, 0, 0, WIDTH, HEIGHT)
 
   // Oscurece la franja de los títulos: el teléfono y el muro no compiten con ellos
@@ -138,7 +146,7 @@ export function compose(ctx: CanvasRenderingContext2D, scene: HTMLCanvasElement,
   shade.addColorStop(0, 'rgb(5 5 6 / .82)')
   shade.addColorStop(0.62, 'rgb(5 5 6 / .5)')
   shade.addColorStop(1, 'rgb(5 5 6 / 0)')
-  ctx.globalAlpha = 1 - between(t, 19, 19.4)
+  ctx.globalAlpha = 1 - between(t, CUES.away, CUES.away + 0.4)
   ctx.fillStyle = shade
   ctx.fillRect(0, 0, WIDTH, 640)
   ctx.globalAlpha = 1
@@ -166,8 +174,8 @@ export function compose(ctx: CanvasRenderingContext2D, scene: HTMLCanvasElement,
     slam(ctx, line('LINK EN BIO', 520, NEON), 1300, between(t, CLOSING.link, CLOSING.link + 0.28), 0)
   }
 
-  // Destello de cámara en cada corte de lugar: nunca más de dos por segundo
-  const flash = SHOTS.filter(({ from, take }, i) => from > 0 && t >= from && take !== SHOTS[i - 1].take).reduce((top, { from }) => Math.max(top, Math.exp(-(t - from) * 16)), 0)
+  // Destello de cámara en cada corte de lugar, menos en el apagón: nunca más de dos por segundo
+  const flash = SHOTS.filter(({ from, take }, i) => from > 0 && from !== CUES.dark && t >= from && take !== SHOTS[i - 1].take).reduce((top, { from }) => Math.max(top, Math.exp(-(t - from) * 16)), 0)
   if (flash > 0.02) {
     ctx.fillStyle = `rgb(235 255 230 / ${(flash * 0.42).toFixed(3)})`
     ctx.fillRect(0, 0, WIDTH, HEIGHT)

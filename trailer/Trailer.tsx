@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { RootState } from '@react-three/fiber'
 import { exportVideo } from './exporter'
 import { compose, drawScreen, loadWear, SCREEN } from './overlay'
-import { renderScore } from './score'
-import { DURATION, HEIGHT, shotAt, takeTime, WIDTH } from './script'
+import { renderScore, type Score } from './score'
+import { DURATION, HEIGHT, shotAt, takeSpeed, takeTime, WIDTH } from './script'
 import { Studio } from './Studio'
 import { Takes } from './takes'
 
@@ -20,7 +20,8 @@ export function Trailer() {
   const last = useRef({ shot: '', t: -1 })
   const takes = useMemo(() => new Takes(), [])
   const screen = useMemo(() => Object.assign(document.createElement('canvas'), { width: SCREEN.width, height: SCREEN.height }), [])
-  const score = useRef<AudioBuffer | null>(null)
+  const score = useRef<Score | null>(null)
+  const made = useRef<{ blob: Blob; name: string }[]>([])
   const stop = useRef<() => void>(() => undefined)
   const [mode, setMode] = useState<Mode>('loading')
   const [t, setT] = useState(2.9)
@@ -29,11 +30,11 @@ export function Trailer() {
   const [clean, setClean] = useState(false)
 
   const paint = useCallback(
-    (at: number, image: ImageBitmap | null) => {
+    (at: number, images: [ImageBitmap | null, number][]) => {
       const shot = shotAt(at)
       const index = takes.index(shot.take, takeTime(shot, at))
       const key = `${shot.take}${shot.from}`
-      drawScreen(screen.getContext('2d')!, image, takes.touch(shot.take, index), key !== last.current.shot || Math.abs(at - last.current.t) > 0.2)
+      drawScreen(screen.getContext('2d')!, images, takes.touch(shot.take, index), key !== last.current.shot || Math.abs(at - last.current.t) > 0.2)
       last.current = { shot: key, t: at }
       clock.current = at
       const state = scene.current!
@@ -49,17 +50,22 @@ export function Trailer() {
     async (at: number, width?: number) => {
       const shot = shotAt(at)
       const index = takes.index(shot.take, takeTime(shot, at))
-      if (!width) void takes.image(shot.take, index + 1)
-      paint(at, await takes.image(shot.take, index, width))
+      if (width) return paint(at, [[await takes.image(shot.take, index, width), 1]])
+      const parts = takes.blend(shot.take, takeTime(shot, at), takeSpeed(shot, at))
+      const images = await Promise.all(parts.map(([i]) => takes.image(shot.take, i)))
+      if (images.some((image) => !image)) throw new Error(`Falta una foto de la toma "${shot.take}" en el segundo ${at.toFixed(2)}`)
+      void takes.image(shot.take, parts[parts.length - 1][0] + 1)
+      paint(at, images.map((image, i) => [image, parts[i][1]]))
     },
     [paint, takes],
   )
 
+  /** Al grabar, la escena se dibuja al 150% y se reduce: orillas y textos más limpios. */
   const resize = useCallback((full: boolean) => {
     const canvas = film.current!
     canvas.width = full ? WIDTH : WIDTH / 2
     canvas.height = full ? HEIGHT : HEIGHT / 2
-    scene.current!.setDpr(full ? 2 : 1)
+    scene.current!.setDpr(full ? 3 : 1)
   }, [])
 
   const onScene = useCallback((state: RootState) => {
@@ -86,7 +92,7 @@ export function Trailer() {
   const play = useCallback(() => {
     const audio = new AudioContext()
     const source = audio.createBufferSource()
-    source.buffer = score.current
+    source.buffer = score.current!.full ?? score.current!.effects
     source.connect(audio.destination)
     source.start()
     const zero = audio.currentTime
@@ -108,7 +114,7 @@ export function Trailer() {
       }
       const shot = shotAt(at)
       shown = takes.ready(shot.take, takes.index(shot.take, takeTime(shot, at)) & ~1, PREVIEW_WIDTH)
-      paint(at, shown)
+      paint(at, [[shown, 1]])
       setT(at)
       frame = requestAnimationFrame(run)
     }
@@ -125,11 +131,16 @@ export function Trailer() {
     takes.clear()
     resize(true)
     try {
-      const { blob, name, aac } = await exportVideo(film.current!, score.current!, draw, setProgress, control.signal)
-      const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name })
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(link.href), 60000)
-      setNote(`Listo: ${name}, ${(blob.size / 1e6).toFixed(1)} MB. Está en tus descargas.${aac ? '' : ' El audio quedó en Opus: si Instagram no lo reproduce, ábrelo en Chrome o Edge actualizado y grábalo otra vez.'}`)
+      const { files, aac } = await exportVideo(film.current!, score.current!, draw, setProgress, control.signal)
+      made.current = files
+      for (const { blob, name } of files) {
+        const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name })
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+        // Chrome ignora la segunda descarga si llega pegada a la primera
+        await new Promise((resolve) => setTimeout(resolve, 1500))
+      }
+      setNote(`Listo: ${files.map(({ blob, name }) => `${name}, ${(blob.size / 1e6).toFixed(1)} MB`).join(' · ')}. Está en tus descargas.${score.current!.full ? '' : ' Va sin canción: no hay ninguna en trailer/musica.'}${aac ? '' : ' El audio quedó en Opus: si Instagram no lo reproduce, ábrelo en Chrome o Edge actualizado y grábalo otra vez.'}`)
     } catch (error) {
       setNote((error as Error).name === 'AbortError' ? 'Grabación cancelada.' : `No se pudo grabar: ${(error as Error).message}`)
     }
@@ -166,7 +177,7 @@ export function Trailer() {
 
   // Para revisar un cuadro suelto desde la consola o el script de revisión
   useEffect(() => {
-    Object.assign(window, { trailer: { mode, still: async (at: number) => (resize(true), await draw(at), film.current!.toDataURL('image/jpeg', 0.85)) } })
+    Object.assign(window, { trailer: { mode, score: () => score.current, files: () => made.current, still: async (at: number) => (resize(true), await draw(at), film.current!.toDataURL('image/jpeg', 0.85)) } })
   }, [mode, draw, resize])
 
   return (

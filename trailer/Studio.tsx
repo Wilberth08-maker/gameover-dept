@@ -148,7 +148,7 @@ function Director({ clock, phone, star, glow, sheen }: { clock: Clock; phone: Re
     const body = phone.current!
     body.position.set(x, y - 0.05 + Math.sin(t * 1.3) * 0.008, EYE - distance)
     body.rotation.set(MathUtils.degToRad(rx + Math.sin(t * 0.9) * 0.8), MathUtils.degToRad(ry), MathUtils.degToRad(rz + Math.sin(t * 0.7) * 0.5))
-    const closing = between(t, 19.2, 20.1)
+    const closing = between(t, CUES.away + 0.2, CUES.star)
     glow.current = (t < CUES.on ? 0.35 + 0.65 * Math.min(light, 1) : 1) * (1 - 0.9 * smooth(closing))
     scene.environmentIntensity = 0.12 + 0.88 * Math.min(light, 1.5)
     scene.environmentRotation.y = Math.sin(t * 0.5) * 0.35

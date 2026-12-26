@@ -88,7 +88,8 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Horario | No tienen: trabajan por citas, puede ser todo el día. No mostrar horario ni "abierto / cerrado" | Confirmado |
 | Teléfonos del negocio | Manuel y Wil usan siempre iPhone: Safari y su Instagram mandan en las pruebas | Confirmado |
 | Plan de Vercel | El plan gratuito (Hobby) es solo para uso personal o no comercial, según sus términos (§4, revisado el 25-dic-2026), y pueden retirar el sitio sin aviso. Una barbería que vende no cabe ahí. Falta elegir: Vercel Pro (20 USD al mes por desarrollador) u otro proveedor | Pendiente, decide el usuario |
-| Tráiler | Vertical de 22 s para Reels, TikTok y WhatsApp. Celular 3D sobre el concreto de la marca, con la app real grabada adentro. **Descartado:** `NEW ERA` (marca de gorras), `DIRECT BOOKING` (suena a cita confirmada), perfumes, precios de barbería, rejilla y partículas. Sin música: se agrega en Instagram | Storyboard confirmado; falta que el usuario vea el video |
+| Tráiler | Vertical de 22 s para Reels, TikTok y WhatsApp. Celular 3D sobre el concreto de la marca, con la app real grabada adentro. **Descartado:** `NEW ERA` (marca de gorras), `DIRECT BOOKING` (suena a cita confirmada), perfumes, precios de barbería, rejilla y partículas | Confirmado; el primer video le gustó. Falta que vea la versión con música |
+| Música del tráiler | "Praise The Lord (Da Shine)", desde el segundo 28.81 del archivo del usuario: 3 s de flauta y el bajo cae con la estrella. Sin cortes, para repetirla igual en Instagram. Sabe que tiene copyright y que la letra es explícita. **Descartado:** empezar en 22.81 (el bajo caería hasta la Bodega) y la versión instrumental con uniones | Confirmado por el usuario |
 | Prenda retirada | Aviso `CAM-999 // NO RESTOCK` en la Bodega. **Rechazado:** "Esa ya voló" (no va con la marca) | Hecho en Fase 6; el usuario aún no ve el texto |
 | Compartir prenda | Botón en el visor: menú del teléfono o copia el enlace | Confirmado, hecho en Fase 6 |
 | `CAM-050` | Sigue a la venta sin foto de espalda: la que tenía era de `CAM-009` | Aplicado en Fase 6 |
@@ -331,12 +332,16 @@ src/
 - Sin reproducir: `SAVED` en negro tras guardar unas 6 prendas. Se sospecha de las recargas del servidor al editar. Si vuelve a pasar, el usuario manda captura.
 
 **Tráiler (`trailer/`, después de la Fase 6)**
-- Con `npm run dev`: `http://localhost:5173/trailer`. Vista previa (en la laptop va a unos 10 FPS; el video sale a 60), `GRABAR Y DESCARGAR VIDEO` y tecla `H` para esconder controles. `node trailer/capture/review.mjs video` hace lo mismo sin abrir el navegador y guarda en `trailer/salida/`. Tarda de 3 a 5 min.
+- Con `npm run dev`: `http://localhost:5173/trailer`. Vista previa (en la laptop va a unos 10 FPS; el video sale a 60), `GRABAR Y DESCARGAR VIDEO` y tecla `H` para esconder controles. `node trailer/capture/review.mjs video` hace lo mismo sin abrir el navegador y guarda en `trailer/salida/`. Tarda de 4 a 7 min y salen dos MP4 con la misma imagen: `con-cancion` y `solo-efectos`.
+- La canción va en `trailer/musica/` (fuera de Git, nunca a la web); sin ella sale solo el de efectos. Son 80 BPM exactos: golpe de 0.75 s y compás de 3 s (`SONG` en `script.ts`). Todo cambio de tiempos debe caer en esa rejilla. El final cae en una pausa de la voz.
+- En `score.ts` manda la canción: solo neón, estrella, ganchos y ticket, sin graves (filtro en 260 Hz).
+- Al exportar, la escena se dibuja al 150% y se reduce. Las partes aceleradas promedian las fotos vecinas (`blend` en `takes.ts`) para que no brinquen.
+- El audio va a 192 kbps: con más, Windows no ofrece AAC y sale en Opus, que un iPhone puede rechazar.
 - Son dos pasos. `node trailer/capture/capture.mjs` graba la app real cuadro por cuadro (unos 6 min; hay que repetirlo si cambia la web o el catálogo) y `/trailer` pone esas tomas en el celular. El navegador no puede grabar una página metida en una escena 3D.
 - `clock.js` sustituye el reloj de la app: cada foto avanza 1/60 s exacto. `scenes.js` es el dedo. `ENSAYO=15` fotografía uno de cada 15 cuadros, para probar rápido.
 - Solo en la grabación se ocultan `SALTAR` y los precios de la barbería.
 - Todo el guion (tiempos, poses, textos, luz) está en `script.ts`; lo comparten imagen y sonido. El muro está en z = -2.9: a más de 8.1 de distancia el celular se mete en él.
-- `takes/` y `salida/` no van a Git. El MP4 lo arma `mediabunny` (solo desarrollo).
+- `takes/`, `salida/` y `musica/` no van a Git. El MP4 lo arma `mediabunny` (solo desarrollo).
 - No editar el proyecto mientras graba o exporta: Vite recarga la página. Una grabación a la vez: con dos quedaron 0.46 GB de RAM.
 
 ## 9. Alcance de cada fase

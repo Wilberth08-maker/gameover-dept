@@ -19,3 +19,6 @@ __pycache__/
 # Tomas y videos del trailer: pesados, se vuelven a generar
 trailer/takes/
 trailer/salida/
+
+# Cancion del trailer: con derechos de autor, nunca va a GitHub ni a la web
+trailer/musica/

@@ -26,6 +26,20 @@ export class Takes {
     return Math.min(Math.max(Math.round((seconds - from) * FPS), 0), frames - 1)
   }
 
+  /** Fotos que cubre un cuadro del video y cuánto pesa cada una. En tiempo real, una sola. */
+  blend(name: string, seconds: number, speed: number): [number, number][] {
+    if (speed < 1.15) return [[this.index(name, seconds), 1]]
+    const { from, frames } = this.info.get(name)!
+    const at = (seconds - from) * FPS
+    const [a, b] = [at - speed / 2, at + speed / 2]
+    const parts: [number, number][] = []
+    for (let i = Math.round(a); i - 0.5 < b; i++) {
+      const weight = Math.min(i + 0.5, b) - Math.max(i - 0.5, a)
+      if (weight > 0.02 && i >= 0 && i < frames) parts.push([i, weight])
+    }
+    return parts.length ? parts : [[this.index(name, seconds), 1]]
+  }
+
   touch(name: string, index: number) {
     return this.info.get(name)!.touches[index]
   }
@@ -44,7 +58,7 @@ export class Takes {
         })
         .catch(() => null)
       this.images.set(key, image)
-      const limit = width ? 80 : 6
+      const limit = width ? 80 : 8
       for (const old of this.images.keys()) {
         if (this.images.size <= limit) break
         this.images.delete(old)

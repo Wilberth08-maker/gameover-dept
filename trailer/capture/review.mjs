@@ -3,7 +3,7 @@
  *   node trailer/capture/review.mjs hoja.jpg 0.5 2.7 5     cuadros sueltos en una hoja
  *   node trailer/capture/review.mjs video                  exporta a trailer/salida
  */
-import { existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { openBrowser, sleep } from './browser.mjs'
@@ -27,7 +27,8 @@ try {
   if (out === 'video') {
     const folder = join(import.meta.dirname, '../salida')
     mkdirSync(folder, { recursive: true })
-    await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder })
+    // Sin descargas: Chrome bloquea la segunda. Los videos se leen por partes al terminar
+    await send('Browser.setDownloadBehavior', { behavior: 'deny' })
     const began = Date.now()
     await evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.startsWith('GRABAR')).click()`)
     let note = ''
@@ -38,8 +39,20 @@ try {
       if (i % 20 === 0) console.log(state.button)
     }
     console.log(note, `(${Math.round((Date.now() - began) / 1000)} s)`)
-    await sleep(3000)
-    console.log(existsSync(folder) ? readdirSync(folder).join('\n') : '')
+    const files = await evaluate(`trailer.files().map(({ blob, name }) => ({ name, size: blob.size }))`)
+    const PART = 6_000_000
+    for (const [i, { name, size }] of files.entries()) {
+      const parts = []
+      for (let from = 0; from < size; from += PART) {
+        parts.push(Buffer.from(await evaluate(`new Promise((resolve) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result.split(',')[1])
+          reader.readAsDataURL(trailer.files()[${i}].blob.slice(${from}, ${from + PART}))
+        })`), 'base64'))
+      }
+      writeFileSync(join(folder, name), Buffer.concat(parts))
+      console.log(name, `${(size / 1e6).toFixed(1)} MB`)
+    }
   } else {
     const W = 324
     const tiles = []
