@@ -6,7 +6,7 @@
  */
 import type { Plugin } from 'vite'
 import { GO_PATH, GO_VIEWBOX } from '../src/components/brand/logoPath'
-import { ADDRESS, BARBERS, COMBO, MAPS_URL, PRODUCTS, SERVICES } from '../src/data/business'
+import { ADDRESS, BARBERS, COMBO, INSTAGRAM_URL, MAPS_URL, PRODUCTS, SERVICES } from '../src/data/business'
 import { haircutUrl } from '../src/lib/whatsapp'
 
 /** Dirección pública, sin diagonal final. WhatsApp exige que la imagen lleve el dominio completo. */
@@ -43,7 +43,7 @@ function head() {
       addressCountry: 'MX',
     },
     hasMap: MAPS_URL,
-    sameAs: ['https://www.instagram.com/gameover.dept/'],
+    sameAs: [INSTAGRAM_URL],
   }
   const tags = [
     ['og:type', 'website'],

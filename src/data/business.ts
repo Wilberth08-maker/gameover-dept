@@ -34,6 +34,8 @@ export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encod
   `Game Over, ${ADDRESS.street}, ${ADDRESS.area}, ${ADDRESS.city}`,
 )}`
 
+export const INSTAGRAM_URL = 'https://www.instagram.com/gameover.dept/'
+
 export const BARBERS: Barber[] = [
   { id: 'manuel', name: 'MANUEL', player: 'PLAYER 01', phone: '9831040409' },
   { id: 'wil', name: 'WIL', player: 'PLAYER 02', phone: '9831913905' },
