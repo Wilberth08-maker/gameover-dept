@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, MapPin } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { Chair } from '../components/barber/Chair'
 import { poseOf } from '../components/barber/chairPoses'
 import { Poster } from '../components/barber/Poster'
@@ -9,7 +9,7 @@ import { money } from '../components/drops/catalog'
 import { Tattoo } from '../components/drops/Warehouse'
 import { BookButton } from '../components/hero/BookButton'
 import { DAGGER, RAZOR, ROSE, SWALLOW } from '../components/three/flash'
-import { ADDRESS, BARBERS, FRAGRANCES, HAIR_PRODUCTS, MAPS_URL, nameServices, quote, SERVICES, type Offer, type Service } from '../data/business'
+import { BARBERS, FRAGRANCES, HAIR_PRODUCTS, nameServices, quote, SERVICES, type Offer, type Service } from '../data/business'
 import { readStore, writeStore } from '../lib/storage'
 import { askUrl, listServices, type Day } from '../lib/whatsapp'
 
@@ -154,17 +154,6 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
             </ProductShelf>
           </div>
         </div>
-
-        <a href={MAPS_URL} target="_blank" rel="noreferrer" className="relative mt-16 flex min-h-16 max-w-xl -rotate-[0.6deg] items-center gap-4 px-6 py-3 active:scale-[0.99]">
-          <span className="tape absolute inset-0" aria-hidden />
-          <MapPin size={22} className="relative shrink-0" aria-hidden />
-          <span className="relative">
-            <span className="block font-display text-lg leading-6 tracking-wide">CÓMO LLEGAR</span>
-            <span className="block text-[11px] leading-4 text-ash">
-              {ADDRESS.street}, {ADDRESS.area} {ADDRESS.city}
-            </span>
-          </span>
-        </a>
       </div>
     </div>
   )
