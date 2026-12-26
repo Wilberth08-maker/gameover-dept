@@ -15,6 +15,7 @@ import { useSaved } from './hooks/useSaved'
 import { useSwipeViews } from './hooks/useSwipeViews'
 import { useView, VIEWS, type View } from './hooks/useView'
 import { playFilmSound, warmFilmSound } from './lib/filmSound'
+import { playPrint } from './lib/printSound'
 import { playHang, playTick, playUnhook } from './lib/rackSound'
 import { audioContext, playShutter } from './lib/shutter'
 import { hasWebGL } from './lib/webgl'
@@ -45,7 +46,7 @@ export default function App() {
   const { saved, gone, toggle: toggleSaved, skipped, skip } = useSaved()
   /** Prenda descolgada: su gancho queda vacío en el rack. */
   const [away, setAway] = useState<string | null>(null)
-  const { order: ticket, open: openTicket, close: closeTicket } = useOrder()
+  const { order: ticket, open: showTicket, close: closeTicket } = useOrder()
   const listing = view === 'drops' || view === 'saved'
   const piece = (listing && DROPS.find((drop) => drop.code === item)) || null
 
@@ -165,6 +166,11 @@ export default function App() {
   const openPiece = (code: string) => {
     if (sound) playUnhook()
     go(view, code)
+  }
+
+  const openTicket = (next: Parameters<typeof showTicket>[0]) => {
+    if (sound) playPrint()
+    showTicket(next)
   }
 
   const swapPiece = (code: string) => {
