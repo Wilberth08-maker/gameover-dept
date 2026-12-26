@@ -2,6 +2,7 @@
 
 Web oficial de **GAME OVER DEPT.** (`@gameover.dept`), barbería y tienda de streetwear en Chetumal, Quintana Roo.
 Drop actual: `GO-2026-VOL.01`
+Publicada como muestra en https://gameover-dept.vercel.app/ (cada `push` a `main` publica).
 
 **Jerarquía del negocio: primero la BARBERÍA, después la ropa.** La portada, el CTA principal y los metadatos hablan de la barbería (`AGENDAR CORTE`). La tienda es el segundo acceso.
 **`NO RESPAWN. NO RESTOCK.` es el lema del DROP de ropa, no de la barbería ni de la marca.** Usarlo solo junto al drop (`DROPS`, visor de prendas, acceso `VER DROP 2026`).
@@ -86,6 +87,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Dominio | Gratuito de Vercel (`.vercel.app`). Dominio propio: posible opción, no es seguro | Confirmado |
 | Horario | No tienen: trabajan por citas, puede ser todo el día. No mostrar horario ni "abierto / cerrado" | Confirmado |
 | Teléfonos del negocio | Manuel y Wil usan siempre iPhone: Safari y su Instagram mandan en las pruebas | Confirmado |
+| Plan de Vercel | El plan gratuito (Hobby) es solo para uso personal o no comercial, según sus términos (§4, revisado el 25-dic-2026), y pueden retirar el sitio sin aviso. Una barbería que vende no cabe ahí. Falta elegir: Vercel Pro (20 USD al mes por desarrollador) u otro proveedor | Pendiente, decide el usuario |
 | Prenda retirada | Aviso `CAM-999 // NO RESTOCK` en la Bodega. **Rechazado:** "Esa ya voló" (no va con la marca) | Hecho en Fase 6; el usuario aún no ve el texto |
 | Compartir prenda | Botón en el visor: menú del teléfono o copia el enlace | Confirmado, hecho en Fase 6 |
 | `CAM-050` | Sigue a la venta sin foto de espalda: la que tenía era de `CAM-009` | Aplicado en Fase 6 |
@@ -321,7 +323,10 @@ src/
 - `RETIRED` en `useView`: código de un enlace cuya prenda ya no existe. `gone` en `useSaved`: guardadas que salieron del catálogo, se avisa una vez.
 - La silla suelta su lienzo (~25 MB) fuera de `BARBER` con `sleep()`; `resize()` la recupera. Memoria estimada de gráficos a 2x: portada 125 MB, silla 37 MB, sin crecer al cambiar de sección.
 - Guía de catálogo, publicación y pruebas en iPhone: `ADMIN_DROPS.md`.
-- **Falta probar:** iPhone real, Instagram, `vercel.json` ya publicado, vista previa en WhatsApp, movimiento reducido y lector de pantalla.
+- Comprobado en la web publicada: `/p/CAM-017` y la portada traen su imagen y dominio, `/p/CAM-999` abre la Bodega con el aviso, `/panel/` no es público y no hay errores en consola.
+- PageSpeed móvil (25-dic-2026): rendimiento 46, accesibilidad 100, recomendaciones 100, SEO 66. El SEO baja por el `noindex` de muestra, a propósito. TBT 23.7 s y 41.5 s de hilo principal, pero solo 1.9 s son JavaScript: lo más probable es que PageSpeed dibuje la escena 3D sin tarjeta gráfica (no comprobado). LCP 5.1 s, CLS 0.
+- **Falta probar:** iPhone real (carteles al bajar y subir, ir a WhatsApp y volver, compartir, sonidos), navegador de Instagram, vista previa en WhatsApp, movimiento reducido y lector de pantalla.
+- Sin reproducir: `SAVED` en negro tras guardar unas 6 prendas. Se sospecha de las recargas del servidor al editar. Si vuelve a pasar, el usuario manda captura.
 
 ## 9. Alcance de cada fase
 

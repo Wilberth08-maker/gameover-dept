@@ -86,7 +86,7 @@ Vercel publica solo después del `push`. WhatsApp puede tardar en actualizar la 
 
 Si la vista previa sale sin imagen, agrega ahí mismo `SITE_URL` con la dirección completa, por ejemplo `https://gameover-dept.vercel.app`, y vuelve a publicar.
 
-Antes de anunciarla, revisa en los términos de Vercel si el plan gratuito permite el sitio de un negocio.
+**Antes de anunciarla:** los [términos de Vercel](https://vercel.com/legal/terms) limitan el plan gratuito a uso personal o no comercial, y pueden retirar el sitio sin aviso. Para el negocio hace falta el plan Pro u otro proveedor.
 
 ### Probar en un iPhone
 
