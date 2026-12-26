@@ -24,17 +24,17 @@ export function HeroPanel({ onDrops }: { onDrops: () => void }) {
       >
         <span className="tape absolute inset-0" aria-hidden />
         <span className="relative min-w-0">
-          <span className="flex items-center gap-1.5 text-[10px] leading-4 whitespace-nowrap text-ash">
+          <span className="flex items-center gap-1.5 text-[11px] leading-4 whitespace-nowrap text-ash">
             <span className="size-1.5 shrink-0 rounded-full bg-neon" aria-hidden />
             LIVE DROP // {DROP_CODE}
           </span>
           <span className="flex items-center gap-1.5 font-display text-lg leading-6 tracking-wide whitespace-nowrap">
             VER DROP 2026 <ArrowRight size={16} aria-hidden />
           </span>
-          <span className="block text-[10px] leading-4 whitespace-nowrap text-ash">NO RESPAWN. NO RESTOCK.</span>
+          <span className="block text-[11px] leading-4 whitespace-nowrap text-ash">NO RESPAWN. NO RESTOCK.</span>
         </span>
         <span className="relative shrink-0 text-center">
-          <span className="block text-[10px] leading-4 text-ash">LIVES</span>
+          <span className="block text-[11px] leading-4 text-ash">LIVES</span>
           <span className="block font-display text-3xl leading-none">{LIVES}</span>
           <span className="sr-only"> piezas disponibles</span>
         </span>

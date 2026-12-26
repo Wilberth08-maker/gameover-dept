@@ -5,9 +5,14 @@ import '@fontsource/anton/latin-400.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
 import './index.css'
 import App from './App'
+import { Rescue } from './components/brand/Rescue'
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!
+const rescue = root.innerHTML
+createRoot(root).render(
   <StrictMode>
-    <App />
+    <Rescue html={rescue}>
+      <App />
+    </Rescue>
   </StrictMode>,
 )

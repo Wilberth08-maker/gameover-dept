@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { PRODUCTS } from '../data/business'
 import { DROPS } from '../data/drops'
 import { readStore, writeStore } from '../lib/storage'
@@ -7,10 +7,16 @@ const exists = new Set([...DROPS.map((drop) => drop.code), ...PRODUCTS.map((offe
 
 /** Códigos de prendas e identificadores de productos guardados en este teléfono, la más reciente primero. Ignora las que ya no están en el catálogo. */
 export function useSaved() {
-  const [saved, setSaved] = useState<string[]>(() => {
-    const stored = readStore<unknown>('saved', [])
-    return Array.isArray(stored) ? stored.filter((code): code is string => exists.has(code as string)) : []
+  const [stored] = useState(() => {
+    const value = readStore<unknown>('saved', [])
+    return Array.isArray(value) ? value.filter((code): code is string => typeof code === 'string') : []
   })
+  const [saved, setSaved] = useState(() => stored.filter((code) => exists.has(code)))
+  /** Cuántas guardadas salieron del catálogo desde la última visita: se avisa una sola vez. */
+  const gone = stored.length - stored.filter((code) => exists.has(code)).length
+  useEffect(() => {
+    if (gone) writeStore('saved', stored.filter((code) => exists.has(code)))
+  }, [gone, stored])
 
   /** Guardadas que se dejaron fuera del pedido. Se anotan las que no van: lo recién guardado entra seleccionado. */
   const [skipped, setSkipped] = useState<string[]>(() => {
@@ -36,5 +42,5 @@ export function useSaved() {
     })
   }, [])
 
-  return { saved, toggle, skipped, skip }
+  return { saved, gone, toggle, skipped, skip }
 }

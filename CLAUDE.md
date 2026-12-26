@@ -81,6 +81,13 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 | Enlace corto | `/p/CAM-017`, con vista previa en WhatsApp. `?item=CAM-017` también abre la prenda | Confirmado, hecho en Fase 5 |
 | Prioridad de contenido | Barbería primero; el lema es solo del drop | Confirmado |
 | Marcar ventas desde el celular | Supabase (PostgreSQL + cuentas + fotos) como Fase 7 | Confirmado |
+| Datos de muestra al publicar | Se publica como muestra, con los datos inventados y su rótulo `MUESTRA`. Mientras quede un `demo: true`, la web pide a Google no mostrarla (`noindex`, automático) | Confirmado por el usuario; el `noindex` es criterio nuestro |
+| Dominio | Gratuito de Vercel (`.vercel.app`). Dominio propio: posible opción, no es seguro | Confirmado |
+| Horario | No tienen: trabajan por citas, puede ser todo el día. No mostrar horario ni "abierto / cerrado" | Confirmado |
+| Teléfonos del negocio | Manuel y Wil usan siempre iPhone: Safari y su Instagram mandan en las pruebas | Confirmado |
+| Prenda retirada | Aviso `CAM-999 // NO RESTOCK` en la Bodega. **Rechazado:** "Esa ya voló" (no va con la marca) | Hecho en Fase 6; el usuario aún no ve el texto |
+| Compartir prenda | Botón en el visor: menú del teléfono o copia el enlace | Confirmado, hecho en Fase 6 |
+| `CAM-050` | Sigue a la venta sin foto de espalda: la que tenía era de `CAM-009` | Aplicado en Fase 6 |
 | Recorte de fotos subidas desde el celular | Cola en Supabase que procesa la laptop del desarrollador; servidor propio si crece | Pendiente |
 
 **El espejo por dentro (Fase 3):** al tocarlo, el CRT se apaga en una línea, la cámara atraviesa el cristal y aparece el estudio de noche: concreto oscuro, flash directo y tubo de luz neón. Al frente, `PLAYER 01 // MANUEL` y `PLAYER 02 // WIL` como fotos B&N colgadas, cada una con AGENDAR; al fondo, el rack con prendas del drop, que lleva a `DROPS`.
@@ -133,7 +140,7 @@ Una recomendación NO es una decisión: no implementar nada "pendiente" sin conf
 **Barbería:**
 - Corte de cabello: **$200 MXN** (solo se muestra en `¿Qué te hacemos?`, ver §2)
 - Lo demás (combo Corte + Barba, Barba, Ceja, perfumes, productos capilares) es **INVENTADO** y lleva `demo: true` en `src/data/business.ts`.
-- La interfaz debe rotular cada dato `demo` como muestra. **No publicar (Fase 6) mientras quede algún `demo: true`.**
+- La interfaz debe rotular cada dato `demo` como muestra. Se puede publicar como muestra (§2); Google no la muestra mientras quede algún `demo: true`.
 - Perfumes y productos llevan botón para pedir o apartar por WhatsApp.
 
 **Dirección:** Av. San Salvador esq. Sicilia, Col. Italia, 77035 Chetumal, Q. Roo
@@ -202,7 +209,7 @@ src/
 ## 8. Reglas técnicas
 
 **WebView de Instagram (95% del tráfico) — CRÍTICO**
-- `100dvh`, nunca `100vh`. Dock con `pb-[calc(0.75rem+env(safe-area-inset-bottom))]` y `viewport-fit=cover`.
+- `100dvh`, nunca `100vh`, para lo que llena la pantalla. **Dentro de una página que se desliza, `svh`**, y nada de `@media (max-height)`: en iPhone la barra del navegador se esconde al bajar, y los carteles crecían 75 px y empujaban todo. Dock con `pb-[calc(0.75rem+env(safe-area-inset-bottom))]` y `viewport-fit=cover`.
 - `localStorage` puede fallar o no compartirse con el navegador normal: envolver en `try/catch`.
 - Audio solo tras un toque y apagado por defecto. No depender de vibración ni giroscopio.
 - Los enlaces `wa.me` deben ser `<a>` reales, no `window.open` diferido.
@@ -306,6 +313,15 @@ src/
 - `go:skipped`: guardadas que no entran al pedido. Se anotan las que NO van, para que lo recién guardado entre seleccionado.
 - `PRESS START` lleva fondo sólido: con la escena detrás, el espejo se encimaba con los textos.
 
+**Implementado en la Fase 6**
+- `scripts/site_head.ts` escribe en el HTML, desde `business.ts`: respaldo, etiquetas `og:`, datos para Google y `noindex`. `SITE_URL` es opcional: si falta, usa el dominio que da Vercel.
+- Respaldo `#rescue`: logo, WhatsApp de cada uno y mapa. Aparece a los 9 s si el código no arranca, o de inmediato si falla; `Rescue.tsx` muestra el mismo si la web truena después.
+- `share_pages.ts` también crea la imagen de la portada (al rediseñarla, subir el número de `HOME_PICTURE`), `404.html`, `robots.txt` y `sitemap.xml`.
+- `RETIRED` en `useView`: código de un enlace cuya prenda ya no existe. `gone` en `useSaved`: guardadas que salieron del catálogo, se avisa una vez.
+- La silla suelta su lienzo (~25 MB) fuera de `BARBER` con `sleep()`; `resize()` la recupera. Memoria estimada de gráficos a 2x: portada 125 MB, silla 37 MB, sin crecer al cambiar de sección.
+- Guía de catálogo, publicación y pruebas en iPhone: `ADMIN_DROPS.md`.
+- **Falta probar:** iPhone real, Instagram, `vercel.json` ya publicado, vista previa en WhatsApp, movimiento reducido y lector de pantalla.
+
 ## 9. Alcance de cada fase
 
 **Fase 1.** Inicializar proyecto y dependencias (incluye `@types/three`). Tokens, fuentes, logo SVG, preloader y Dock. Sugerir 2 mejoras de navegación táctil.
@@ -334,4 +350,4 @@ src/
 - [ ] Originales de esas dos fotos, para mayor nitidez
 - [ ] Precios reales de los servicios adicionales
 - [ ] Lista real de perfumes y productos con precio
-- [ ] Horario
+- [x] Horario: no tienen, es por citas

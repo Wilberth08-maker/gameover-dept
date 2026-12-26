@@ -19,7 +19,7 @@ export function BookButton({ barber, label, href = haircutUrl(barber), action = 
       target="_blank"
       rel="noreferrer"
       aria-label={`${barber.player}, ${barber.name}: ${action} por WhatsApp`}
-      className="flex h-14 items-center justify-between rounded-xl bg-neon px-3.5 text-obsidian shadow-[0_6px_16px_rgba(0,0,0,.5)] transition-transform duration-150 active:scale-[0.97] [@media(max-height:580px)]:h-12"
+      className="book-button flex items-center justify-between rounded-xl bg-neon px-3.5 text-obsidian shadow-[0_6px_16px_rgba(0,0,0,.5)] transition-transform duration-150 active:scale-[0.97]"
     >
       <span>
         {label && <span className="mb-1 block text-[11px] leading-none font-semibold">{label}</span>}

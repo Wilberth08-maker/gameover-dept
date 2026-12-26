@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, MessageCircle, RotateCw } from 'lucide-react'
+import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Check, MessageCircle, RotateCw, Share } from 'lucide-react'
 import type { Drop } from '../../lib/mergeDrops'
 import { money, stockLabel } from './catalog'
 import { Garment, Hook, Stamp } from './Garment'
+import { shareDrop } from '../../lib/shareLink'
 
 /** Capas oscuras entre frente y espalda: dan grosor de tela al girar de canto. */
 const LAYERS = [2, 4, 6]
@@ -43,6 +44,12 @@ export function Viewer({ drop, closing, previous, next, place, onSwap, saved, on
   const chrome = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const [face, setFace] = useState<'front' | 'back'>('front')
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 2200)
+    return () => clearTimeout(timer)
+  }, [copied])
   const front = drop.frontImage!
   const back = drop.backImage
 
@@ -257,7 +264,17 @@ export function Viewer({ drop, closing, previous, next, place, onSwap, saved, on
           <button type="button" onClick={onClose} className="flex h-11 items-center gap-2 rounded-xl border border-line bg-carbon/90 px-3.5 text-xs font-semibold">
             <ArrowLeft size={16} aria-hidden /> VOLVER
           </button>
-          <span className="text-xs font-semibold">{place}</span>
+          <span className="flex items-center gap-3 text-xs font-semibold">
+            <span role="status">{copied ? 'ENLACE COPIADO' : place}</span>
+            <button
+              type="button"
+              aria-label={`Compartir ${drop.name}`}
+              onClick={async () => setCopied((await shareDrop(drop, dialog.current!)) === 'copied')}
+              className="grid size-11 place-items-center rounded-xl border border-line bg-carbon/90"
+            >
+              {copied ? <Check size={18} aria-hidden /> : <Share size={18} aria-hidden />}
+            </button>
+          </span>
         </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col">

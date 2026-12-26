@@ -34,7 +34,7 @@ export function Poster({ barber, href, className }: { barber: Barber; href: stri
           <img src={src} alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover grayscale ${tone}`} style={{ objectPosition: at }} />
         </span>
         <span className="block px-1 pt-1 pb-2 text-obsidian">
-          <span className="block text-[10px] leading-[10px] font-bold">{barber.player}</span>
+          <span className="block text-[11px] leading-[11px] font-bold">{barber.player}</span>
           <span className="block font-display text-[clamp(1.5rem,7.4vw,2.2rem)] leading-[1.05]">{barber.name}</span>
         </span>
       </span>

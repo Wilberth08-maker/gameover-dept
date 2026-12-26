@@ -5,6 +5,7 @@ import { Rail } from '../components/drops/Rail'
 import { RailArt, Shelf, Warehouse } from '../components/drops/Warehouse'
 import { DROP_CODE } from '../data/business'
 import { DROPS, LIVES } from '../data/drops'
+import { RETIRED } from '../hooks/useView'
 import { playTick } from '../lib/rackSound'
 import { readStore, writeStore } from '../lib/storage'
 
@@ -133,6 +134,12 @@ export function DropsView({ sound, away, onOpen, onOrder }: DropsViewProps) {
           <span className="sr-only"> piezas disponibles</span>
         </p>
         </div>
+        {RETIRED && (
+          <p role="status" className="mx-auto mt-4 max-w-5xl px-5 text-xs leading-5">
+            <span className="block font-display text-2xl leading-7 uppercase">{RETIRED} // No restock</span>
+            Esta prenda ya no está. Mira las que siguen disponibles.
+          </p>
+        )}
       </header>
       <div ref={start} />
 

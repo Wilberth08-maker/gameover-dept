@@ -18,6 +18,8 @@ const hasListBehind = () => Boolean((window.history.state as { over?: boolean } 
 
 // Enlace compartido: /p/CAM-017 o /?item=CAM-017 abren esa prenda. Si ya no está en el catálogo, se ve el rack
 const shared = sharedCode(window.location)
+/** Código de un enlace cuya prenda ya no está en el catálogo. */
+export const RETIRED = shared && /^[A-Z]{3}-\d{3}$/.test(shared) && !DROPS.some((drop) => drop.code === shared) ? shared : null
 if (shared) window.history.replaceState(null, '', DROPS.some((drop) => drop.code === shared) ? `/#drops/${shared}` : '/#drops')
 
 // Quien entra directo a #drops/CAM-017 regresa al rack con "atrás", no sale de la web

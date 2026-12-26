@@ -310,23 +310,24 @@ w-mark {
     linear-gradient(#09090b 1rem, rgba(9, 9, 11, 0.6) 13rem, rgba(9, 9, 11, 0.62) 60%, rgba(9, 9, 11, 0.88));
 }
 /* Alto a la medida: título, día y botones caben en el primer pantallazo, arriba del Dock.
-   El mínimo manda: con menos alto solo se verían las caras */
+   El mínimo manda: con menos alto solo se verían las caras.
+   `svh` y no `dvh` ni @media de alto: en iPhone la barra del navegador se esconde al bajar, y los carteles
+   crecían y empujaban la página. El mínimo pasa de 11.75 a 14.5rem cuando la pantalla mide más de 560px */
 .posters {
-  --tall: clamp(14.5rem, calc(100dvh - 27.4rem), 24rem);
+  --tall: clamp(clamp(11.75rem, (100svh - 560px) * 1000, 14.5rem), 100svh - 27.4rem, 24rem);
   height: var(--tall);
   /* En ventanas anchas no se estiran: la foto quedaría cortada en una tira */
   max-width: calc(var(--tall) * 1.5);
 }
-@media (max-height: 560px) {
-  .posters {
-    --tall: 11.75rem;
-  }
-}
 @media (min-width: 580px) {
   .posters {
-    --tall: clamp(16rem, calc(100dvh - 13rem), min(36rem, 62vw));
+    --tall: clamp(16rem, 100svh - 13rem, min(36rem, 62vw));
     max-width: calc(var(--tall) * 1.25);
   }
+}
+/* Botón de agendar: 48px en pantallas de hasta 580px de alto y 56px en las demás. También con `svh` */
+.book-button {
+  height: clamp(3rem, (100svh - 580px) * 1000, 3.5rem);
 }
 .poster {
   filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.75));

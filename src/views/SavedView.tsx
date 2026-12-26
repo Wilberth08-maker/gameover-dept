@@ -24,6 +24,8 @@ function Pick({ name, on, onToggle }: { name: string; on: boolean; onToggle: () 
 
 interface SavedViewProps {
   saved: string[]
+  /** Guardadas que ya salieron del catálogo. */
+  gone: number
   /** Guardadas que no entran al pedido. */
   skipped: string[]
   onSkip: (codes: string[]) => void
@@ -38,11 +40,13 @@ interface SavedViewProps {
 }
 
 /** Lo guardado en este teléfono: su propio tubo y la lista. */
-export function SavedView({ saved, skipped, onSkip, sound, away, onOpen, onRemove, onAsk, onDrops, onOrder }: SavedViewProps) {
+export function SavedView({ saved, gone, skipped, onSkip, sound, away, onOpen, onRemove, onAsk, onDrops, onOrder }: SavedViewProps) {
   const drops = saved.flatMap((code) => DROPS.find((drop) => drop.code === code) ?? [])
   const offers = saved.flatMap((id) => PRODUCTS.find((offer) => offer.id === id) ?? [])
   const codes = drops.map((drop) => drop.code).join()
   useEffect(() => onOrder(codes ? codes.split(',') : []), [codes, onOrder])
+
+  const retired = gone > 0 && (gone === 1 ? 'Una pieza que guardaste ya no está disponible.' : `${gone} piezas que guardaste ya no están disponibles.`)
 
   if (drops.length + offers.length === 0) {
     return (
@@ -54,6 +58,7 @@ export function SavedView({ saved, skipped, onSkip, sound, away, onOpen, onRemov
         <Hook part="front" className="relative mt-[3.45rem] h-[100px]" />
         <h1 className="relative mt-8 px-5 text-center font-display text-4xl leading-tight uppercase">Tu gancho está vacío</h1>
         <p className="relative mt-3 max-w-[30ch] px-5 text-center text-sm leading-relaxed text-ash">Guarda ropa, perfumes o productos y pídelos juntos. Se quedan en este teléfono.</p>
+        {retired && <p className="relative mt-3 px-5 text-center text-xs text-bone">{retired}</p>}
         <button type="button" onClick={onDrops} className="relative mt-6 h-13 rounded-xl bg-neon px-6 text-sm font-bold text-obsidian">
           VER EL DROP
         </button>
@@ -88,6 +93,7 @@ export function SavedView({ saved, skipped, onSkip, sound, away, onOpen, onRemov
         </div>
       )}
       <div className="mx-3 mt-2 mb-32 max-w-xl rounded-2xl bg-obsidian/70 px-4 pb-4 sm:mx-auto">
+      {retired && <p className="border-b border-white/15 py-3 text-xs">{retired}</p>}
       {total > 1 && (
         <div className="flex min-h-12 items-center justify-between border-b border-white/15 text-xs font-semibold">
           <span>¿Qué vas a pedir?</span>

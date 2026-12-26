@@ -8,6 +8,8 @@ import shapeUrl from '../../assets/chair/chair.bin?url'
 export interface LiveChair {
   canvas: HTMLCanvasElement
   resize: (width: number, height: number) => void
+  /** Fuera de pantalla suelta la memoria del lienzo (~25 MB); `resize` la recupera igual que estaba. */
+  sleep: () => void
   /** `front`: da la vuelta y queda de frente; si no, de tres cuartos. `still`: sin animación. */
   go: (lean: number, front: boolean, still: boolean) => void
   /** Gira un poco, para el teclado. */
@@ -293,6 +295,14 @@ export async function createChair(): Promise<LiveChair> {
     resize(width, height) {
       renderer.setSize(width, height, false)
       paint()
+    },
+    sleep() {
+      cancelAnimationFrame(frame)
+      frame = 0
+      speed = 0
+      drag = null
+      trip = null
+      renderer.setSize(1, 1, false)
     },
     go(goal, front, still) {
       const full = Math.PI * 2

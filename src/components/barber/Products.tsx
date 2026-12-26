@@ -84,7 +84,7 @@ export function ProductShelf({ title, offers, saved, onToggleSaved, onOrder, chi
             <span className="relative flex flex-col items-center gap-1.5 px-1 pt-6">
               <span className="pipe absolute inset-x-0 top-0 h-2.5" aria-hidden />
               <span className="text-xs leading-4 font-semibold">{offer.name}</span>
-              <span className="flex-1 text-[11px] leading-4 text-ash">{offer.detail}</span>
+              <span className="flex-1 text-[11px] leading-4 text-bone/75">{offer.detail}</span>
               <span className="font-display text-xl leading-6">{money(offer.price)}</span>
               {offer.demo && <Sample />}
               <span className="flex w-full gap-1 px-0.5 max-[359px]:flex-col">

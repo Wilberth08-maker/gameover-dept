@@ -88,7 +88,7 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
             <div className="mt-2">
               <AskButtons services={services} day={day} />
             </div>
-            <p className="mt-2 text-[11px] leading-4 text-ash">Le preguntas si tiene espacio. La cita queda cuando te confirme.</p>
+            <p className="mt-2 text-[11px] leading-4 text-bone/75">Le preguntas si tiene espacio. La cita queda cuando te confirme.</p>
           </div>
         </section>
 
@@ -125,7 +125,7 @@ export function BarberView({ saved, onToggleSaved, onOrder }: { saved: string[];
                 )
               })}
             </div>
-            <p aria-live="polite" className="flex min-h-12 items-center gap-3 text-xs leading-4 text-ash">
+            <p aria-live="polite" className="flex min-h-12 items-center gap-3 text-xs leading-4 text-bone/75">
               {services.length === 1 ? (
                 'Puedes elegir más de uno.'
               ) : (

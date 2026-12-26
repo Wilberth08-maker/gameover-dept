@@ -15,7 +15,9 @@ import base from '../src/data/drops.json'
 import extra from '../src/data/drops.extra.json'
 import overrides from '../src/data/drops.overrides.json'
 import { mergeDrops, type Drop, type Overrides } from '../src/lib/mergeDrops'
+import { GO_PATH } from '../src/components/brand/logoPath'
 import { sharePath } from '../src/lib/shareLink'
+import { HOME_MARK, HOME_PICTURE, siteUrl } from './site_head'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CACHE = path.join(ROOT, 'node_modules', '.cache', 'share')
@@ -88,10 +90,20 @@ async function card(font: Font, back: Buffer, worn: string, drop: Drop) {
     .toBuffer()
 }
 
-/** Dirección pública, sin diagonal final. WhatsApp exige que la imagen lleve el dominio completo. */
-function siteUrl() {
-  const host = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL
-  return host ? (host.startsWith('http') ? host : `https://${host}`).replace(/\/$/, '') : ''
+/** Vista previa de la portada: la barbería, sin precios. */
+async function homeCard(font: Font, back: Buffer, worn: string) {
+  const ink = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+    <defs>
+      <linearGradient id="p" x2="0" y2="1"><stop stop-color="#c6d8bd"/><stop offset=".4" stop-color="#dedbd1"/><stop offset="1" stop-color="#b4b0a5"/></linearGradient>
+      <linearGradient id="k" gradientUnits="userSpaceOnUse" x1="0" y1="11" x2="0" y2="280"><stop stop-color="#fff"/><stop offset=".34" stop-color="#d9dade"/><stop offset=".47" stop-color="#8b8c94"/><stop offset=".52" stop-color="#3f4047"/><stop offset=".56" stop-color="#f4f4f5"/><stop offset=".72" stop-color="#b4b5bc"/><stop offset="1" stop-color="#6d6e76"/></linearGradient>
+      <mask id="m"><image x="40" y="180" width="700" height="290" preserveAspectRatio="none" href="${worn}"/></mask>
+    </defs>
+    <path d="${draw(font, 'GAME OVER DEPT.', 64, 150, 48, 560)}" fill="#f4f4f5"/>
+    <g mask="url(#m)"><path d="${draw(font, 'AGENDAR', 58, 312, 140, 620)}" fill="url(#p)"/><path d="${draw(font, 'CORTE', 58, 456, 140, 620)}" fill="url(#p)"/></g>
+    <path d="${draw(font, 'BARBERÍA EN CHETUMAL', 64, 550, 50, 580)}" fill="#39ff14"/>
+    <g transform="translate(640 166) scale(1.18)"><path d="${GO_PATH}" fill="url(#k)" fill-rule="evenodd"/></g>
+  </svg>`)
+  return sharp(back).composite([{ input: ink }]).jpeg({ quality: 84, mozjpeg: true }).toBuffer()
 }
 
 export function sharePages(): Plugin {
@@ -113,6 +125,22 @@ export function sharePages(): Plugin {
       await mkdir(path.join(out, 'share'), { recursive: true })
       await mkdir(path.join(out, 'p'), { recursive: true })
       let art: [Buffer, string] | undefined
+      const home = path.join(CACHE, HOME_PICTURE)
+      if (!existsSync(home)) {
+        art ??= [await wall(), await wear()]
+        await writeFile(home, await homeCard(font, ...art))
+      }
+      await writeFile(path.join(out, 'share', HOME_PICTURE), await readFile(home))
+      // Vercel lo usa para cualquier dirección que no existe: abre la web en vez de su página de error
+      await writeFile(path.join(out, '404.html'), html)
+      await writeFile(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n${site ? `Sitemap: ${site}/sitemap.xml\n` : ''}`)
+      if (site) {
+        const pages = ['/', ...drops.filter((drop) => drop.status === 'disponible').map((drop) => sharePath(drop.code))]
+        await writeFile(
+          path.join(out, 'sitemap.xml'),
+          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((page) => `  <url><loc>${site}${page}</loc></url>`).join('\n')}\n</urlset>\n`,
+        )
+      }
 
       // De una en una: la laptop tiene poca memoria
       for (const drop of drops) {
@@ -142,9 +170,10 @@ export function sharePages(): Plugin {
           ['og:image:alt', title],
         ].map(([name, value]) => `<meta property="${name}" content="${value}" />`)
         const page = html
+          .replace(HOME_MARK, '')
           .replace(/<title>.*?<\/title>/s, () => `<title>${title} — GAME OVER DEPT.</title>`)
           .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${text}" />`)
-          .replace('</head>', () => `  ${tags.join('\n    ')}\n    <meta name="twitter:card" content="summary_large_image" />\n  </head>`)
+          .replace('</head>', () => `  ${tags.join('\n    ')}\n    <meta name="twitter:card" content="summary_large_image" />\n${site ? `    <link rel="canonical" href="${site + sharePath(drop.code)}" />\n` : ''}  </head>`)
         await writeFile(path.join(out, 'p', `${drop.code}.html`), page)
       }
       this.info(`${drops.length} enlaces cortos con vista previa`)

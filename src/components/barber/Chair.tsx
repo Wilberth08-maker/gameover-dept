@@ -73,6 +73,7 @@ export function Chair({ pose, label }: { pose: Pose; label: string }) {
         shared = null
       }
       chair.current.canvas.remove()
+      chair.current.sleep()
       chair.current = null
     }
   }, [attempt])

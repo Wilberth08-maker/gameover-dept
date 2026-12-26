@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { Preloader } from './components/brand/Preloader'
+import { money } from './components/drops/catalog'
 import { PieceLayer } from './components/drops/PieceLayer'
 import { Ticket } from './components/order/Ticket'
 import { ShutterFlash } from './components/fx/ShutterFlash'
@@ -41,7 +42,7 @@ export default function App() {
   const [studioSeen, setStudioSeen] = useState(view === 'studio')
   if (view === 'studio' && !studioSeen) setStudioSeen(true)
   const [sound, setSound] = useState(() => readStore('sound', false))
-  const { saved, toggle: toggleSaved, skipped, skip } = useSaved()
+  const { saved, gone, toggle: toggleSaved, skipped, skip } = useSaved()
   /** Prenda descolgada: su gancho queda vacío en el rack. */
   const [away, setAway] = useState<string | null>(null)
   const { order: ticket, open: openTicket, close: closeTicket } = useOrder()
@@ -141,6 +142,11 @@ export default function App() {
     document.documentElement.style.overflow = filming ? 'hidden' : ''
   }, [view, film, filming, endFilm])
 
+  // La pestaña lleva el nombre de lo que se ve, aunque se haya entrado por el enlace de una prenda
+  useEffect(() => {
+    document.title = piece ? `${piece.name} · Talla ${piece.size} · ${money(piece.price)} — GAME OVER DEPT.` : 'GAME OVER DEPT. — Barbería en Chetumal'
+  }, [piece])
+
   const finishLoading = useCallback(() => setLoading(false), [])
 
   // Con llaves: en Chrome reciente scrollTo devuelve una promesa y React no admite retornarla.
@@ -202,7 +208,7 @@ export default function App() {
             <Slide key={view} active side={trail.side}>
           {view === 'barber' && <BarberView saved={saved} onToggleSaved={toggleSaved} onOrder={(offer) => openTicket({ drops: [], offers: [offer] })} />}
           {view === 'drops' && <DropsView sound={sound} away={away} onOpen={openPiece} onOrder={onOrder} />}
-          {view === 'saved' && <SavedView saved={saved} skipped={skipped} onSkip={skip} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onAsk={openTicket} onDrops={() => select('drops')} onOrder={onOrder} />}
+          {view === 'saved' && <SavedView saved={saved} gone={gone} skipped={skipped} onSkip={skip} sound={sound} away={away} onOpen={openPiece} onRemove={toggleSaved} onAsk={openTicket} onDrops={() => select('drops')} onOrder={onOrder} />}
             </Slide>
           )}
         </main>
