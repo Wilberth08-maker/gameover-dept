@@ -1,0 +1,14 @@
+.trailer { display: grid; grid-template-columns: auto minmax(0, 20rem); gap: 2rem; justify-content: center; align-items: center; min-height: 100dvh; padding: 1rem 1.5rem; }
+.trailer-film { display: block; height: min(92dvh, 960px); aspect-ratio: 9 / 16; background: #000; }
+/* La escena se dibuja aquí y se copia al cuadro final: no se ve, pero necesita tamaño */
+.trailer-stage { position: fixed; top: 0; left: 0; width: 540px; height: 960px; opacity: 0; pointer-events: none; z-index: -1; }
+.trailer-hud h1 { font-family: var(--font-display); font-size: 2.4rem; line-height: 1; }
+.trailer-hud p { margin-top: 0.75rem; font-size: 0.75rem; line-height: 1.6; color: var(--color-ash); }
+.trailer-hud button { display: block; width: 100%; min-height: 3.25rem; margin-top: 0.75rem; border: 1px solid var(--color-line); border-radius: 0.75rem; background: var(--color-carbon); font-size: 0.8rem; font-weight: 700; }
+.trailer-hud button.go { background: var(--color-neon); color: var(--color-obsidian); }
+.trailer-hud button:disabled { opacity: 0.4; }
+.trailer-hud input { width: 100%; margin-top: 1rem; accent-color: var(--color-neon); }
+.trailer-hud [role='alert'] { color: var(--color-bone); }
+.trailer.clean { grid-template-columns: auto; }
+.trailer.clean .trailer-hud { display: none; }
+@media (max-width: 760px) { .trailer { grid-template-columns: 1fr; justify-items: center; } .trailer-film { height: 70dvh; } }

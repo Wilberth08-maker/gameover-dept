@@ -15,3 +15,7 @@ __pycache__/
 
 # Catalogo fuente: pesado, se queda solo en local
 *.pdf
+
+# Tomas y videos del trailer: pesados, se vuelven a generar
+trailer/takes/
+trailer/salida/
